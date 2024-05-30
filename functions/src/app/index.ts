@@ -2,8 +2,7 @@ import * as express from "express";
 import * as cors from "cors";
 import * as parser from "body-parser";
 import woops, {woopsExceptionHandler} from "woops";
-
-import * as v1 from "../api/v1";
+import api from "./routes";
 
 const app = express();
 
@@ -17,7 +16,7 @@ app.use(woops());
 app.use(parser.json());
 app.use(parser.urlencoded({extended: true}));
 
-app.use("/api/v1", v1);
+app.use("/api", api);
 
 // Adds error handling with Woops
 app.use(woopsExceptionHandler);
