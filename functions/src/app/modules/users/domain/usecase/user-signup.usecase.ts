@@ -1,10 +1,15 @@
 import {CreateUser} from "../repository/user-signup.contracts";
 import {User, UserId} from "../entity/user.entity";
 import {CreateUserProps} from "../entity/user.props";
+import {
+  EventDispatcher
+} from "../../../../../lib/ddd/events/event-dispatcher.contract";
+import {DomainEventType} from "../../../../core/events/event-type";
 
 export class UserSignUpUseCase {
   constructor(
-    private readonly service: CreateUser
+    private readonly service: CreateUser,
+    private readonly dispatcher: EventDispatcher<DomainEventType>
   ) {
   }
 
@@ -14,7 +19,9 @@ export class UserSignUpUseCase {
       createdAt: new Date(),
       updatedAt: new Date(),
     });
-    await this.service.createUser(user);
+    user.onSignUp()
+    await this.service.createUser(user)
+    await user.dispatchEvents(this.dispatcher)
   }
 
 }
