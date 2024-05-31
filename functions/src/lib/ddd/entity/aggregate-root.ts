@@ -1,15 +1,15 @@
 import {Entity} from "./entity";
-import {EventDispatcher} from "../events/event-dispatcher.contract";
-import {IEvent} from "../events/event.contract";
+import {DomainEventDispatcher} from "../events/domain-event-dispatcher.contract";
+import {DomainEvent} from "../events/domain-event.contract";
 
 export abstract class AggregateRoot<EntityProps, EventType extends string | symbol> extends Entity<EntityProps> {
 
-  private _events: IEvent<EventType, any>[] = [];
-  public get events(): IEvent<EventType, any>[] {
+  private _events: DomainEvent<EventType, any>[] = [];
+  public get events(): DomainEvent<EventType, any>[] {
     return this._events;
   }
 
-  public addEvent(event: IEvent<EventType, any>): void {
+  public addEvent(event: DomainEvent<EventType, any>): void {
     this._events.push(event);
   }
 
@@ -18,7 +18,7 @@ export abstract class AggregateRoot<EntityProps, EventType extends string | symb
   }
 
   public async dispatchEvents(
-    dispatcher: EventDispatcher<EventType>
+    dispatcher: DomainEventDispatcher<EventType>
   ): Promise<void> {
     await Promise.all(
       this.events.map((event) => {

@@ -1,8 +1,9 @@
-import {EventDispatcher} from "../../lib/ddd/events/event-dispatcher.contract";
-import {EventType} from "../core/events/event-type";
 import users from "../modules/users/infrastructure/triggers/user.triggers";
+import {
+  InfrastructureEventDispatcher
+} from "../../lib/ddd/events/infrastructure-event-broker.contract";
 
-export default function registerTriggers(dispatcher: EventDispatcher<EventType>) {
+export function registerInfrastructureEventTriggers(dispatcher: InfrastructureEventDispatcher) {
   return {
     ...users(dispatcher)
   }

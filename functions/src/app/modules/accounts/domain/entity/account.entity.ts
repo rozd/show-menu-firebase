@@ -1,6 +1,6 @@
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
 import {AccountProps} from "./account.props";
-import {DomainEventType} from "../../../../core/events/event-type";
+import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
 import {AccountUserAddedEvent} from "../event/account-user-added.event";

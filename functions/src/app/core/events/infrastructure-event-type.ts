@@ -1,0 +1,2 @@
+export type InfrastructureEventType = "user.created" | "user.deleted";
+

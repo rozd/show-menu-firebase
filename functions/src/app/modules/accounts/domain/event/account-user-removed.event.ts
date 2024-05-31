@@ -1,6 +1,9 @@
-import {DomainEvent} from "../../../../core/events/event-base";
+import {
+  DomainEvent,
+} from "../../../../../lib/ddd/events/domain-event.contract";
+import {DomainEventType} from "../../../../core/events/domain-event-type";
 
-export class AccountUserRemovedEvent extends DomainEvent<AccountUserRemovedEventPayload> {
+export class AccountUserRemovedEvent extends DomainEvent<DomainEventType, AccountUserRemovedEventPayload> {
   constructor(payload: AccountUserRemovedEventPayload) {
     super("account.user.removed", payload);
   }

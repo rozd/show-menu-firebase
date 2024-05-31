@@ -1,15 +1,15 @@
 import {CreateAccountProps} from "../entity/account.props";
 import {
-  EventDispatcher
-} from "../../../../../lib/ddd/events/event-dispatcher.contract";
+  DomainEventDispatcher
+} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {Account, AccountId} from "../entity/account.entity";
 import {CreateAccountContract} from "../repository/account.contracts";
-import {DomainEventType} from "../../../../core/events/event-type";
+import {DomainEventType} from "../../../../core/events/domain-event-type";
 
 export class CreateAccountOnUserSignupUseCase {
   constructor(
     private service: CreateAccountContract,
-    private dispatcher: EventDispatcher<DomainEventType>
+    private dispatcher: DomainEventDispatcher<DomainEventType>
   ) {}
 
   async execute(props: CreateAccountProps): Promise<void> {

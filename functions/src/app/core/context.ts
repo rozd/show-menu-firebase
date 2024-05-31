@@ -1,4 +1,4 @@
-import {EventEmitter2EventDispatcher} from "./events/event-dispatcher";
+import {EventEmitter2EventDispatcher} from "./events/domain-event-dispatcher";
 import {
   UserService
 } from "../modules/users/infrastructure/service/user.service";
@@ -11,8 +11,15 @@ import {
 import {
   FirestoreAccountRepository
 } from "../modules/accounts/infrastructure/repository/impl/firestore.account.repository";
+import {
+  InfrastructureEventDispatcher
+} from "../../lib/ddd/events/infrastructure-event-broker.contract";
+import {EventBroker} from "./events/infrastructure-event-broker";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
+
+export const infrastructureDispatcher = new InfrastructureEventDispatcher();
+export const broker = new EventBroker(infrastructureDispatcher);
 
 export const accountRepository = new FirestoreAccountRepository();
 export const accountService = new AccountService(accountRepository);

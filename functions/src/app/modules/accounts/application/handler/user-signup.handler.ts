@@ -1,4 +1,4 @@
-import {UserSignupEvent} from "../../../users/domain/event/user-signup.event";
+import {UserSignUpEvent} from "../../../users/domain/event/user-sign-up.event";
 import {
   CreateAccountOnUserSignupUseCase
 } from "../../domain/usecase/create-account-on-user-signup.usecase";
@@ -9,7 +9,7 @@ export class UserSignupHandler {
   ) {
   }
 
-  async handle(event: UserSignupEvent): Promise<void> {
+  async handle(event: UserSignUpEvent): Promise<void> {
     await this.useCase.execute({
       creator: event.payload.userId
     });

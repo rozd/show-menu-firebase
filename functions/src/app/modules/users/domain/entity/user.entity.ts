@@ -1,8 +1,8 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {UserProps} from "./user.props";
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
-import {DomainEventType} from "../../../../core/events/event-type";
-import {UserSignupEvent} from "../event/user-signup.event";
+import {DomainEventType} from "../../../../core/events/domain-event-type";
+import {UserSignUpEvent} from "../event/user-sign-up.event";
 
 export class UserId extends EntityId {
 }
@@ -22,7 +22,7 @@ export class User extends AggregateRoot<UserProps, DomainEventType>{
   }
 
   onSignUp(): void {
-    this.addEvent(new UserSignupEvent({
+    this.addEvent(new UserSignUpEvent({
       userId: this.id,
     }))
   }
