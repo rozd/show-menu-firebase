@@ -1,2 +1,3 @@
 export type DomainEventType =
-  "user.signup" | "user.delete" | "account.user.added" | "account.user.removed";
+  "user.registered" | "user.delete" |
+  "account.created" | "account.user.added" | "account.user.removed";

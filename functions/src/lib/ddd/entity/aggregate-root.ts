@@ -1,8 +1,8 @@
 import {Entity} from "./entity";
 import {DomainEventDispatcher} from "../events/domain-event-dispatcher.contract";
-import {DomainEvent} from "../events/domain-event.contract";
+import {DomainEvent, DomainEventType} from "../events/domain-event.contract";
 
-export abstract class AggregateRoot<EntityProps, EventType extends string | symbol> extends Entity<EntityProps> {
+export abstract class AggregateRoot<EntityProps, EventType extends DomainEventType> extends Entity<EntityProps> {
 
   private _events: DomainEvent<EventType, any>[] = [];
   public get events(): DomainEvent<EventType, any>[] {
@@ -25,5 +25,6 @@ export abstract class AggregateRoot<EntityProps, EventType extends string | symb
         dispatcher.dispatch(event);
       })
     );
+    this.clearEvents();
   }
 }

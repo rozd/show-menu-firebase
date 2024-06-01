@@ -7,7 +7,7 @@ import {
 
 export class UserDeletedHandler implements InfrastructureEventHandler<UserDeletedInfrastructureEvent> {
   constructor(
-    private readonly useCase: UserDeletedUseCase,
+    private readonly useCase: DeleteUserUsecase,
   ) {
   }
 

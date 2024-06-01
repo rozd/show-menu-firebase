@@ -2,21 +2,8 @@ import {
   DomainEventDispatcher
 } from "../../lib/ddd/events/domain-event-dispatcher.contract";
 import {DomainEventType} from "../core/events/domain-event-type";
-import {
-  UserSignUpUseCase
-} from "../modules/users/domain/usecase/user-signup.usecase";
 
 import * as context from "../core/context";
-import {
-  UserSignUpEvent,
-  UserSignupEventPayload
-} from "../modules/users/domain/event/user-sign-up.event";
-import {
-  UserSignupHandler
-} from "../modules/accounts/application/handler/user-signup.handler";
-import {
-  CreateAccountOnUserSignupUseCase
-} from "../modules/accounts/domain/usecase/create-account-on-user-signup.usecase";
 import {
   InfrastructureEventBroker
 } from "../../lib/ddd/events/infrastructure-event-broker.contract";
@@ -38,20 +25,23 @@ import {
 import {
   UserCreatedInfrastructureEvent
 } from "../modules/users/infrastructure/event/user-created.infrastructure-event";
+import {
+  RegisterUserUseCase
+} from "../modules/users/domain/usecase/register-user-use.case";
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
 ) {
+  // dispatcher.addListener<UserSignupEventPayload>("user.signup", async event => {
+  //   const handler = new UserSignupHandler(
+  //     new CreateAccountOnUserSignupUseCase(
+  //       context.accountService,
+  //       context.dispatcher as DomainEventDispatcher<DomainEventType>
+  //     ),
+  //   );
+  //   await handler.handle(event as UserSignUpEvent);
+  // });
 
-  dispatcher.addListener<UserSignupEventPayload>("user.signup", async event => {
-    const handler = new UserSignupHandler(
-      new CreateAccountOnUserSignupUseCase(
-        context.accountService,
-        context.dispatcher as DomainEventDispatcher<DomainEventType>
-      ),
-    );
-    await handler.handle(event as UserSignUpEvent);
-  });
 }
 
 export function registerInfrastructureEventHandlers(
@@ -61,15 +51,15 @@ export function registerInfrastructureEventHandlers(
     switch (event.type) {
     case "user.created":
       const userCreatedHandler = new UserCreatedHandler(
-        new UserSignUpUseCase(
-          context.userService,
+        new RegisterUserUseCase(
+          context.userRegisterService,
           context.dispatcher as DomainEventDispatcher<DomainEventType>
         )
       )
       return userCreatedHandler.handle(event as UserCreatedInfrastructureEvent);
     case "user.deleted":
       const userDeletedHandler = new UserDeletedHandler(
-        new UserDeletedUseCase()
+        new DeleteUserUsecase()
       )
       return userDeletedHandler.handle(event as UserDeletedInfrastructureEvent);
     }

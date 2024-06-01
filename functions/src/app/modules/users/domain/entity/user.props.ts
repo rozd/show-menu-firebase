@@ -1,3 +1,5 @@
+import {UserId} from "./user.entity";
+
 export interface UserProps {
   email: string | null;
   createdAt: Date;
@@ -5,6 +7,6 @@ export interface UserProps {
 }
 
 export interface CreateUserProps {
-  userId: string;
+  userId: UserId;
   email: string | null;
 }
