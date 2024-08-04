@@ -36,18 +36,30 @@ export class FirestoreUserRepository implements UserRepository {
       },
     );
     for (const userRole of user.roles) {
-      for (const accountId of userRole.context.accountIds) {
-        transaction.set(
-          admin.firestore()
-            .collection("users")
-            .doc(user.id.value)
-            .collection("roles")
-            .doc(userRole.roleId.value)
-            .collection("accounts")
-            .doc(accountId.value),
-          {},
-        );
-      }
+      transaction.set(
+        admin.firestore()
+          .collection("users")
+          .doc(user.id.value)
+          .collection("roles")
+          .doc(userRole.roleId.value),
+        {
+          accountIds: userRole.context.accountIds.map(id => id.value),
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        }
+      );
+      // for (const accountId of userRole.context.accountIds) {
+      //   transaction.set(
+      //     admin.firestore()
+      //       .collection("users")
+      //       .doc(user.id.value)
+      //       .collection("roles")
+      //       .doc(userRole.roleId.value)
+      //       .collection("accounts")
+      //       .doc(accountId.value),
+      //     {},
+      //   );
+      // }
     }
   }
 

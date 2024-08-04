@@ -1,0 +1,59 @@
+erDiagram
+    User }|--|{ Account : has
+    Account ||--o{ Subscription : has
+    Subscription }|--|| Plan : has
+    Subscription ||--|| PurchaseDetails : has
+    PurchaseDetails ||--|| PaymentTransaction: has
+    Plan ||--o{ PlanPrice : has
+    PlanPrice ||--|| Price: has
+    Plan }o--|{ PlanFeature : contains
+    PlanFeature }o--|| Feature : has
+    PlanFeature }o--|| FeatureQuota : has
+    Subscription ||--|{ PaymentTransaction : has
+    Account {
+        string id PK
+    }
+    Subscription {
+        string id PK
+        date startedAt
+        date endingAt
+        enum status "active, expired, cancelled"
+        string cancellationReason
+    }
+    Plan {
+        string id PK
+        LocalizedString name
+        LocalizedString description
+        bool isActive
+    }
+    PlanPrice {
+        enum duration "monthly, yearly"
+    }
+    PlanFeature {
+        string featureId FK
+    }
+    Feature {
+        string id PK
+        enum category "ai, technicalSupport, ..."
+        LocalizedString name
+        LocalizedString description
+    }
+    FeatureQuota {
+        enum unit "duration, count, level, ..."
+        int limit
+    }
+    PurchaseDetails {
+        date purchaseDate
+    }
+    PaymentTransaction {
+        string id PK
+        date transactionDate
+        num amount
+        string currency
+        string status "success, failed"
+        string subscriptionId FK
+    }
+    Price {
+        string currency
+        int amount
+    }

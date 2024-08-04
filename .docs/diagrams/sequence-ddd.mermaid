@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Controller
+    participant Command
+    participant UseCase
+    participant Contract
+    participant Service
+    participant Repository
+    participant AggregateRoot
+
+    participant User
+    participant UserService
+    participant UserRepository
+    participant TransactionManager
+
+    User->>UserService: createUser(user)
+    UserService->>TransactionManager: transaction(...)
+    TransactionManager->>UserRepository: createInTransaction(user, transaction)
+    UserRepository-->>TransactionManager: success
+    TransactionManager-->>UserService: success
+    UserService-->>User: success

@@ -19,6 +19,25 @@ import {FirestoreTransactionManager} from "./transactions/transaction.manager";
 import {
   RegisterUserService
 } from "../modules/users/infrastructure/service/register-user.service";
+import {
+  FirestoreFeatureRepository
+} from "../modules/plans/infrastructure/repository/impl/firestore.feature.repository";
+import {FeatureMapper} from "../modules/plans/application/feature.mapper";
+import {
+  FeatureService
+} from "../modules/plans/application/service/feature.service";
+import {
+  CreateFeatureUseCase
+} from "../modules/plans/domain/usecase/create-feature.usecase";
+import {
+  DomainEventDispatcher
+} from "../../lib/ddd/events/domain-event-dispatcher.contract";
+import {
+  FeatureEventType
+} from "../modules/plans/domain/event/feature.event-type";
+import {
+  UpdateFeatureUseCase
+} from "../modules/plans/domain/usecase/update-feature.usecase";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -33,3 +52,16 @@ export const accountService = new AccountService(accountRepository);
 export const userRepository = new FirestoreUserRepository();
 export const userService = new UserService(userRepository, transactions);
 export const userRegisterService = new RegisterUserService(userRepository, accountRepository, transactions);
+
+export const featureMapper = new FeatureMapper();
+export const featureRepository = new FirestoreFeatureRepository(featureMapper);
+export const featureService = new FeatureService(featureRepository);
+
+export const createFeatureUseCase = new CreateFeatureUseCase(
+  featureService,
+  dispatcher as DomainEventDispatcher<FeatureEventType>,
+);
+export const updateFeatureUseCase = new UpdateFeatureUseCase(
+  featureService,
+  dispatcher as DomainEventDispatcher<FeatureEventType>,
+);

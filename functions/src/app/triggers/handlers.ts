@@ -27,7 +27,7 @@ import {
 } from "../modules/users/infrastructure/event/user-created.infrastructure-event";
 import {
   RegisterUserUseCase
-} from "../modules/users/domain/usecase/register-user-use.case";
+} from "../modules/users/domain/usecase/register-user.usecase";
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
@@ -59,7 +59,7 @@ export function registerInfrastructureEventHandlers(
       return userCreatedHandler.handle(event as UserCreatedInfrastructureEvent);
     case "user.deleted":
       const userDeletedHandler = new UserDeletedHandler(
-        new DeleteUserUsecase()
+        new DeleteUserUseCase()
       )
       return userDeletedHandler.handle(event as UserDeletedInfrastructureEvent);
     }

@@ -7,7 +7,7 @@ import {
 import {UserId} from "../../domain/entity/user.entity";
 import {
   RegisterUserUseCase
-} from "../../domain/usecase/register-user-use.case";
+} from "../../domain/usecase/register-user.usecase";
 
 export class UserCreatedHandler implements InfrastructureEventHandler<UserCreatedInfrastructureEvent> {
   constructor(
