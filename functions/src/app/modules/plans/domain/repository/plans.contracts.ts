@@ -1,5 +1,21 @@
-import {Plan} from "../entity/plan.entity";
+import {Plan, PlanId} from "../entity/plan.entity";
 
 export interface CreatePlanContract {
-  createPlan(params: Plan): Promise<void>;
+  createPlan(plan: Plan): Promise<void>;
+}
+
+export interface UpdatePlanContract {
+  updatePlan(plan: Plan): Promise<void>;
+}
+
+export interface DeletePlanContract {
+  deletePlan(plan: Plan): Promise<boolean>;
+}
+
+export interface FetchPlanContract {
+  fetchPlan(id: PlanId): Promise<Plan | null>;
+}
+
+export interface FetchPlansContract {
+  fetchPlans(): Promise<Plan[]>;
 }

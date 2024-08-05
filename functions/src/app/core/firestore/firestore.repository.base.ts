@@ -14,10 +14,9 @@ export abstract class FirestoreRepositoryBase<
   Model extends ObjectLiteral,
 > implements RepositoryBase<Aggregate> {
 
-  protected constructor(
+  constructor(
     private readonly mapper: Mapper<Aggregate, Model>
-  ) {
-  }
+  ) {}
 
   abstract get collection(): string
 

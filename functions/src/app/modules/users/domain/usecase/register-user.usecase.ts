@@ -2,13 +2,10 @@ import {
   DomainEventDispatcher
 } from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
-import {CreateUserProps} from "../entity/user.props";
+import {RegisterUserParams} from "../entity/user.props";
 import {User} from "../entity/user.entity";
 import {RegisterUserContract} from "../repository/register-user.contract";
-import {
-  Account,
-  AccountId
-} from "../../../accounts/domain/entity/account.entity";
+import {Account} from "../../../accounts/domain/entity/account.entity";
 
 export class RegisterUserUseCase {
   constructor(
@@ -17,30 +14,19 @@ export class RegisterUserUseCase {
   ) {
   }
 
-  async execute(props: CreateUserProps): Promise<void> {
+  async execute(params: RegisterUserParams): Promise<void> {
     const account = Account.create(
-      AccountId.create(),
-      {},
-      props.userId,
+      params.userId,
     );
 
-    const user = User.create(
-      props.userId,
-      {
-        ...props,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
+    const user = User.register(
+      params,
       account.id
     );
 
-    try {
-      await this.service.registerUser(user, account);
-      await user.dispatchEvents(this.dispatcher);
-      await account.dispatchEvents(this.dispatcher);
-    } catch (error) {
-      throw error;
-    }
+    await this.service.registerUser(user, account);
+    await user.dispatchEvents(this.dispatcher);
+    await account.dispatchEvents(this.dispatcher);
   }
 
 }

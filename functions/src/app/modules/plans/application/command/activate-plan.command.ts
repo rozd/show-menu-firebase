@@ -1,0 +1,24 @@
+import {PlanId} from "../../domain/entity/plan.entity";
+import {Command} from "../../../../../lib/ddd/commands/command.base";
+import {error, log} from "firebase-functions/logger";
+import {ActivatePlanUseCase} from "../../domain/usecase/activate-plan.usecase";
+
+export class ActivatePlanCommand extends Command {
+
+  constructor(
+    private readonly useCase: ActivatePlanUseCase
+  ) {
+    super();
+  }
+
+  async execute(id: PlanId): Promise<void> {
+    log("Activating Subscription Plan");
+    try {
+      await this.useCase.execute(id);
+      log("Subscription Plan activated");
+    } catch (e) {
+      error(`Error activating Subscription Plan: ${e}`, this.metadata);
+      throw e;
+    }
+  }
+}

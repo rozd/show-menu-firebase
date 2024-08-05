@@ -1,5 +1,5 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
-import {UserProps} from "./user.props";
+import {RegisterUserParams, UserProps} from "./user.props";
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {UserProfile} from "../vo/user-profile.vo";
@@ -13,44 +13,39 @@ export class UserId extends EntityId {
 
 export class User extends AggregateRoot<UserProps, DomainEventType> {
 
-  static create(id: UserId, {...data}: UserProps, accountId: AccountId) {
-    const user = new User(id, data, {}, [
-      {
-        roleId: new RoleId("owner"),
-        context: {
-          accountIds: [accountId]
-        }
+  static register(params: RegisterUserParams, accountId: AccountId) {
+    const user = new User({
+      id: params.userId,
+      props: {
+        email: params.email,
+        profile: {
+        },
+        roles: [
+          {
+            roleId: new RoleId("owner"),
+            context: {
+              accountIds: [accountId]
+            }
+          }
+        ]
       }
-    ]);
+    });
     user.addEvent(new UserRegisteredEvent({
-      userId: id.value
+      userId: user.id.value
     }));
     return user;
-  }
-
-  constructor(
-    id: UserId,
-    {...data}: UserProps,
-    protected readonly _profile: Readonly<UserProfile>,
-    protected readonly _roles: UserRole[]
-  ) {
-    super(id, data);
   }
 
   get email(): string | null {
     return this._props.email
   }
 
-  get createdAt(): Date {
-    return this._props.createdAt
-  }
-
   get profile(): UserProfile {
-    return this._profile
+    return this._props.profile
   }
 
   get roles(): UserRole[] {
-    return this._roles
+    return this._props.roles
   }
 
   public validate(): void {

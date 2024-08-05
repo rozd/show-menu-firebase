@@ -6,12 +6,8 @@ export interface PlanProps {
   name: LocalizedString;
   description: LocalizedString;
   isActive: boolean;
-}
-
-export interface CreatePlanProps {
-  name: LocalizedString;
-  description: LocalizedString;
-  isActive: boolean;
   features: PlanFeature[];
   prices: PlanPrice[];
 }
+
+export type CreatePlanProps = PlanProps;

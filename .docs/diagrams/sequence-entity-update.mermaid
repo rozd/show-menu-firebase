@@ -1,0 +1,42 @@
+sequenceDiagram
+    box Purple Presentation
+        participant Router
+        participant Controller
+    end
+
+    box Application
+        participant Command
+    end
+
+    box Domain
+        participant UseCase
+        participant AggregateRoot
+        participant Contract
+    end
+
+    box Infrastucture
+        participant Service
+        participant Repository
+    end
+
+    Router ->> Controller: handle(req, res)
+    Note right of Router: req.body=DTO, req.params=Id
+    Controller ->> Command: execute(Id, Params)
+    Note right of Controller: Converts DTO to Params
+    Command ->> UseCase: execute(Id, Params)
+    Command ->> Contract: fetch(Id)
+    Contract ->> Service: fetch(Id)
+    Service ->> Repository: fetch(Id)
+    Repository ->> Service: AggregateRoot
+    Service ->> Contract: AggregateRoot
+    Contract ->> UseCase: AggregateRoot
+    UseCase ->> AggregateRoot: update(params)
+    UseCase ->> Contract: save(AggregateRoot)
+    Contract ->> Service: save(AggregateRoot)
+    Service ->> Repository: save(AggregateRoot)
+    Repository ->> Service: OK
+    Service ->> Contract: OK
+    Contract ->> UseCase: OK
+    UseCase ->> Command: AggregateRoot
+    Command ->> Controller: AggregateRoot
+    Controller ->> Router: res.send(DTO)

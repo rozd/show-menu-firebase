@@ -26,9 +26,9 @@ export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, Subscri
     accountId: AccountId,
     payerId: UserId,
   ) {
-    const session: CheckoutSession = new CheckoutSession(id, {
-      ...data,
-      status: "pending",
+    const session = new CheckoutSession({
+      id,
+      props: {...data, status: "pending"}
     });
     session.addEvent(new CheckoutSessionCreatedEvent({
       sessionId: id,
@@ -36,13 +36,6 @@ export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, Subscri
       payerId: payerId,
     }));
     return session;
-  }
-
-  constructor(
-    id: CheckoutSessionId,
-    {...data}: CheckoutSessionProps,
-  ) {
-    super(id, data);
   }
 
   get id(): CheckoutSessionId {
@@ -70,5 +63,9 @@ export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, Subscri
       payerId: this.payerId,
       sessionId: this.id,
     }));
+  }
+
+  validate(): void {
+
   }
 }

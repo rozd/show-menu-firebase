@@ -1,8 +1,8 @@
-import {Mapper} from "../../../../lib/ddd/mapper/mapper.interface";
-import {Feature, FeatureId} from "../domain/entity/feature.entity";
-import {FeatureModel} from "../infrastructure/model/feature.model";
+import {Mapper} from "../../../../../lib/ddd/mapper/mapper.interface";
+import {Feature, FeatureId} from "../../domain/entity/feature.entity";
+import {FeatureModel} from "../../infrastructure/model/feature.model";
 import {Timestamp} from "firebase-admin/firestore";
-import {FeatureResponse} from "./dto/feature.response.dto";
+import {FeatureResponse} from "../dto/feature.response.dto";
 
 export class FeatureMapper implements Mapper<Feature, FeatureModel, FeatureResponse> {
 

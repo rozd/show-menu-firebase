@@ -5,15 +5,19 @@ import {
 import {Feature, FeatureId} from "../../domain/entity/feature.entity";
 import {FeatureModel} from "../../infrastructure/model/feature.model";
 import {FeatureResponse} from "../../application/dto/feature.response.dto";
-import {FeatureMapper} from "../../application/feature.mapper";
-import {CreateFeatureRequest} from "../dto/create-feature.request.dto";
+import {FeatureMapper} from "../../application/mapper/feature.mapper";
+import {
+  CreateFeatureRequest
+} from "../../application/dto/create-feature.request.dto";
 import {
   CreateFeatureCommand
 } from "../../application/command/create-feature.command";
 import {
   UpdateFeatureCommand
 } from "../../application/command/update-feature.command";
-import {UpdateFeatureRequest} from "../dto/update-feature.request.dto";
+import {
+  UpdateFeatureRequest
+} from "../../application/dto/update-feature.request.dto";
 
 export class FeatureController extends ExpressControllerBase<
   Feature,

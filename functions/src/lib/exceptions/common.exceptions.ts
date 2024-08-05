@@ -58,8 +58,13 @@ export class ConflictException extends ExceptionBase {
 export class NotFoundException extends ExceptionBase {
   static readonly message = "Not found";
 
-  constructor(message = NotFoundException.message) {
-    super(message);
+  constructor(props: {
+    message?: string;
+    cause?: Error;
+    metadata?: unknown;
+  }) {
+    const {message, cause, metadata} = props;
+    super(message || NotFoundException.message, cause, metadata);
   }
 
   readonly code = NOT_FOUND;
@@ -74,8 +79,13 @@ export class NotFoundException extends ExceptionBase {
 export class InternalServerErrorException extends ExceptionBase {
   static readonly message = "Internal server error";
 
-  constructor(message = InternalServerErrorException.message) {
-    super(message);
+  constructor(props: {
+    message?: string;
+    cause?: Error;
+    metadata?: unknown;
+  }) {
+    const { message, cause, metadata } = props;
+    super(message || InternalServerErrorException.message, cause, metadata);
   }
 
   readonly code = INTERNAL_SERVER_ERROR;

@@ -22,7 +22,9 @@ import {
 import {
   FirestoreFeatureRepository
 } from "../modules/plans/infrastructure/repository/impl/firestore.feature.repository";
-import {FeatureMapper} from "../modules/plans/application/feature.mapper";
+import {
+  FeatureMapper
+} from "../modules/plans/application/mapper/feature.mapper";
 import {
   FeatureService
 } from "../modules/plans/application/service/feature.service";
@@ -38,6 +40,21 @@ import {
 import {
   UpdateFeatureUseCase
 } from "../modules/plans/domain/usecase/update-feature.usecase";
+import {PlanMapper} from "../modules/plans/application/mapper/plan.mapper";
+import {
+  FirestorePlanRepository
+} from "../modules/plans/infrastructure/repository/impl/firestore.plan.repository";
+import {PlanService} from "../modules/plans/application/service/plan.service";
+import {
+  CreatePlanUseCase
+} from "../modules/plans/domain/usecase/create-plan.usecase";
+import {PlanEventType} from "../modules/plans/domain/event/plan.event-type";
+import {
+  ActivatePlanUseCase
+} from "../modules/plans/domain/usecase/activate-plan.usecase";
+import {
+  FetchPlanUseCase
+} from "../modules/plans/domain/usecase/fetch-plan.usecase";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -64,4 +81,25 @@ export const createFeatureUseCase = new CreateFeatureUseCase(
 export const updateFeatureUseCase = new UpdateFeatureUseCase(
   featureService,
   dispatcher as DomainEventDispatcher<FeatureEventType>,
+);
+
+export const planMapper = new PlanMapper();
+export const planRepository = new FirestorePlanRepository(planMapper);
+export const planService = new PlanService(planRepository);
+
+export const fetchPlanUseCase = new FetchPlanUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
+);
+export const createPlanUseCase = new CreatePlanUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
+);
+export const activatePlanUseCase = new ActivatePlanUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
+);
+export const deactivatePlanUseCase = new ActivatePlanUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
 );

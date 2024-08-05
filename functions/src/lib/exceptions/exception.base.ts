@@ -61,7 +61,7 @@ export abstract class ExceptionBase extends Error {
       code: this.code,
       stack: this.stack,
       correlationId: this.correlationId,
-      cause: JSON.stringify(this.cause),
+      cause: this.cause?.toString(),
       metadata: this.metadata,
     };
   }
