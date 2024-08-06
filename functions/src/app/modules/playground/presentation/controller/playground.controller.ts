@@ -71,7 +71,7 @@ async function getCheckoutRedirectUrl(public_key: string, private_key: string, p
         signature: signature
       },
       maxRedirects: 0, // Prevent axios from following redirects
-      validateStatus: function (status) {
+      validateStatus: function (status: number) {
         return status >= 200 && status < 303; // Accept 302 responses
       }
     });

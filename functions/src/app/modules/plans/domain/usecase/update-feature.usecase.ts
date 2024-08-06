@@ -19,7 +19,9 @@ export class UpdateFeatureUseCase {
   async execute(featureId: FeatureId, props: UpdateFeatureProps): Promise<Feature> {
     const feature = await this.service.fetchFeature(featureId);
     if (!feature) {
-      throw new NotFoundException("Feature not found");
+      throw new NotFoundException({
+        message: "Feature not found",
+      });
     }
     feature.update(props);
     await this.service.updateFeature(feature);
