@@ -1,9 +1,38 @@
 import {
+  isValidSubscriptionDuration,
   SubscriptionDuration
 } from "../../../subscriptions/domain/vo/subscription-duration.enum";
-import {Price} from "../../../subscriptions/domain/vo/price.vo";
+import {Price, PriceProps} from "../../../subscriptions/domain/vo/price.vo";
+import {ValueObject} from "../../../../../lib/ddd/vo/todo.value-object.base";
 
-export interface PlanPrice {
+export interface PlanPriceProps {
+  price: PriceProps;
   duration: SubscriptionDuration;
-  price: Price;
+}
+
+export class PlanPrice extends ValueObject<PlanPriceProps> {
+
+  _price: Price | null = null;
+  get price(): Price {
+    if (!this._price) {
+      this._price = new Price(this.props.price);
+    }
+    return this._price;
+  }
+
+  get duration(): SubscriptionDuration {
+    return this.props.duration;
+  }
+
+  protected validate(props: PlanPriceProps): void {
+    if (!props.price) {
+      throw new Error("Price is required");
+    }
+    if (!props.duration) {
+      throw new Error("Duration is required");
+    }
+    if (!isValidSubscriptionDuration(props.duration)) {
+      throw new Error("Invalid duration");
+    }
+  }
 }

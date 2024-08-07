@@ -20,6 +20,15 @@ import {
 import {
   FetchPlanCommand
 } from "../../../application/command/fetch-plan.command";
+import {
+  UpdatePlanCommand
+} from "../../../application/command/update-plan.command";
+import {
+  RemovePlanFeatureCommand
+} from "../../../application/command/remove-plan-feature.command";
+import {
+  AddPlanFeatureCommand
+} from "../../../application/command/add-plan-feature.command";
 
 const router = Router();
 
@@ -27,8 +36,11 @@ const controller = new PlanController(
   context.planMapper,
   () => new FetchPlanCommand(context.fetchPlanUseCase),
   () => new CreatePlanCommand(context.createPlanUseCase),
+  () => new UpdatePlanCommand(context.updatePlanUseCase),
   () => new ActivatePlanCommand(context.activatePlanUseCase),
   () => new DeactivatePlanCommand(context.deactivatePlanUseCase),
+  () => new AddPlanFeatureCommand(context.addPlanFeatureUseCase),
+  () => new RemovePlanFeatureCommand(context.removePlanFeatureUseCase),
 );
 
 const featureController = new FeatureController(
@@ -39,8 +51,11 @@ const featureController = new FeatureController(
 
 router.post("/", controller.create.bind(controller));
 router.get("/:id", controller.fetch.bind(controller));
+router.put("/:id", controller.update.bind(controller));
 router.put("/:id/activate", controller.activate.bind(controller));
 router.put("/:id/deactivate", controller.deactivate.bind(controller));
+router.put("/:id/features", controller.addFeature.bind(controller));
+router.delete("/:id/features/:featureId", controller.removeFeature.bind(controller));
 
 router.post("/features", featureController.create.bind(featureController));
 router.put("/features/:featureId", featureController.update.bind(featureController));

@@ -3,6 +3,7 @@ import {
   ArgumentInvalidException,
   ArgumentNotProvidedException, ArgumentOutOfRangeException
 } from "../../exceptions";
+import {convertPropsToObject} from "../../utils/convert-to-plain-object";
 
 export class EntityId {
   constructor(private readonly _value: string) {}
@@ -74,6 +75,17 @@ export abstract class Entity<PropsT> {
       ...this._props,
     };
     return Object.freeze(propsCopy);
+  }
+
+  public toObject(): unknown {
+    const plainProps = convertPropsToObject(this.props);
+    const result = {
+      id: this._id,
+      createdAt: this._createdAt,
+      updatedAt: this._updatedAt,
+      ...plainProps,
+    };
+    return Object.freeze(result);
   }
 
   public abstract validate(): void;

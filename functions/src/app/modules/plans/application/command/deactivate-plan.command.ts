@@ -1,12 +1,14 @@
 import {PlanId} from "../../domain/entity/plan.entity";
 import {Command} from "../../../../../lib/ddd/commands/command.base";
 import {error, log} from "firebase-functions/logger";
-import {ActivatePlanUseCase} from "../../domain/usecase/activate-plan.usecase";
+import {
+  DeactivatePlanUseCase
+} from "../../domain/usecase/deactivate-plan.usecase";
 
 export class DeactivatePlanCommand extends Command {
 
   constructor(
-    private readonly useCase: ActivatePlanUseCase
+    private readonly useCase: DeactivatePlanUseCase
   ) {
     super();
   }

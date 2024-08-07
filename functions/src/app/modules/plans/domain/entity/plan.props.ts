@@ -11,3 +11,5 @@ export interface PlanProps {
 }
 
 export type CreatePlanProps = PlanProps;
+
+export type UpdatePlanProps = Partial<Omit<PlanProps, "features" | "prices" | "isActive">>;

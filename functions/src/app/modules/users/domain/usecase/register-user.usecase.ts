@@ -2,7 +2,7 @@ import {
   DomainEventDispatcher
 } from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
-import {RegisterUserParams} from "../entity/user.props";
+import {RegisterUserProps} from "../entity/user.props";
 import {User} from "../entity/user.entity";
 import {RegisterUserContract} from "../repository/register-user.contract";
 import {Account} from "../../../accounts/domain/entity/account.entity";
@@ -14,7 +14,7 @@ export class RegisterUserUseCase {
   ) {
   }
 
-  async execute(params: RegisterUserParams): Promise<void> {
+  async execute(params: RegisterUserProps): Promise<void> {
     const account = Account.create(
       params.userId,
     );

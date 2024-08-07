@@ -1,7 +1,7 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {randomUUID} from "crypto";
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
-import {PlanProps} from "./plan.props";
+import {PlanProps, UpdatePlanProps} from "./plan.props";
 import {PlanEventType} from "../event/plan.event-type";
 import {PlanActivatedEvent} from "../event/plan-activated.event";
 import {PlanDeactivatedEvent} from "../event/plan-deactivated.event";
@@ -10,6 +10,8 @@ import {PlanCreatedEvent} from "../event/plan-created.event";
 import {PlanFeature} from "../vo/plan-feature.vo";
 import {PlanPrice} from "../vo/plan-price.vo";
 import {PlanFeatureAddedEvent} from "../event/plan-feature-added.event";
+import {FeatureId} from "./feature.entity";
+import {NotFoundException} from "../../../../../lib/exceptions";
 
 export class PlanId extends EntityId {
   static create(): PlanId {
@@ -41,6 +43,13 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
     return this._props.prices;
   }
 
+  update(props: UpdatePlanProps): void {
+    this._props.name = props.name ?? this._props.name;
+    this._props.description = props.description ?? this._props.description;
+    this.addEvent(new PlanUpdatedEvent({planId: this.id}));
+    this.validate();
+  }
+
   activate(): void {
     if (this._props.isActive) {
       return;
@@ -68,7 +77,13 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
     this.validate();
   }
 
-  removeFeature(feature: PlanFeature): void {
+  removeFeature(featureId: FeatureId): void {
+    const feature = this.features.find(f => f.featureId.value === featureId.value);
+    if (!feature) {
+      throw new NotFoundException({
+        message: `Feature with id ${featureId.value} not found in plan ${this.id.value}`,
+      });
+    }
     this._props.features = this._props.features.filter(f => f !== feature);
     this.addEvent(new PlanFeatureAddedEvent({planId: this.id, feature}));
     this.addEvent(new PlanUpdatedEvent({planId: this.id}));
@@ -93,6 +108,10 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
     }
     if (!this.prices || this.prices.length === 0) {
       throw new Error("Plan must have at least one price");
+    }
+    const featureIds = this.features.map(f => f.featureId.value);
+    if (featureIds.length !== new Set(featureIds).size) {
+      throw new Error("Plan cannot have duplicate features");
     }
     const durations = this.prices.map(p => p.duration);
     if (durations.length !== new Set(durations).size) {

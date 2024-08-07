@@ -8,7 +8,7 @@ export interface UserProps {
   profile: Readonly<UserProfile>;
 }
 
-export interface RegisterUserParams {
+export interface RegisterUserProps {
   userId: UserId;
   email: string | null;
 }

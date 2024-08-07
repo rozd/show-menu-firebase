@@ -55,6 +55,18 @@ import {
 import {
   FetchPlanUseCase
 } from "../modules/plans/domain/usecase/fetch-plan.usecase";
+import {
+  AddPlanFeatureUseCase
+} from "../modules/plans/domain/usecase/add-plan-feature.usecase";
+import {
+  RemovePlanFeatureUseCase
+} from "../modules/plans/domain/usecase/remove-plan-feature.usecase";
+import {
+  DeactivatePlanUseCase
+} from "../modules/plans/domain/usecase/deactivate-plan.usecase";
+import {
+  UpdatePlanUseCase
+} from "../modules/plans/domain/usecase/update-plan.usecase";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -95,11 +107,23 @@ export const createPlanUseCase = new CreatePlanUseCase(
   planService,
   dispatcher as DomainEventDispatcher<PlanEventType>,
 );
+export const updatePlanUseCase = new UpdatePlanUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
+);
 export const activatePlanUseCase = new ActivatePlanUseCase(
   planService,
   dispatcher as DomainEventDispatcher<PlanEventType>,
 );
-export const deactivatePlanUseCase = new ActivatePlanUseCase(
+export const deactivatePlanUseCase = new DeactivatePlanUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
+);
+export const addPlanFeatureUseCase = new AddPlanFeatureUseCase(
+  planService,
+  dispatcher as DomainEventDispatcher<PlanEventType>,
+);
+export const removePlanFeatureUseCase = new RemovePlanFeatureUseCase(
   planService,
   dispatcher as DomainEventDispatcher<PlanEventType>,
 );

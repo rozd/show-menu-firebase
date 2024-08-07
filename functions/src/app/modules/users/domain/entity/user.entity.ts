@@ -1,5 +1,5 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
-import {RegisterUserParams, UserProps} from "./user.props";
+import {RegisterUserProps, UserProps} from "./user.props";
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {UserProfile} from "../vo/user-profile.vo";
@@ -13,7 +13,7 @@ export class UserId extends EntityId {
 
 export class User extends AggregateRoot<UserProps, DomainEventType> {
 
-  static register(params: RegisterUserParams, accountId: AccountId) {
+  static register(params: RegisterUserProps, accountId: AccountId) {
     const user = new User({
       id: params.userId,
       props: {
