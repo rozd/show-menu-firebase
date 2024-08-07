@@ -5,6 +5,7 @@ import {PlanFeatureProps} from "../../domain/vo/plan-feature.vo";
 import {LocalizedString} from "../../../shared/vo/localized-string.vo";
 
 export interface PlanModel extends ModelBase, ObjectLiteral {
+  SKU: string;
   name: LocalizedString;
   description: LocalizedString;
   isActive: boolean;

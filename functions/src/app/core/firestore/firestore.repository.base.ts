@@ -69,6 +69,15 @@ export abstract class FirestoreRepositoryBase<
   async fetchAllPaginated(params: PaginatedQueryParams): Promise<Paginated<Aggregate>> {
     throw new Error("Method not implemented.");
   }
+
+  async findByField(field: string, value: any): Promise<Aggregate[]> {
+    const db = this.firestore;
+    const snp = await db.collection(this.collection).where(field, "==", value).get();
+    if (snp.empty) {
+      return [];
+    }
+    return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model));
+  }
 }
 
 

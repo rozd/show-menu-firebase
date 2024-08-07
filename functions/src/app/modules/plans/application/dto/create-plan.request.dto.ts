@@ -3,7 +3,7 @@ import {IsLocalizedString} from "../../../shared/validator/is-localized-string";
 import {
   ArrayNotEmpty,
   ArrayUnique,
-  IsBoolean,
+  IsBoolean, IsString,
   ValidateNested
 } from "class-validator";
 import {PlanPriceDTO} from "./plan-price.dto";
@@ -14,6 +14,10 @@ import {
 } from "../../../../../lib/validators/array-of-instances-of";
 
 export class CreatePlanRequest {
+
+  @IsString()
+  readonly SKU!: string;
+
   @IsLocalizedString()
   readonly name!: LocalizedString;
 
@@ -36,6 +40,7 @@ export class CreatePlanRequest {
   readonly features!: PlanFeatureDTO[];
 
   constructor(data: Partial<CreatePlanRequest>) {
+    this.SKU = data.SKU!;
     this.name = data.name!;
     this.description = data.description!;
     this.isActive = data.isActive!;
@@ -45,6 +50,7 @@ export class CreatePlanRequest {
 
   toProps(): CreatePlanProps {
     return {
+      SKU: this.SKU,
       name: this.name,
       description: this.description,
       isActive: this.isActive,
@@ -53,4 +59,3 @@ export class CreatePlanRequest {
     };
   }
 }
-

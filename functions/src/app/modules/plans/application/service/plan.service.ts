@@ -4,6 +4,7 @@ import {
   DeletePlanContract,
   FetchPlanContract,
   FetchPlansContract,
+  FindPlanBySKUContract,
   UpdatePlanContract
 } from "../../domain/repository/plans.contracts";
 import {PlanRepository} from "../../infrastructure/repository/PlanRepository";
@@ -13,7 +14,9 @@ export class PlanService implements
   UpdatePlanContract,
   DeletePlanContract,
   FetchPlanContract,
-  FetchPlansContract {
+  FetchPlansContract,
+  FindPlanBySKUContract
+{
   constructor(
     private readonly repository: PlanRepository,
   ) {
@@ -37,6 +40,11 @@ export class PlanService implements
 
   fetchPlan(id: PlanId): Promise<Plan | null> {
     return this.repository.fetch(id);
+  }
+
+  async findBySKU(SKU: string): Promise<Plan | null> {
+    let plans = await this.repository.findByField("SKU", SKU);
+    return plans[0] ?? null;
   }
 
 }

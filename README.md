@@ -85,6 +85,7 @@ that spans multiple Aggregates. Each UseCase implements a specific business rule
 or operation.
 * if a business rule could be implemented in a single Aggregate, it should be
   implemented in the AggregateRoot;
+* performs validation of business rules that span multiple Aggregates;
 
 #### Contract
 A UseCase uses a Contract to break the dependency between the UseCase and the

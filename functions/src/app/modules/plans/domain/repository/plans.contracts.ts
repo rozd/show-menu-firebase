@@ -19,3 +19,7 @@ export interface FetchPlanContract {
 export interface FetchPlansContract {
   fetchPlans(): Promise<Plan[]>;
 }
+
+export interface FindPlanBySKUContract {
+  findBySKU(SKU: string): Promise<Plan | null>;
+}

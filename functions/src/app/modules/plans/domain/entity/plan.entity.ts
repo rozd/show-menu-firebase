@@ -35,6 +35,10 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
     return this._id;
   }
 
+  get SKU(): string {
+    return this._props.SKU;
+  }
+
   get features(): PlanFeature[] {
     return this._props.features;
   }
@@ -103,6 +107,9 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
   }
 
   validate(): void {
+    if (!this.SKU || this.SKU.length === 0) {
+      throw new Error("Plan must have a SKU");
+    }
     if (!this.features || this.features.length === 0) {
       throw new Error("Plan must have at least one feature");
     }

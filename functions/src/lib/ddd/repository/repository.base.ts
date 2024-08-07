@@ -7,6 +7,7 @@ export interface RepositoryBase<Entity> {
   fetch(id: EntityId): Promise<Entity | null>;
   fetchAll(): Promise<Entity[]>;
   fetchAllPaginated(params: PaginatedQueryParams): Promise<Paginated<Entity>>;
+  findByField(field: string, value: any): Promise<Entity[]>;
 }
 
 export class Paginated<T> {

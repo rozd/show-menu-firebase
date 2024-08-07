@@ -10,6 +10,7 @@ export class PlanMapper implements Mapper<Plan, PlanModel, PlanResponse> {
   toPersistence(entity: Plan): PlanModel {
     return {
       id: entity.id.value,
+      SKU: entity.props.SKU,
       createdAt: Timestamp.fromDate(entity.createdAt),
       updatedAt: Timestamp.fromDate(entity.updatedAt),
       name: entity.props.name,
@@ -26,6 +27,7 @@ export class PlanMapper implements Mapper<Plan, PlanModel, PlanResponse> {
       createdAt: model.createdAt.toDate(),
       updatedAt: model.updatedAt.toDate(),
       props: {
+        SKU: model.SKU,
         name: model.name,
         description: model.description,
         isActive: model.isActive,
@@ -38,6 +40,7 @@ export class PlanMapper implements Mapper<Plan, PlanModel, PlanResponse> {
   toResponse(entity: Plan): PlanResponse {
     const response = new PlanResponse(entity);
     const props = entity.props;
+    response.SKU = props.SKU;
     response.name = props.name;
     response.description = props.description;
     response.isActive = props.isActive;
