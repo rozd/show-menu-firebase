@@ -1,5 +1,6 @@
 import {AggregateRoot} from "../../../lib/ddd/entity/aggregate-root";
 import * as admin from "firebase-admin";
+import {firestore} from "firebase-admin";
 import {
   Paginated,
   PaginatedQueryParams,
@@ -8,11 +9,12 @@ import {
 import {Mapper} from "../../../lib/ddd/mapper/mapper.interface";
 import {ObjectLiteral} from "../../../lib/types/object-literal.type";
 import {EntityId} from "../../../lib/ddd/entity/entity";
+import Transaction = firestore.Transaction;
 
 export abstract class FirestoreRepositoryBase<
   Aggregate extends AggregateRoot<any, any>,
   Model extends ObjectLiteral,
-> implements RepositoryBase<Aggregate> {
+> implements RepositoryBase<Aggregate, Transaction> {
 
   constructor(
     private readonly mapper: Mapper<Aggregate, Model>
@@ -77,6 +79,32 @@ export abstract class FirestoreRepositoryBase<
       return [];
     }
     return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model));
+  }
+
+  insertInTransaction(entity: Aggregate | Aggregate[], transaction: Transaction): Transaction {
+    const entities = Array.isArray(entity) ? entity : [entity];
+    const db = this.firestore;
+    for (let entity of entities) {
+      const model = this.mapper.toPersistence(entity);
+      const doc = db.collection(this.collection).doc(entity.id.value);
+      transaction.set(doc, model);
+    }
+    return transaction;
+  }
+
+  updateInTransaction(entity: Aggregate, transaction: firestore.Transaction): Transaction {
+    const db = this.firestore;
+    const model = this.mapper.toPersistence(entity);
+    const doc = db.collection(this.collection).doc(entity.id.value);
+    transaction.set(doc, model, { merge: true });
+    return transaction;
+  }
+
+  deleteInTransaction(entity: Aggregate, transaction: firestore.Transaction): Transaction {
+    const db = this.firestore;
+    const doc = db.collection(this.collection).doc(entity.id.value);
+    transaction.delete(doc);
+    return transaction;
   }
 }
 

@@ -67,6 +67,9 @@ import {
 import {
   UpdatePlanUseCase
 } from "../modules/plans/domain/usecase/update-plan.usecase";
+import {
+  AccountMapper
+} from "../modules/accounts/application/mapper/account.mapper";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -75,7 +78,10 @@ export const broker = new EventBroker(infrastructureDispatcher);
 
 export const transactions = new FirestoreTransactionManager();
 
-export const accountRepository = new FirestoreAccountRepository();
+export const accountMapper = new AccountMapper();
+export const accountRepository = new FirestoreAccountRepository(
+  accountMapper
+);
 export const accountService = new AccountService(accountRepository);
 
 export const userRepository = new FirestoreUserRepository();

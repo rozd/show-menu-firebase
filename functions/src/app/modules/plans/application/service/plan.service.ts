@@ -7,7 +7,7 @@ import {
   FindPlanBySKUContract,
   UpdatePlanContract
 } from "../../domain/repository/plans.contracts";
-import {PlanRepository} from "../../infrastructure/repository/PlanRepository";
+import {PlanRepository} from "../../infrastructure/repository/plan.repository";
 
 export class PlanService implements
   CreatePlanContract,

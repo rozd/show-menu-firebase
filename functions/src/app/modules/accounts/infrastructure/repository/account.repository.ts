@@ -1,10 +1,6 @@
-import {CreateAccountDTO} from "../dto/create-account.dto";
 import {Account} from "../../domain/entity/account.entity";
+import {
+  RepositoryBase
+} from "../../../../../lib/ddd/repository/repository.base";
 
-export interface AccountRepository {
-  create(dto: CreateAccountDTO): Promise<void>;
-  createInTransaction(
-    account: Account,
-    transaction: any,
-  ): Promise<void>;
-}
+export type AccountRepository = RepositoryBase<Account>
