@@ -11,6 +11,9 @@ export interface UpdateFeatureContract {
 export interface FetchFeatureContract {
   fetchFeature(id: FeatureId): Promise<Feature | null>;
 }
+export interface DeleteFeatureContract {
+  deleteFeature(feature: Feature): Promise<boolean>;
+}
 
 export interface FetchFeaturesContract {
   fetchFeatures(): Promise<Feature[]>;

@@ -24,6 +24,10 @@ export class FeatureService implements CreateFeatureContract,
     return this.repository.update(feature);
   }
 
+  deleteFeature(feature: Feature): Promise<boolean> {
+    return this.repository.delete(feature);
+  }
+
   fetchFeature(id: FeatureId): Promise<Feature | null> {
     return this.repository.fetch(id);
   }

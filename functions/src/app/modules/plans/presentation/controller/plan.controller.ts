@@ -41,8 +41,8 @@ export class PlanController {
     try {
       const dto: CreatePlanRequest = req.body;
       const command = this.createPlanCommandGenerator();
-      const feature = await command.execute(dto);
-      res.send(this.mapper.toResponse(feature));
+      const plan = await command.execute(dto);
+      res.send(this.mapper.toResponse(plan));
     } catch (error) {
       res.status(400).json({error: error});
     }

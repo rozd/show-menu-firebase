@@ -37,9 +37,20 @@ import {
 import {
   FeatureEventType
 } from "../modules/plans/domain/event/feature.event-type";
+
+import {
+  FetchFeatureUseCase
+} from "../modules/plans/domain/usecase/fetch-feature.usecase";
+
+import {
+  DeleteFeatureUseCase
+} from "../modules/plans/domain/usecase/delete-feature.usecase";
+
 import {
   UpdateFeatureUseCase
 } from "../modules/plans/domain/usecase/update-feature.usecase";
+
+
 import {PlanMapper} from "../modules/plans/application/mapper/plan.mapper";
 import {
   FirestorePlanRepository
@@ -73,6 +84,16 @@ export const userRegisterService = new RegisterUserService(userRepository, accou
 export const featureMapper = new FeatureMapper();
 export const featureRepository = new FirestoreFeatureRepository(featureMapper);
 export const featureService = new FeatureService(featureRepository);
+
+export const fetchFeatureUseCase = new FetchFeatureUseCase(
+  featureService,
+  dispatcher as DomainEventDispatcher<FeatureEventType>,
+);
+
+export const deleteFeatureUseCase = new DeleteFeatureUseCase(
+  featureService,
+  dispatcher as DomainEventDispatcher<FeatureEventType>,
+);
 
 export const createFeatureUseCase = new CreateFeatureUseCase(
   featureService,
