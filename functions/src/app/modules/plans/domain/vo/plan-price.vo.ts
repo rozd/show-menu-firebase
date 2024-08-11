@@ -3,7 +3,7 @@ import {
   SubscriptionDuration
 } from "../../../subscriptions/domain/vo/subscription-duration.enum";
 import {Price, PriceProps} from "../../../subscriptions/domain/vo/price.vo";
-import {ValueObject} from "../../../../../lib/ddd/vo/todo.value-object.base";
+import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
 
 export interface PlanPriceProps {
   price: PriceProps;

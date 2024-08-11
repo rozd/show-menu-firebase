@@ -13,6 +13,10 @@ export class AccountId extends EntityId {
   static create(): AccountId {
     return new AccountId(`account-${randomUUID()}`)
   }
+
+  static maybeFromString(value?: string): AccountId | null {
+    return value ? new AccountId(value) : null;
+  }
 }
 
 export class Account extends AggregateRoot<AccountProps, DomainEventType> {

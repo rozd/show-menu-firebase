@@ -1,0 +1,5 @@
+export interface FetchSubscriptionContract {
+
+
+
+}

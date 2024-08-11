@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types */
 
 import {Entity} from "../ddd/entity/entity";
-import {ValueObject} from "../ddd/vo/todo.value-object.base";
+import {ValueObject} from "../ddd/vo/value-object.base";
 
 function isEntity(obj: unknown): obj is Entity<unknown> {
   /**

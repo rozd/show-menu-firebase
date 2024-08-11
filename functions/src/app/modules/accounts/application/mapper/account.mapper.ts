@@ -1,7 +1,7 @@
 import {Mapper} from "../../../../../lib/ddd/mapper/mapper.interface";
 import {Account, AccountId} from "../../domain/entity/account.entity";
 import {AccountModel} from "../../infrastructure/model/account.model";
-import {Timestamp} from "firebase-admin/lib/firestore";
+import {Timestamp} from "firebase-admin/firestore";
 import {UserId} from "../../../users/domain/entity/user.entity";
 
 export class AccountMapper implements Mapper<Account, AccountModel> {

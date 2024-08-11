@@ -1,16 +1,16 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {randomUUID} from "crypto";
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
-import {CheckoutSessionProps} from "./checkout-session.props";
+import {
+  CheckoutSessionProps,
+  CreateCheckoutSessionProps
+} from "./checkout-session.props";
 import {SubscriptionEventType} from "../event/subscription.event-type";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
 import {
   CheckoutSessionCreatedEvent
 } from "../event/checkout-session-created.event";
-import {
-  CheckoutSessionUpdatedEvent
-} from "../event/checkout-session-updated.event";
 
 export class CheckoutSessionId extends EntityId {
   static create(): CheckoutSessionId {
@@ -20,20 +20,15 @@ export class CheckoutSessionId extends EntityId {
 
 export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, SubscriptionEventType> {
 
-  static create(
-    id: CheckoutSessionId,
-    {...data}: Exclude<CheckoutSessionProps, "status">,
-    accountId: AccountId,
-    payerId: UserId,
-  ) {
+  static create(data: CreateCheckoutSessionProps) {
     const session = new CheckoutSession({
-      id,
+      id: CheckoutSessionId.create(),
       props: {...data, status: "pending"}
     });
     session.addEvent(new CheckoutSessionCreatedEvent({
-      sessionId: id,
-      accountId: accountId,
-      payerId: payerId,
+      sessionId: session.id,
+      accountId: session.accountId,
+      customerId: session.customerId,
     }));
     return session;
   }
@@ -46,26 +41,23 @@ export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, Subscri
     return this._props.accountId;
   }
 
-  get payerId(): UserId {
-    return this._props.payerId;
+  get customerId(): UserId {
+    return this._props.customerId;
   }
 
-  updateWithPaymentPageURL(paymentPageURL: string) {
-    if (this._props.paymentPageURL === paymentPageURL) {
-      return;
-    }
-    if (this._props.paymentPageURL !== null) {
-      throw new Error("Payment page URL already set");
-    }
-    this._props.paymentPageURL = paymentPageURL;
-    this.addEvent(new CheckoutSessionUpdatedEvent({
-      accountId: this.accountId,
-      payerId: this.payerId,
-      sessionId: this.id,
-    }));
+  get paymentPageURL(): string {
+    return this._props.paymentPageURL
   }
 
   validate(): void {
-
+    if (!this._props.customerId) {
+      throw new Error("Customer ID is required");
+    }
+    if (!this._props.accountId) {
+      throw new Error("Account ID is required");
+    }
+    if (!this._props.paymentPageURL || !this._props.paymentPageURL.length) {
+      throw new Error("Payment page URL is required");
+    }
   }
 }

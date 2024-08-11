@@ -13,5 +13,5 @@ export class CheckoutSessionCreatedEvent extends DomainEvent<SubscriptionEventTy
 export interface CheckoutSessionCreatedEventPayload {
   sessionId: CheckoutSessionId;
   accountId: AccountId;
-  payerId: UserId;
+  customerId: UserId;
 }

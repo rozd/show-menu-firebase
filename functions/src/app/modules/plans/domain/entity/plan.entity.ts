@@ -39,6 +39,10 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
     return this._props.SKU;
   }
 
+  get isActive(): boolean {
+    return this._props.isActive;
+  }
+
   get features(): PlanFeature[] {
     return this._props.features;
   }
@@ -104,6 +108,10 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
     this._props.prices = this._props.prices.filter(p => p !== price);
     this.addEvent(new PlanUpdatedEvent({planId: this.id}));
     this.validate();
+  }
+
+  isValidPrice(price: PlanPrice): boolean {
+    return this.prices.some(p => p.equals(price));
   }
 
   validate(): void {

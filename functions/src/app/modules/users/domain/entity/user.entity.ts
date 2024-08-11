@@ -9,6 +9,9 @@ import {RoleId} from "../../../permissions/domain/entity/role.entity";
 import {UserRegisteredEvent} from "../event/user-registered.event";
 
 export class UserId extends EntityId {
+  static maybeFromString(value?: string): UserId | null {
+    return value ? new UserId(value) : null;
+  }
 }
 
 export class User extends AggregateRoot<UserProps, DomainEventType> {

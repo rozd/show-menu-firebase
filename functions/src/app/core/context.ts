@@ -70,6 +70,31 @@ import {
 import {
   AccountMapper
 } from "../modules/accounts/application/mapper/account.mapper";
+import {
+  OrderMapper
+} from "../modules/subscriptions/application/mapper/order.mapper";
+import {
+  FirestoreOrderRepository
+} from "../modules/subscriptions/infrastructure/repository/impl/firestore.order.repository";
+import {
+  CheckoutSessionMapper
+} from "../modules/subscriptions/application/mapper/checkout-session.mapper";
+import {
+  FirestoreCheckoutSessionRepository
+} from "../modules/subscriptions/infrastructure/repository/impl/firestore.checkout-session.repository";
+import {
+  PurchaseSubscriptionUseCase
+} from "../modules/subscriptions/domain/usecase/purchase-subscription.usecase";
+import {
+  OrderService
+} from "../modules/subscriptions/infrastructure/service/order.service";
+import {
+  LiqPayPaymentGateway
+} from "../modules/subscriptions/infrastructure/service/liqpay/liqpay.payment-gateway";
+import {
+  PaymentService
+} from "../modules/subscriptions/infrastructure/service/payment.service";
+import {DomainEventType} from "./events/domain-event-type";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -88,6 +113,8 @@ export const userRepository = new FirestoreUserRepository();
 export const userService = new UserService(userRepository, transactions);
 export const userRegisterService = new RegisterUserService(userRepository, accountRepository, transactions);
 
+// MARK: - Feature
+
 export const featureMapper = new FeatureMapper();
 export const featureRepository = new FirestoreFeatureRepository(featureMapper);
 export const featureService = new FeatureService(featureRepository);
@@ -100,6 +127,8 @@ export const updateFeatureUseCase = new UpdateFeatureUseCase(
   featureService,
   dispatcher as DomainEventDispatcher<FeatureEventType>,
 );
+
+// MARK: - Plan
 
 export const planMapper = new PlanMapper();
 export const planRepository = new FirestorePlanRepository(planMapper);
@@ -133,3 +162,27 @@ export const removePlanFeatureUseCase = new RemovePlanFeatureUseCase(
   planService,
   dispatcher as DomainEventDispatcher<PlanEventType>,
 );
+
+// MARK: - CheckoutSession
+
+export const checkoutSessionMapper = new CheckoutSessionMapper();
+export const checkoutSessionRepository = new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
+
+// MARK: - Order
+
+export const orderMapper = new OrderMapper();
+export const orderRepository = new FirestoreOrderRepository(orderMapper);
+export const orderService = new OrderService(orderRepository, checkoutSessionRepository, transactions);
+
+// MARK: - Subscription
+
+export const paymentGateway = new LiqPayPaymentGateway();
+export const paymentService = new PaymentService(paymentGateway);
+
+export const purchaseSubscriptionUseCase = new PurchaseSubscriptionUseCase(
+  accountService,
+  planService,
+  orderService,
+  paymentService,
+  dispatcher as DomainEventDispatcher<DomainEventType>,
+)

@@ -1,4 +1,4 @@
-import {ValueObject} from "../../../../../lib/ddd/vo/todo.value-object.base";
+import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
 
 export interface PriceProps {
   currency: string;

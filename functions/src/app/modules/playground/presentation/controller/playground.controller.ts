@@ -18,17 +18,20 @@ export class PlaygroundController {
 
     // const value = await liqpay.api("checkout", params);
 
+    const params = {"version":3,"public_key":"sandbox_i31690351206","action":"subscribe","amount":100,"currency":"USD","description":"Subscription to Silver for monthly. Order #order-62bc1e44-6af6-437c-bc24-f9504e71bea4.","order_id":"order-62bc1e44-6af6-437c-bc24-f9504e71bea4","result_url":"","server_url":"","subscribe":"1","subscribe_date_start":"2024-08-11 15:11:20","subscribe_periodicity":"monthly"};
+    // const params = {
+    //   "action": "pay",
+    //   "amount": "1",
+    //   "currency": "USD",
+    //   "description": "description text",
+    //   "order_id": "order_id_1",
+    //   "version": "3"
+    // };
+
     const url = await getCheckoutRedirectUrl(
       "sandbox_i31690351206",
       "sandbox_lAhQx1YmDIMhjNExxKaW0lUIXAq4eMzaIyH8MFmT",
-      {
-        "action": "pay",
-        "amount": "1",
-        "currency": "USD",
-        "description": "description text",
-        "order_id": "order_id_1",
-        "version": "3"
-      },
+      params,
     );
 
     console.log(url);
@@ -62,6 +65,8 @@ async function getCheckoutRedirectUrl(public_key: string, private_key: string, p
     return sha1.digest("base64");
   };
   const signature = str_to_sign(private_key + data + private_key);
+
+  console.log(`PG>>> ${private_key + data + private_key}`);
 
   try {
     // Make the HTTP request

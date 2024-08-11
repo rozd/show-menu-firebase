@@ -1,6 +1,7 @@
 import {Guard} from "../../utils/guard";
 import {ArgumentNotProvidedException} from "../../exceptions";
 import {convertPropsToObject} from "../../utils/convert-to-plain-object";
+import * as _ from "lodash";
 
 /**
  * Domain Primitive is an object that contains only a single value
@@ -36,7 +37,7 @@ export abstract class ValueObject<PropsT> {
     if (vo === null || vo === undefined) {
       return false;
     }
-    return JSON.stringify(this) === JSON.stringify(vo);
+    return _.isEqual(this.toObject(), vo.toObject());
   }
 
   /**

@@ -22,7 +22,7 @@ export class RegisterUserService implements RegisterUserContract {
   registerUser(user: User, account: Account): Promise<void> {
     return this.transactions.transaction(async (transaction) => {
       await this.userRepository.createInTransaction(user, transaction,);
-      await this.accountRepository.createInTransaction(account, transaction,);
+      await this.accountRepository.insertInTransaction(account, transaction,);
     });
   }
 }

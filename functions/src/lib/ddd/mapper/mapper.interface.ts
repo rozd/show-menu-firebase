@@ -6,6 +6,6 @@ export interface Mapper<
   Response = any,
 > {
   toPersistence(entity: DomainEntity): PersistentModel;
-  toDomain(record: PersistentModel): DomainEntity;
+  toDomain(model: PersistentModel): DomainEntity;
   toResponse(entity: DomainEntity): Response;
 }

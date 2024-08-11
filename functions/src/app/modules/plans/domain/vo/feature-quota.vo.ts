@@ -2,7 +2,7 @@ import {
   FeatureQuotaUnit,
   isValidFeatureQuotaUnit
 } from "./feature-quota-unit.enum";
-import {ValueObject} from "../../../../../lib/ddd/vo/todo.value-object.base";
+import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
 
 export interface FeatureQuotaProps {
   unit: FeatureQuotaUnit;

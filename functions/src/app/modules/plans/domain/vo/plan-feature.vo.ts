@@ -1,6 +1,6 @@
 import {FeatureQuota, FeatureQuotaProps} from "./feature-quota.vo";
 import {FeatureId} from "../entity/feature.entity";
-import {ValueObject} from "../../../../../lib/ddd/vo/todo.value-object.base";
+import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
 
 export interface PlanFeatureProps {
   featureId: string;
