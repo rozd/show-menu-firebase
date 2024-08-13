@@ -1,2 +1,4 @@
-export type InfrastructureEventType = "user.created" | "user.deleted";
+export type InfrastructureEventType =
+  "user.created" | "user.deleted" |
+  "payment-status.updated";
 

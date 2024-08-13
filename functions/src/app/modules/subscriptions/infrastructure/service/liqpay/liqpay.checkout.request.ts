@@ -1,5 +1,4 @@
-import {Order} from "../../../domain/entity/order.entity";
-import {SubscriptionInvoice} from "../../../domain/vo/invoice.vo";
+import {Invoice, SubscriptionInvoice} from "../../../domain/vo/invoice.vo";
 
 export interface LiqPayCheckoutRequest {
   version: 3;
@@ -16,23 +15,21 @@ export interface LiqPayCheckoutRequest {
   subscribe_periodicity?: "day" | "week" | "month" | "year";
 }
 
-export function liqpayCheckoutRequestFromOrder(
-  order: Order,
-  public_key: string,
+export function liqpayCheckoutRequestFromInvoice(
+  invoice: Invoice,
+  publicKey: string,
 ): LiqPayCheckoutRequest {
-  const invoice = order.toInvoice();
-
   if (invoice instanceof SubscriptionInvoice) {
     return {
       version: 3,
-      public_key,
+      public_key: publicKey,
       action: "subscribe",
       amount: invoice.amount,
       currency: invoice.currency as "UAH" | "USD" | "EUR",
       description: invoice.description,
-      order_id: order.id.value,
+      order_id: invoice.orderId.value,
       result_url: "",
-      server_url: "",
+      server_url: "https://3829-178-54-3-78.ngrok-free.app/api/v1/payment_callback",
       subscribe: "1",
       subscribe_date_start: formatDate(new Date()),
       subscribe_periodicity: formatDuration(invoice.duration),
@@ -41,14 +38,14 @@ export function liqpayCheckoutRequestFromOrder(
 
   return {
     version: 3,
-    public_key,
+    public_key: publicKey,
     action: "pay",
     amount: invoice.amount,
     currency: invoice.currency as "UAH" | "USD" | "EUR",
     description: invoice.description,
-    order_id: order.id.value,
+    order_id: invoice.orderId.value,
     result_url: "",
-    server_url: "",
+    server_url: "https://3829-178-54-3-78.ngrok-free.app/api/v1/payment_callback",
   };
 }
 

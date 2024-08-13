@@ -95,6 +95,9 @@ import {
   PaymentService
 } from "../modules/subscriptions/infrastructure/service/payment.service";
 import {DomainEventType} from "./events/domain-event-type";
+import {
+  PaymentStatusChangeUseCase
+} from "../modules/subscriptions/domain/entity/payment-status-change.usecase";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -185,4 +188,7 @@ export const purchaseSubscriptionUseCase = new PurchaseSubscriptionUseCase(
   orderService,
   paymentService,
   dispatcher as DomainEventDispatcher<DomainEventType>,
-)
+);
+export const paymentStatusRepository = new PaymentStatusChangeUseCase(
+  paymentService,
+);

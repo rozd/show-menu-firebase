@@ -2,14 +2,18 @@ import { CheckoutSession } from "../../domain/entity/checkout-session.enitity";
 import { Order } from "../../domain/entity/order.entity";
 import {
   CancelOrderCheckoutContract,
-  CheckoutOrderContract
+  CheckoutOrderContract, PaymentStatusChangeContract
 } from "../../domain/repository/payment-processing.contracts";
 import {PaymentGateway} from "./payment-gateway";
 
 /**
  * Implements a common logic for payment processing
  */
-export class PaymentService implements CheckoutOrderContract, CancelOrderCheckoutContract {
+export class PaymentService implements
+  CheckoutOrderContract,
+  CancelOrderCheckoutContract,
+  PaymentStatusChangeContract
+{
 
   constructor(
     private readonly paymentGateway: PaymentGateway
@@ -21,7 +25,7 @@ export class PaymentService implements CheckoutOrderContract, CancelOrderCheckou
   }
 
   async checkout(order: Order): Promise<CheckoutSession> {
-    const paymentURL = await this.paymentGateway.checkout(order);
+    const paymentURL = await this.paymentGateway.pay(order.toInvoice());
     return CheckoutSession.create({
       paymentPageURL: paymentURL,
       accountId: order.accountId,
@@ -30,4 +34,7 @@ export class PaymentService implements CheckoutOrderContract, CancelOrderCheckou
     });
   }
 
+  paymentStatusChange(params: any): Promise<void> {
+    return this.paymentGateway.onPaymentStatus(params);
+  }
 }

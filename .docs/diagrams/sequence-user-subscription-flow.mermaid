@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    box rgb(45,90,180) Frontend [Flutter]
+        participant Plans Page
+        participant Status Page
+    end
+    box rgb(180,90,45) Backend [Firebase]
+        participant Cloud Functions
+        participant Firestore
+    end
+    box rgb(45,180,90) LiqPay
+        participant Payment Page
+        participant LiqPay
+    end
+    Plans Page ->>+ Cloud Functions: createPaymentSession()
+    Cloud Functions ->> LiqPay: POST /checkout
+    LiqPay ->> Cloud Functions: Payment Page URL
+    Cloud Functions ->> Firestore: CREATE customers/:uid/checkout_sessions/:id
+    Cloud Functions ->>- Plans Page: session
+    Plans Page ->> Payment Page: redirect to session.paymentPageURL
+    Payment Page ->> Payment Page: proceed payment
+    Payment Page ->> Status Page: redirect to result_url
+    LiqPay ->>+ Cloud Functions: onPaymentStatusChange()
+    Cloud Functions ->> LiqPay: POST /request
+    LiqPay ->> Cloud Functions: PaymentStatus
+    Cloud Functions ->>- Firestore: UPDATE customers/:uuid/checkout_session/:id
+    Firestore ->> Status Page: updates
+    Status Page ->> Plans Page: redirects on success
+
+

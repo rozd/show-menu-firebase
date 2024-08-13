@@ -8,3 +8,7 @@ export interface CheckoutOrderContract {
 export interface CancelOrderCheckoutContract {
   cancel(session: CheckoutSession, cancellationReason: string): Promise<void>;
 }
+
+export interface PaymentStatusChangeContract {
+  paymentStatusChange(params: any): Promise<void>;
+}
