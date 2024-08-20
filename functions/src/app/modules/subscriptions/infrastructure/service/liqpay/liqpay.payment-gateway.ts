@@ -4,9 +4,13 @@ import axios from "axios";
 import {liqpayCheckoutRequestFromInvoice} from "./liqpay.checkout.request";
 import {error} from "firebase-functions/logger";
 import {liqpayPrivateKey, liqpayPublicKey} from "../../../../../core/config";
-import {Invoice} from "../../../domain/vo/invoice.vo";
 import {LiqpayCrypto} from "./liqpay-crypto";
-import {LiqpayPaymentStatusResponse} from "./liqpay.payment-status.response";
+import {LiqPayPaymentStatus} from "./liqpay.payment-status.response";
+import {LiqPayMapper} from "./liqpay.mapper";
+import {
+  PaymentStatusUpdateProps
+} from "../../../domain/entity/payment-status-update.props";
+import {Invoice} from "../../../domain/entity/invoice.entity";
 
 export class LiqPayPaymentGateway implements PaymentGateway {
 
@@ -40,14 +44,15 @@ export class LiqPayPaymentGateway implements PaymentGateway {
     }
   }
 
-  async onPaymentStatus(params: LiqpayPaymentStatusResponse): Promise<void> {
+  async onPaymentStatus(params: any): Promise<PaymentStatusUpdateProps> {
     const { data, signature } = params;
     const crypto = new LiqpayCrypto(liqpayPrivateKey);
     if (!crypto.verify(data, signature)) {
       throw new Error("Invalid signature");
     }
-    const response = JSON.parse(Buffer.from(data, "base64").toString("utf-8"));
-    console.log("Payment status response:", JSON.stringify(response));
+    const status: LiqPayPaymentStatus = JSON.parse(Buffer.from(data, "base64").toString("utf-8"));
+    console.log("Payment status response:", JSON.stringify(status));
+    return LiqPayMapper.toPaymentStatusDetails(status);
   }
 
   cancel(session: CheckoutSession, cancellationReason: string): Promise<void> {

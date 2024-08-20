@@ -1,4 +1,9 @@
 export type OrderEventType =
-  "subscription.order.created" |
-  "subscription.order.updated" |
-  "subscription.order.cancelled";
+  "order.created" |
+  "order.failed" |
+  "order.completed" |
+  "order.cancelled" |
+  "order.checkout-session.created" |
+  "order.checkout-session.updated" |
+  "order.paymentStatusUpdated"
+  ;

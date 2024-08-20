@@ -23,27 +23,27 @@ export class PlanService implements
   }
 
   createPlan(plan: Plan): Promise<void> {
-    return this.repository.insert(plan);
+    return this.repository.insert(plan, null);
   }
 
   updatePlan(plan: Plan): Promise<void> {
-    return this.repository.update(plan);
+    return this.repository.update(plan, null);
   }
 
   deletePlan(plan: Plan): Promise<boolean> {
-    return this.repository.delete(plan);
+    return this.repository.delete(plan, null);
   }
 
   fetchPlans(): Promise<Plan[]> {
-    return this.repository.fetchAll();
+    return this.repository.fetchAll(null);
   }
 
   fetchPlan(id: PlanId): Promise<Plan | null> {
-    return this.repository.fetch(id);
+    return this.repository.fetch(id, null);
   }
 
   async findBySKU(SKU: string): Promise<Plan | null> {
-    let plans = await this.repository.findByField("SKU", SKU);
+    let plans = await this.repository.findByField("SKU", SKU, null);
     return plans[0] ?? null;
   }
 

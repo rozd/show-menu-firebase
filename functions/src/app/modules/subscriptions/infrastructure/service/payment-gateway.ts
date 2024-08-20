@@ -1,5 +1,8 @@
 import {CheckoutSession} from "../../domain/entity/checkout-session.enitity";
-import {Invoice} from "../../domain/vo/invoice.vo";
+import {
+  PaymentStatusUpdateProps
+} from "../../domain/entity/payment-status-update.props";
+import {Invoice} from "../../domain/entity/invoice.entity";
 
 export interface PaymentGateway {
 
@@ -7,5 +10,5 @@ export interface PaymentGateway {
   cancel(session: CheckoutSession, cancellationReason: string): Promise<void>;
   refund(invoice: Invoice): Promise<string>;
 
-  onPaymentStatus(params: any): Promise<void>;
+  onPaymentStatus(params: any): Promise<PaymentStatusUpdateProps>;
 }

@@ -1,5 +1,18 @@
+import {PaymentStatus} from "./payment-status.enum";
+
 export type CheckoutSessionStatus =
   "pending" |
-  "verifying" |
   "failure" |
   "success";
+
+
+export function checkoutSessionStatusFromPaymentStatus(status: PaymentStatus): CheckoutSessionStatus {
+  switch (status) {
+  case "paid":
+    return "success";
+  case "failed":
+    return "failure";
+  default:
+    return "pending";
+  }
+}

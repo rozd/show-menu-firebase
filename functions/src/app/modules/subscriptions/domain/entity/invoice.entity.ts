@@ -1,0 +1,163 @@
+import {InvoiceProps} from "./invoice.props";
+import {Entity, EntityId} from "../../../../../lib/ddd/entity/entity";
+import {randomUUID} from "crypto";
+import {Order, OrderId} from "./order.entity";
+import {
+  InvoiceStatus,
+  invoiceStatusFromPaymentStatus
+} from "../vo/invoice-status.enum";
+import {PaymentAction} from "../vo/payment-action.enum";
+import {PlanOrderProduct} from "../vo/plan-order-product.vo";
+import {SubscriptionInfo} from "../vo/subscription-info.vo";
+import {AccountId} from "../../../accounts/domain/entity/account.entity";
+import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
+import {error} from "firebase-functions/logger";
+import {PaymentStatusUpdate} from "./payment-status-update.entity";
+
+export class InvoiceId extends EntityId {
+  static create(): InvoiceId {
+    return new InvoiceId(`invoice-${randomUUID()}`);
+  }
+}
+
+export class Invoice extends Entity<InvoiceProps> {
+
+  static create(order: Order): Invoice {
+    return new Invoice({
+      id: InvoiceId.create(),
+      props: {
+        orderId: order.id,
+        accountId: order.accountId,
+        customerId: order.customerId,
+        issueDate: new Date(),
+        status: InvoiceStatus.pending,
+        lineItems: order.products,
+        discounts: order.discounts,
+        orderDate: order.createdAt,
+        shipment: order.shipment,
+        customer: order.customer,
+        paymentInfo: null,
+        dueDate: null,
+        transactionId: null
+      }
+    });
+  }
+
+  get accountId(): AccountId {
+    return this._props.accountId;
+  }
+
+  get orderId(): OrderId {
+    return this._props.orderId;
+  }
+
+  // MARK: Status
+
+  get status(): string {
+    return this._props.status;
+  }
+
+  private fsm = new FiniteStateMachine(
+    this.status, [
+      {
+        source: InvoiceStatus.pending,
+        target: InvoiceStatus.paid,
+      },
+      {
+        source: InvoiceStatus.pending,
+        target: InvoiceStatus.cancelled,
+      },
+      {
+        source: InvoiceStatus.pending,
+        target: InvoiceStatus.failed,
+      },
+      {
+        source: InvoiceStatus.paid,
+        target: InvoiceStatus.refunded,
+      },
+    ]);
+
+  private setStatus(status: InvoiceStatus): void {
+    if (this.status === status) {
+      return;
+    }
+    try {
+      this.fsm.transition(status);
+      this._props.status = status;
+    } catch (e) {
+      error(`Failed to set status to ${status}: ${e}`);
+    }
+  }
+
+  // MARK: Amount & Currency
+
+  get amount(): number {
+    return this._props.lineItems
+      .reduce((acc, item) => acc + item.totalPrice.amount, 0);
+  }
+
+  get currency(): string {
+    return this._props.lineItems[0].totalPrice.currency;
+  }
+
+  // MARK: Description
+
+  get description(): string {
+    return `Order #${this._props.orderId.value}`;
+  }
+
+  // MARK: Payment Action
+
+  get paymentAction(): PaymentAction {
+    const product = this._props.lineItems[0];
+    if (product instanceof PlanOrderProduct) {
+      return PaymentAction.subscribe;
+    }
+    return PaymentAction.pay;
+  }
+
+  // MARK: Subscription
+
+  get subscription(): SubscriptionInfo | null {
+    const product = this._props.lineItems[0];
+    if (product instanceof PlanOrderProduct) {
+      return new SubscriptionInfo({
+        startDate: new Date(),
+        periodicity: product.duration,
+      });
+    }
+    return null;
+  }
+
+  // MARK: Update from Payment Status
+
+  updateWithPaymentStatusUpdate(status: PaymentStatusUpdate): void {
+    const newStatus = invoiceStatusFromPaymentStatus(status.props.status);
+    this.setStatus(newStatus);
+    this._props.transactionId = status.transactionId;
+    this._props.paymentInfo = status.paymentInfo;
+  }
+
+  // MARK: Validation
+
+  public validate(): void {
+    if (!this._props.orderId) {
+      throw new Error("Order ID is required");
+    }
+    if (!this._props.accountId) {
+      throw new Error("Account ID is required");
+    }
+    if (!this._props.customerId) {
+      throw new Error("Customer ID is required");
+    }
+    if (!this._props.status) {
+      throw new Error("Status is required");
+    }
+    if (!this._props.issueDate) {
+      throw new Error("Issue date is required");
+    }
+    if (!this._props.lineItems || this._props.lineItems.length === 0) {
+      throw new Error("Line items are required");
+    }
+  }
+}

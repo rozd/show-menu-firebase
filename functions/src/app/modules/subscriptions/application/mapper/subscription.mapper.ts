@@ -1,0 +1,46 @@
+import {Mapper} from "../../../../../lib/ddd/mapper/mapper.interface";
+import {
+  Subscription,
+  SubscriptionId
+} from "../../domain/entity/subscription.entity";
+import {SubscriptionModel} from "../../infrastructure/model/subscription.model";
+import {Timestamp} from "firebase-admin/firestore";
+import {PlanId} from "../../../plans/domain/entity/plan.entity";
+import {OrderId} from "../../domain/entity/order.entity";
+import {AccountId} from "../../../accounts/domain/entity/account.entity";
+
+export class SubscriptionMapper implements Mapper<Subscription, SubscriptionModel> {
+
+  toPersistence(entity: Subscription): SubscriptionModel {
+    return {
+      id: entity.id.value,
+      createdAt: Timestamp.fromDate(entity.createdAt),
+      updatedAt: Timestamp.fromDate(entity.updatedAt),
+      planId: entity.props.planId.value,
+      orderId: entity.props.orderId.value,
+      accountId: entity.props.accountId.value,
+      status: entity.props.status,
+      startedAt: Timestamp.fromDate(entity.props.startedAt),
+      expiresAt: Timestamp.fromDate(entity.props.expiresAt),
+    };
+  }
+
+  toDomain(model: SubscriptionModel): Subscription {
+    return new Subscription({
+      id: new SubscriptionId(model.id),
+      props: {
+        planId: new PlanId(model.planId),
+        orderId: new OrderId(model.orderId),
+        accountId: new AccountId(model.accountId),
+        status: model.status,
+        startedAt: model.startedAt.toDate(),
+        expiresAt: model.expiresAt.toDate(),
+      },
+    });
+  }
+
+  toResponse(entity: Subscription) {
+    throw new Error("Method not implemented.");
+  }
+
+}

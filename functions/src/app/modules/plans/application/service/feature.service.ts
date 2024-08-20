@@ -17,18 +17,18 @@ export class FeatureService implements CreateFeatureContract,
   }
 
   createFeature(feature: Feature): Promise<void> {
-    return this.repository.insert(feature);
+    return this.repository.insert(feature, null);
   }
 
   updateFeature(feature: Feature): Promise<void> {
-    return this.repository.update(feature);
+    return this.repository.update(feature, null);
   }
 
   fetchFeature(id: FeatureId): Promise<Feature | null> {
-    return this.repository.fetch(id);
+    return this.repository.fetch(id, null);
   }
 
   fetchFeatures(): Promise<Feature[]> {
-    return this.repository.fetchAll();
+    return this.repository.fetchAll(null);
   }
 }

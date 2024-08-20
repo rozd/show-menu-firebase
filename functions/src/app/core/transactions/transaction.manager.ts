@@ -7,6 +7,8 @@ export interface TransactionManager {
 
 export class FirestoreTransactionManager implements TransactionManager {
   transaction(handler: (transaction: Transaction) => Promise<void>): Promise<void> {
-    return firestore().runTransaction(handler);
+    return firestore().runTransaction(t => {
+      return handler(t);
+    });
   }
 }

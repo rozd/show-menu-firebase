@@ -17,6 +17,9 @@ function isEntity(obj: unknown): obj is Entity<unknown> {
 }
 
 function convertToPlainObject(item: any): any {
+  if (item == null) {
+    return item;
+  }
   if (ValueObject.isValueObject(item)) {
     return item.toObject();
   }

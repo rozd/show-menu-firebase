@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> created
+
+    created --> completed
+    created --> failed
+    completed --> canceled
+    canceled --> [*]
+    failed --> [*]

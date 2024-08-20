@@ -5,12 +5,12 @@ import {
   PaymentStatusInfrastructureEvent
 } from "../../infrastructure/event/payment-status.infrastructure-event";
 import {
-  PaymentStatusChangeUseCase
-} from "../../domain/entity/payment-status-change.usecase";
+  PaymentStatusUpdateUseCase
+} from "../../domain/usecase/payment-status-update.usecase";
 
 export class PaymentStatusHandler implements InfrastructureEventHandler<PaymentStatusInfrastructureEvent> {
   constructor(
-    private readonly useCase: PaymentStatusChangeUseCase,
+    private readonly useCase: PaymentStatusUpdateUseCase,
   ) {
   }
 

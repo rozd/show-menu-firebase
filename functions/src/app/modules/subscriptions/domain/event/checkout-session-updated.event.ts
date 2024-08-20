@@ -1,17 +1,17 @@
 import {DomainEvent} from "../../../../../lib/ddd/events/domain-event.contract";
-import {SubscriptionEventType} from "./subscription.event-type";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
-import {CheckoutSessionId} from "../entity/checkout-session.enitity";
+import {OrderEventType} from "./order.event-type";
+import {OrderId} from "../entity/order.entity";
 
-export class CheckoutSessionUpdatedEvent extends DomainEvent<SubscriptionEventType, any> {
+export class CheckoutSessionUpdatedEvent extends DomainEvent<OrderEventType, any> {
   constructor(payload: CheckoutSessionUpdatedEventPayload) {
-    super("subscription.checkout-session.updated", payload);
+    super("order.checkout-session.updated", payload);
   }
 }
 
 export interface CheckoutSessionUpdatedEventPayload {
-  sessionId: CheckoutSessionId;
+  orderId: OrderId;
   accountId: AccountId;
   customerId: UserId;
 }

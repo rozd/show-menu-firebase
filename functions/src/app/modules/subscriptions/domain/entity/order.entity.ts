@@ -5,9 +5,30 @@ import {randomUUID} from "crypto";
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {OrderCreatedEvent} from "../event/order-created.event";
 import {OrderProduct} from "../vo/order-product.vo";
-import {Invoice} from "../vo/invoice.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
+import {PaymentStatusUpdate} from "./payment-status-update.entity";
+import {
+  OrderPaymentStatusUpdatedEvent
+} from "../event/order-payment-status-updated.event";
+import {
+  PaymentTransaction,
+  PaymentTransactionId
+} from "./payment-transaction.entity";
+import {OrderCompletedEvent} from "../event/order-completed.event";
+import {OrderFailedEvent} from "../event/order-failed.event";
+import {
+  OrderStatus,
+  orderStatusFromPaymentStatus
+} from "../vo/order-status.enum";
+import {OrderCancelledEvent} from "../event/order-cancelled.event";
+import {CheckoutSession} from "./checkout-session.enitity";
+import {OrderDiscount} from "../vo/order-discount.vo";
+import {ShipmentInfo} from "../vo/shipment-info.vo";
+import {CustomerInfo} from "../vo/customer-info.vo";
+
+import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
+import {Invoice, InvoiceId} from "./invoice.entity";
 
 export class OrderId extends EntityId {
   static create(): OrderId {
@@ -23,7 +44,9 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
       props: {
         ...props,
         status: "created",
-        paymentStatus: "pending",
+        transactions: [],
+        updates: [],
+        invoiceId: null,
       }
     });
     order.addEvent(new OrderCreatedEvent({orderId: order.id}));
@@ -34,41 +57,147 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return this.props.id;
   }
 
-  private _accountId: AccountId | null = null;
   get accountId(): AccountId {
-    if (!this._accountId) {
-      this._accountId = new AccountId(this.props.accountId);
-    }
-    return this._accountId;
+    return this.props.accountId;
   }
 
-  private _customerId: UserId | null = null;
   get customerId(): UserId {
-    if (!this._customerId) {
-      this._customerId = new UserId(this.props.customerId);
-    }
-    return this._customerId;
+    return this.props.customerId;
+  }
+
+  get customer(): CustomerInfo {
+    return this.props.customer;
+  }
+
+  get shipment(): ShipmentInfo {
+    return this.props.shipment;
   }
 
   get products(): OrderProduct[] {
-    return this.props.products;
+    return this.props.lineItems;
   }
 
-  get totalAmount(): number {
-    // TODO: Include discounts
-    return this.props.products.reduce((total, product) => total + product.totalPrice.amount, 0);
+  get discounts(): OrderDiscount[] {
+    return this.props.discounts;
   }
+
+  get transactions(): PaymentTransactionId[] {
+    return this.props.transactions;
+  }
+
+  // MARK: Order Status
+
+  get status(): OrderStatus {
+    return this.props.status;
+  }
+
+  private fsm = new FiniteStateMachine(
+    this.status, [
+      {
+        source: "created",
+        target: "completed",
+        action: () => this.addEvent(new OrderCompletedEvent({
+          orderId: this.id,
+          accountId: this.accountId,
+          transactionId: this.transactions[0],
+        }))
+      },
+      {
+        source: "created",
+        target: "failed",
+        action: () => this.addEvent(new OrderFailedEvent({
+          orderId: this.id,
+          accountId: this.accountId,
+          transactionId: this.transactions[0],
+        })),
+      },
+      {
+        source: "completed",
+        target: "cancelled",
+        action: () => this.addEvent(new OrderCancelledEvent({
+          orderId: this.id,
+          accountId: this.accountId,
+        }))
+      }
+    ]
+  );
+
+  private updateStatus(status: OrderStatus): void {
+    if (this.status === status) {
+      return;
+    }
+    try {
+      this.fsm.transition(status);
+      this._props.status = status;
+    } catch (e) {
+      // throw new InvalidOrderStatusTransitionException(this.status, status);
+    }
+  }
+
+  // MARK: Invoice
+
+  get invoiceId(): InvoiceId | null {
+    return this.props.invoiceId;
+  }
+
+  createInvoice(): Invoice {
+    const invoice = Invoice.create(this);
+    this._props.invoiceId = invoice.id;
+    return invoice;
+  }
+
+  // MARK: Handle Payment Status
+
+  public updateWithPaymentStatusUpdate(
+    status: PaymentStatusUpdate,
+    invoice: Invoice,
+    session: CheckoutSession | null,
+  ): {
+    insert?: PaymentTransaction,
+    update?: PaymentTransaction,
+  } {
+    if (invoice.orderId.value !== this.id.value) {
+      throw new Error("Invoice does not belong to this order");
+    }
+
+    invoice.updateWithPaymentStatusUpdate(status);
+
+    session?.updateWithPaymentStatusUpdate(status);
+
+    this._props.updates = [...this._props.updates, status.id];
+    this.addEvent(new OrderPaymentStatusUpdatedEvent({
+      orderId: this.id,
+      update: status,
+    }));
+
+    const transaction = PaymentTransaction.create(
+      this.id,
+      this.accountId,
+      this.customerId,
+      session?.paymentPageURL ?? null,
+      status,
+    );
+
+    const existingTransactionId =
+      this.transactions.find(id => id.value === status.transactionId.value);
+
+    const newStatus = orderStatusFromPaymentStatus(transaction.status);
+    this.updateStatus(newStatus);
+
+    if (existingTransactionId) {
+      return {update: transaction};
+    } else {
+      this._props.transactions = [...this._props.transactions, transaction.id];
+      return {insert: transaction};
+    }
+  }
+
+  // MARK: Validation
 
   public validate(): void {
-    if (this.props.products.length === 0) {
+    if (this.props.lineItems.length === 0) {
       throw new Error("An order must have at least one product");
-    }
-    if (this.props.status === "cancelled" && this.props.paymentStatus !== "refunded") {
-      throw new Error("Cannot cancel an order that has not been refunded");
     }
   }
 
-  public toInvoice(): Invoice {
-    return Invoice.fromOrder(this);
-  }
 }

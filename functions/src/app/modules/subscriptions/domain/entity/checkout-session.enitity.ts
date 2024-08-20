@@ -1,40 +1,41 @@
-import {EntityId} from "../../../../../lib/ddd/entity/entity";
-import {randomUUID} from "crypto";
-import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
+import {Entity} from "../../../../../lib/ddd/entity/entity";
 import {
   CheckoutSessionProps,
   CreateCheckoutSessionProps
 } from "./checkout-session.props";
-import {SubscriptionEventType} from "../event/subscription.event-type";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
+import {OrderId} from "./order.entity";
 import {
-  CheckoutSessionCreatedEvent
-} from "../event/checkout-session-created.event";
+  CheckoutSessionStatus,
+  checkoutSessionStatusFromPaymentStatus
+} from "../vo/checkout-session-status";
+import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
+import {PaymentStatusUpdate} from "./payment-status-update.entity";
+import {error} from "firebase-functions/logger";
 
-export class CheckoutSessionId extends EntityId {
-  static create(): CheckoutSessionId {
-    return new CheckoutSessionId(`checkout-${randomUUID()}`)
-  }
-}
+export class CheckoutSession extends Entity<CheckoutSessionProps> {
 
-export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, SubscriptionEventType> {
-
-  static create(data: CreateCheckoutSessionProps) {
-    const session = new CheckoutSession({
-      id: CheckoutSessionId.create(),
-      props: {...data, status: "pending"}
+  static create(id: OrderId, props: CreateCheckoutSessionProps): CheckoutSession {
+    return new CheckoutSession({
+      id,
+      props: {
+        status: "pending",
+        orderId: id,
+        invoiceId: props.invoiceId,
+        accountId: props.accountId,
+        customerId: props.customerId,
+        paymentPageURL: props.paymentPageURL
+      }
     });
-    session.addEvent(new CheckoutSessionCreatedEvent({
-      sessionId: session.id,
-      accountId: session.accountId,
-      customerId: session.customerId,
-    }));
-    return session;
   }
 
-  get id(): CheckoutSessionId {
-    return this._id as CheckoutSessionId;
+  constructor(props: { id: OrderId, props: CheckoutSessionProps }) {
+    super(props);
+  }
+
+  get id(): OrderId {
+    return this._id as OrderId;
   }
 
   get accountId(): AccountId {
@@ -48,6 +49,45 @@ export class CheckoutSession extends AggregateRoot<CheckoutSessionProps, Subscri
   get paymentPageURL(): string {
     return this._props.paymentPageURL
   }
+
+  // MARK: Status
+
+  get status(): CheckoutSessionStatus {
+    return this._props.status;
+  }
+
+  private fsm = new FiniteStateMachine<CheckoutSessionStatus>(
+    this.status, [
+      {
+        source: "pending",
+        target: "success",
+      },
+      {
+        source: "pending",
+        target: "failure",
+      }
+    ]);
+
+  setStatus(status: CheckoutSessionStatus): void {
+    if (this.status === status) {
+      return;
+    }
+    try {
+      this.fsm.transition(status);
+      this._props.status = status;
+    } catch (e) {
+      error(`Failed to set status to ${status}: ${e}`);
+    }
+  }
+
+  // MARK: Update with Payment Status Update
+
+  updateWithPaymentStatusUpdate(status: PaymentStatusUpdate): void {
+    const newStatus = checkoutSessionStatusFromPaymentStatus(status.props.status);
+    this.setStatus(newStatus);
+  }
+
+  // MARK: Validation
 
   validate(): void {
     if (!this._props.customerId) {

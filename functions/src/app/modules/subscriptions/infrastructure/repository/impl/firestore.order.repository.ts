@@ -4,13 +4,14 @@ import {
 import {Order} from "../../../domain/entity/order.entity";
 import {OrderModel} from "../../model/order.model";
 import {OrderRepository} from "../order.repository";
+import {AccountId} from "../../../../accounts/domain/entity/account.entity";
 
 export class FirestoreOrderRepository
-  extends FirestoreRepositoryBase<Order, OrderModel>
+  extends FirestoreRepositoryBase<Order, OrderModel, AccountId>
   implements OrderRepository
 {
-  get collection(): string {
-    return "orders";
+  collection(accountId: AccountId): string {
+    return `accounts/${accountId.value}/orders`;
   }
 
 }

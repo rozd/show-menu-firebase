@@ -12,6 +12,7 @@ import {PlanPrice} from "../vo/plan-price.vo";
 import {PlanFeatureAddedEvent} from "../event/plan-feature-added.event";
 import {FeatureId} from "./feature.entity";
 import {NotFoundException} from "../../../../../lib/exceptions";
+import {LocalizedString} from "../../../shared/vo/localized-string.vo";
 
 export class PlanId extends EntityId {
   static create(): PlanId {
@@ -33,6 +34,10 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
 
   get id(): PlanId {
     return this._id;
+  }
+
+  get name(): LocalizedString {
+    return this._props.name;
   }
 
   get SKU(): string {

@@ -1,14 +1,19 @@
 import {Order} from "../entity/order.entity";
 import {CheckoutSession} from "../entity/checkout-session.enitity";
+import {PaymentStatusUpdate} from "../entity/payment-status-update.entity";
+import {Invoice} from "../entity/invoice.entity";
 
 export interface CheckoutOrderContract {
-  checkout(order: Order): Promise<CheckoutSession>;
+  checkoutOrder(
+    order: Order,
+    invoice: Invoice,
+  ): Promise<CheckoutSession>;
 }
 
 export interface CancelOrderCheckoutContract {
-  cancel(session: CheckoutSession, cancellationReason: string): Promise<void>;
+  cancelOrder(session: CheckoutSession, cancellationReason: string): Promise<void>;
 }
 
-export interface PaymentStatusChangeContract {
-  paymentStatusChange(params: any): Promise<void>;
+export interface PaymentStatusHandlerContract {
+  handlePaymentStatus(params: any): Promise<PaymentStatusUpdate>;
 }

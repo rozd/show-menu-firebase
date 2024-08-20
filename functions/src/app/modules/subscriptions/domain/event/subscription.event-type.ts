@@ -1,3 +1,5 @@
 export type SubscriptionEventType =
-  "subscription.checkout-session.created" |
-  "subscription.checkout-session.updated";
+  "subscription.activated" |
+  "subscription.cancelled" |
+  "subscription.expired"
+  ;

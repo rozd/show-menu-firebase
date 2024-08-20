@@ -4,7 +4,7 @@ import {OrderId} from "../entity/order.entity";
 
 export class OrderCreatedEvent extends DomainEvent<OrderEventType, any> {
   constructor(payload: OrderCreatedEventPayload) {
-    super("subscription.order.created", payload);
+    super("order.created", payload);
   }
 }
 

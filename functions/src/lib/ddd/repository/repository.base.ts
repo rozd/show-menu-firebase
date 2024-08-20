@@ -1,17 +1,35 @@
 import {EntityId} from "../entity/entity";
 
-export interface RepositoryBase<Entity, Transaction = any> {
-  insert(entity: Entity | Entity[]): Promise<void>;
-  update(entity: Entity): Promise<void>;
-  delete(entity: Entity): Promise<boolean>;
-  fetch(id: EntityId): Promise<Entity | null>;
-  fetchAll(): Promise<Entity[]>;
-  fetchAllPaginated(params: PaginatedQueryParams): Promise<Paginated<Entity>>;
-  findByField(field: string, value: any): Promise<Entity[]>;
+export interface RepositoryBase<
+  Entity,
+  Context,
+  Transaction = any,
+> {
+  insert(entity: Entity | Entity[], context: Context): Promise<void>;
+  update(entity: Entity, context: Context): Promise<void>;
+  delete(entity: Entity, context: Context): Promise<boolean>;
+  fetch(id: EntityId, context: Context): Promise<Entity | null>;
+  fetchAll(context: Context): Promise<Entity[]>;
+  fetchAllPaginated(params: PaginatedQueryParams, context: Context): Promise<Paginated<Entity>>;
+  findByField(field: string, value: any, context: Context): Promise<Entity[]>;
 
-  insertInTransaction(entity: Entity | Entity[], transaction: Transaction): Transaction;
-  updateInTransaction(entity: Entity, transaction: Transaction): Transaction;
-  deleteInTransaction(entity: Entity, transaction: Transaction): Transaction;
+  insertInTransaction(
+    entity: Entity | Entity[],
+    context: Context,
+    transaction: Transaction,
+  ): Transaction;
+
+  updateInTransaction(
+    entity: Entity,
+    context: Context,
+    transaction: Transaction,
+  ): Transaction;
+
+  deleteInTransaction(
+    entity: Entity,
+    context: Context,
+    transaction: Transaction,
+  ): Transaction;
 }
 
 export class Paginated<T> {

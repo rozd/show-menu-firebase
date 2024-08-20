@@ -1,10 +1,15 @@
-import { CheckoutSession } from "../../domain/entity/checkout-session.enitity";
-import { Order } from "../../domain/entity/order.entity";
+import {CheckoutSession} from "../../domain/entity/checkout-session.enitity";
+import {Order} from "../../domain/entity/order.entity";
 import {
   CancelOrderCheckoutContract,
-  CheckoutOrderContract, PaymentStatusChangeContract
+  CheckoutOrderContract,
+  PaymentStatusHandlerContract
 } from "../../domain/repository/payment-processing.contracts";
 import {PaymentGateway} from "./payment-gateway";
+import {
+  PaymentStatusUpdate
+} from "../../domain/entity/payment-status-update.entity";
+import {Invoice} from "../../domain/entity/invoice.entity";
 
 /**
  * Implements a common logic for payment processing
@@ -12,7 +17,7 @@ import {PaymentGateway} from "./payment-gateway";
 export class PaymentService implements
   CheckoutOrderContract,
   CancelOrderCheckoutContract,
-  PaymentStatusChangeContract
+  PaymentStatusHandlerContract
 {
 
   constructor(
@@ -20,21 +25,23 @@ export class PaymentService implements
   ) {
   }
 
-  cancel(session: CheckoutSession, cancellationReason: string): Promise<void> {
+  async cancelOrder(session: CheckoutSession, cancellationReason: string): Promise<void> {
     return this.paymentGateway.cancel(session, cancellationReason);
   }
 
-  async checkout(order: Order): Promise<CheckoutSession> {
-    const paymentURL = await this.paymentGateway.pay(order.toInvoice());
-    return CheckoutSession.create({
-      paymentPageURL: paymentURL,
+  async checkoutOrder(order: Order, invoice: Invoice): Promise<CheckoutSession> {
+    const paymentURL = await this.paymentGateway.pay(invoice);
+    return CheckoutSession.create(order.id, {
+      orderId: order.id,
+      invoiceId: invoice.id,
       accountId: order.accountId,
       customerId: order.customerId,
-      orderId: order.id,
+      paymentPageURL: paymentURL,
     });
   }
 
-  paymentStatusChange(params: any): Promise<void> {
-    return this.paymentGateway.onPaymentStatus(params);
+  async handlePaymentStatus(params: any): Promise<PaymentStatusUpdate> {
+    const props = await this.paymentGateway.onPaymentStatus(params);
+    return PaymentStatusUpdate.create(props);
   }
 }

@@ -96,8 +96,29 @@ import {
 } from "../modules/subscriptions/infrastructure/service/payment.service";
 import {DomainEventType} from "./events/domain-event-type";
 import {
-  PaymentStatusChangeUseCase
-} from "../modules/subscriptions/domain/entity/payment-status-change.usecase";
+  PaymentStatusUpdateUseCase
+} from "../modules/subscriptions/domain/usecase/payment-status-update.usecase";
+import {
+  FirestoreInvoiceRepository
+} from "../modules/subscriptions/infrastructure/repository/impl/firestore.invoice.repository";
+import {
+  InvoiceMapper
+} from "../modules/subscriptions/application/mapper/invoice.mapper";
+import {
+  InvoiceService
+} from "../modules/subscriptions/infrastructure/service/invoice.service";
+import {
+  FirestorePaymentTransactionRepository
+} from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-transaction.repository";
+import {
+  PaymentTransactionMapper
+} from "../modules/subscriptions/application/mapper/payment-transaction.mapper";
+import {
+  PaymentStatusUpdateMapper
+} from "../modules/subscriptions/application/mapper/payment-status-update.mapper";
+import {
+  FirestorePaymentStatusUpdateRepository
+} from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-status-update.repository";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -171,11 +192,33 @@ export const removePlanFeatureUseCase = new RemovePlanFeatureUseCase(
 export const checkoutSessionMapper = new CheckoutSessionMapper();
 export const checkoutSessionRepository = new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
 
+// MARK: - Invoice
+
+export const invoiceMapper = new InvoiceMapper();
+export const invoiceRepository = new FirestoreInvoiceRepository(invoiceMapper);
+export const invoiceService = new InvoiceService(invoiceRepository);
+
+// MARK: - PaymentTransaction
+
+export const paymentTransactionMapper = new PaymentTransactionMapper();
+export const paymentTransactionRepository = new FirestorePaymentTransactionRepository(paymentTransactionMapper);
+
+// MARK: - PaymentStatusUpdate
+
+export const paymentStatusUpdateMapper = new PaymentStatusUpdateMapper();
+export const paymentStatusUpdateRepository = new FirestorePaymentStatusUpdateRepository(paymentStatusUpdateMapper);
+
 // MARK: - Order
 
 export const orderMapper = new OrderMapper();
 export const orderRepository = new FirestoreOrderRepository(orderMapper);
-export const orderService = new OrderService(orderRepository, checkoutSessionRepository, transactions);
+export const orderService = new OrderService(
+  orderRepository,
+  checkoutSessionRepository,
+  paymentTransactionRepository,
+  paymentStatusUpdateRepository,
+  transactions,
+);
 
 // MARK: - Subscription
 
@@ -186,9 +229,15 @@ export const purchaseSubscriptionUseCase = new PurchaseSubscriptionUseCase(
   accountService,
   planService,
   orderService,
+  invoiceService,
   paymentService,
   dispatcher as DomainEventDispatcher<DomainEventType>,
 );
-export const paymentStatusRepository = new PaymentStatusChangeUseCase(
+export const paymentStatusRepository = new PaymentStatusUpdateUseCase(
+  invoiceService,
+  orderService,
+  orderService,
+  orderService,
   paymentService,
+  dispatcher as DomainEventDispatcher<DomainEventType>,
 );

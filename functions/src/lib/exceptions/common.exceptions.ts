@@ -6,7 +6,7 @@ import {
   INTERNAL_SERVER_ERROR,
   NOT_FOUND,
 } from ".";
-import { ExceptionBase } from "./exception.base";
+import {ExceptionBase} from "./exception.base";
 
 /**
  * Used to indicate that an incorrect argument was provided to a method/function/class constructor

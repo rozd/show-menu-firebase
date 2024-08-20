@@ -15,12 +15,18 @@ export class PurchaseSubscriptionRequest {
   @IsNotEmpty()
   readonly price!: PlanPriceDTO;
 
+  readonly customerName?: string;
+
+  readonly customerEmail?: string;
+
   readonly discounts?: Record<string, any>;
 
   constructor(data: Partial<PurchaseSubscriptionRequest>) {
     this.planId = data.planId!;
     this.price = new PlanPriceDTO(data.price!);
     this.discounts = data.discounts;
+    this.customerName = data.customerName;
+    this.customerEmail = data.customerEmail;
   }
 
   toParams(
@@ -32,7 +38,9 @@ export class PurchaseSubscriptionRequest {
       accountId,
       productId: new PlanId(this.planId),
       price: this.price.toPlanPrice(),
-      discounts: this.discounts || {}
+      discounts: this.discounts || {},
+      customerName: this.customerName || null,
+      customerEmail: this.customerEmail || null,
     };
   }
 }

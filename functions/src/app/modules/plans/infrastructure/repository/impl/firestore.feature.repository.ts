@@ -6,11 +6,11 @@ import {FeatureModel} from "../../model/feature.model";
 import {FeatureRepository} from "../feature.repository";
 
 export class FirestoreFeatureRepository
-  extends FirestoreRepositoryBase<Feature, FeatureModel>
+  extends FirestoreRepositoryBase<Feature, FeatureModel, null>
   implements FeatureRepository
 {
 
-  get collection(): string {
+  collection(_: any): string {
     return "/features";
   }
 

@@ -3,4 +3,4 @@ import {
   RepositoryBase
 } from "../../../../../lib/ddd/repository/repository.base";
 
-export type AccountRepository = RepositoryBase<Account>
+export type AccountRepository = RepositoryBase<Account, null>

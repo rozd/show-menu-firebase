@@ -6,11 +6,11 @@ import {PlanModel} from "../../model/plan.model";
 import {PlanRepository} from "../plan.repository";
 
 export class FirestorePlanRepository
-  extends FirestoreRepositoryBase<Plan, PlanModel>
+  extends FirestoreRepositoryBase<Plan, PlanModel, null>
   implements PlanRepository
 {
 
-  get collection(): string {
+  collection(_: any): string {
     return "/plans";
   }
 

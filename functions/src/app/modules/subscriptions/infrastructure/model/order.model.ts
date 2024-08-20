@@ -3,14 +3,19 @@ import {ObjectLiteral} from "../../../../../lib/types/object-literal.type";
 import {OrderProductProps} from "../../domain/vo/order-product.vo";
 import {OrderDiscountProps} from "../../domain/vo/order-discount.vo";
 import {OrderStatus} from "../../domain/vo/order-status.enum";
-import {PaymentStatus} from "../../domain/vo/payment-status.enum";
+import {ShipmentInfoProps} from "../../domain/vo/shipment-info.vo";
+import {CustomerInfoProps} from "../../domain/vo/customer-info.vo";
 
 export interface OrderModel extends ModelBase, ObjectLiteral {
   customerId: string;
   accountId: string;
-  products: OrderProductProps[];
+  lineItems: OrderProductProps[];
   discounts: OrderDiscountProps[];
+  shipment: ShipmentInfoProps;
+  customer: CustomerInfoProps;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
   userInfo: Record<string, any> | null;
+  transactions: string[];
+  paymentStatuses: string[];
+  invoiceId: string | null;
 }

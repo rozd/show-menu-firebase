@@ -5,8 +5,7 @@ import {
   FetchPlanContract
 } from "../../../plans/domain/repository/plans.contracts";
 import {Order} from "../entity/order.entity";
-import {OrderProduct} from "../vo/order-product.vo";
-import {CreateOrderContract} from "../repository/order.contracts";
+import {SaveOrderContract} from "../repository/order.contracts";
 import {
   CancelOrderCheckoutContract,
   CheckoutOrderContract
@@ -15,16 +14,22 @@ import {
   DomainEventDispatcher
 } from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {OrderEventType} from "../event/order.event-type";
-import {SubscriptionEventType} from "../event/subscription.event-type";
 import {PurchaseSubscriptionProps} from "../entity/subscription.props";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
+import {PlanOrderProduct} from "../vo/plan-order-product.vo";
+import {ShipmentInfo} from "../vo/shipment-info.vo";
+import {ShippingMethod} from "../vo/shipping-method.enum";
+import {CustomerInfo} from "../vo/customer-info.vo";
+import {SaveInvoiceContract} from "../repository/invoice.contracts";
+import {CheckoutSession} from "../entity/checkout-session.enitity";
 
 export class PurchaseSubscriptionUseCase {
   constructor(
     private readonly accountsService: FetchAccountContract,
     private readonly productsService: FetchPlanContract,
-    private readonly ordersService: CreateOrderContract,
-    private readonly paymentsService: CheckoutOrderContract & CancelOrderCheckoutContract,
+    private readonly orders: SaveOrderContract,
+    private readonly invoices: SaveInvoiceContract,
+    private readonly payments: CheckoutOrderContract & CancelOrderCheckoutContract,
     private readonly dispatcher: DomainEventDispatcher<DomainEventType>
   ) {
   }
@@ -35,46 +40,54 @@ export class PurchaseSubscriptionUseCase {
       throw new Error("Account not found");
     }
 
-    const product = await this.productsService.fetchPlan(props.productId);
-    if (!product) {
+    const plan = await this.productsService.fetchPlan(props.productId);
+    if (!plan) {
       throw new Error("Product not found");
     }
-    if (!product.isActive) {
+    if (!plan.isActive) {
       throw new Error("Product is not active");
     }
-    if (!product.isValidPrice(props.price)) {
+    if (!plan.isValidPrice(props.price)) {
       throw new Error("Invalid price");
     }
 
     const order = Order.create({
-      customerId: props.customerId.value,
-      accountId: props.accountId.value,
-      products: [
-        new OrderProduct({
-          productId: product.id,
-          productName: product.SKU,
-          productPrice: props.price.price,
-          productDetails: {
-            duration: props.price.duration
-          },
-          quantity: 1,
-        })
+      customerId: props.customerId,
+      accountId: props.accountId,
+      lineItems: [
+        PlanOrderProduct.fromPlanAndPrice(plan, props.price)
       ],
       discounts: [],
-      userInfo: null,
+      shipment: new ShipmentInfo({
+        method: ShippingMethod.electronic,
+        address: props.customerEmail,
+      }),
+      customer: new CustomerInfo({
+        name: props.customerName ?? "Anonymous",
+        email: props.customerEmail,
+        phone: null,
+        address: null,
+      }),
+      userData: null,
     });
 
-    const session = await this.paymentsService.checkout(order);
+    const invoice = order.createInvoice();
+
+    let session: CheckoutSession | null = null;
 
     try {
-      await this.ordersService.create(order, session);
+      session = await this.payments.checkoutOrder(order, invoice);
+      await this.orders.saveOrder(order, session);
+      await this.invoices.saveInvoice(invoice);
       await order.dispatchEvents(this.dispatcher as DomainEventDispatcher<OrderEventType>);
-      await session.dispatchEvents(this.dispatcher as DomainEventDispatcher<SubscriptionEventType>);
-      return session.paymentPageURL;
     } catch (e) {
-      await this.paymentsService.cancel(session, "Failed to create order");
+      if (session) {
+        await this.payments.cancelOrder(session, "Failed to create order");
+      }
       throw e;
     }
+
+    return session.paymentPageURL;
   }
 
 }

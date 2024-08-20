@@ -12,10 +12,10 @@ export class AccountService implements CreateAccountContract, FetchAccountContra
   }
 
   fetch(accountId: AccountId): Promise<Account | null> {
-    return this.repository.fetch(accountId);
+    return this.repository.fetch(accountId, null);
   }
 
   async create(account: Account): Promise<void> {
-    return this.repository.insert(account);
+    return this.repository.insert(account, null);
   }
 }
