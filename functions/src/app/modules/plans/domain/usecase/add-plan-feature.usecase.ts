@@ -21,9 +21,7 @@ export class AddPlanFeatureUseCase {
   async execute(planId: PlanId, feature: PlanFeature): Promise<Plan> {
     const plan = await this.service.fetchPlan(planId);
     if (!plan) {
-      throw new NotFoundException({
-        message: `Plan with id ${planId.value} not found`,
-      });
+      throw new NotFoundException(`Plan with id ${planId.value} not found`);
     }
     plan.addFeature(feature);
     await this.service.updatePlan(plan);

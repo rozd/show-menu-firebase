@@ -17,6 +17,7 @@ export abstract class Command {
     this.id = randomUUID();
     this.metadata = {
       correlationId: ctx?.req.requestId,
+      userId: ctx?.req.user?.uid,
       timestamp: Date.now(),
     };
   }

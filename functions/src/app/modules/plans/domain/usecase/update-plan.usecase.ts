@@ -21,9 +21,7 @@ export class UpdatePlanUseCase {
   async execute(planId: PlanId, props: UpdatePlanProps): Promise<Plan> {
     const plan = await this.service.fetchPlan(planId);
     if (!plan) {
-      throw new NotFoundException({
-        message: `Plan with id ${planId.value} not found`,
-      });
+      throw new NotFoundException(`Plan with id ${planId.value} not found`);
     }
     plan.update(props);
     await this.service.updatePlan(plan);

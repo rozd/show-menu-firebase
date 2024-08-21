@@ -4,6 +4,8 @@ export interface SerializedException {
   message: string;
   code: string;
   correlationId: string;
+  timestamp: number;
+  userId?: string;
   stack?: string;
   cause?: string;
   metadata?: unknown;
@@ -28,6 +30,10 @@ export abstract class ExceptionBase extends Error {
 
   public readonly correlationId: string;
 
+  public readonly userId?: string;
+
+  public readonly timestamp: number = Date.now();
+
   /**
    * @param {string} message
    * @param {Error} [cause]
@@ -44,8 +50,9 @@ export abstract class ExceptionBase extends Error {
   ) {
     super(message);
     Error.captureStackTrace(this, this.constructor);
-    const ctx = RequestContext.currentContext?.req.requestId;
+    const ctx = RequestContext.currentContext?.req;
     this.correlationId = ctx.requestId;
+    this.userId = ctx.user?.uid;
   }
 
   /**
@@ -61,6 +68,8 @@ export abstract class ExceptionBase extends Error {
       code: this.code,
       stack: this.stack,
       correlationId: this.correlationId,
+      userId: this.userId,
+      timestamp: this.timestamp,
       cause: this.cause?.toString(),
       metadata: this.metadata,
     };

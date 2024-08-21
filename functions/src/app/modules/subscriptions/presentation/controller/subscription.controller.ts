@@ -9,6 +9,7 @@ import {
   PurchaseSubscriptionCommand
 } from "../../application/command/purchase-subscription.command";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
+import {woopsify} from "../../../../core/exceptions/woopsify";
 
 export class SubscriptionController {
 
@@ -33,14 +34,14 @@ export class SubscriptionController {
       const dto = new PurchaseSubscriptionRequest(req.body);
       const errors = await validate(dto);
       if (errors.length > 0) {
-        res.status(400).json({error: errors});
+        res.woops?.badData("Invalid", errors);
         return;
       }
       const command = this.purchaseSubscriptionCommandGenerator();
       const paymentURL = await command.execute(dto.toParams(userId, accountId));
       res.send(paymentURL);
     } catch (error) {
-      res.status(400).json({error: error});
+      res.woops?.send(woopsify(error));
     }
 
   }
@@ -49,7 +50,7 @@ export class SubscriptionController {
     log("Received cancel subscription request");
     const {accountId, subscriptionId} = req.params;
     if (!accountId || !subscriptionId) {
-      return res.status(400).send("Missing required parameters");
+      return res.woops?.badRequest("Missing required parameters");
     }
     res.json("OK");
   }

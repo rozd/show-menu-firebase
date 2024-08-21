@@ -18,9 +18,7 @@ export class DeactivatePlanUseCase {
   async execute(id: PlanId): Promise<void> {
     const plan = await this.service.fetchPlan(id);
     if (plan == null) {
-      throw new NotFoundException({
-        message: "Plan not found",
-      });
+      throw new NotFoundException("Plan not found");
     }
     plan.deactivate();
     await this.service.updatePlan(plan);

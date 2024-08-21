@@ -40,16 +40,12 @@ export class PaymentStatusUpdateUseCase {
 
     const invoice = await this.invoices.fetchInvoice(status.invoiceId);
     if (invoice == null) {
-      throw new NotFoundException({
-        message: `Invoice not found for id: ${status.invoiceId}`
-      });
+      throw new NotFoundException(`Invoice not found for id: ${status.invoiceId}`);
     }
 
     const order = await this.orders.fetchOrder(invoice.accountId, invoice.orderId);
     if (order == null) {
-      throw new NotFoundException({
-        message: `Order not found for id: ${status.invoiceId}`
-      });
+      throw new NotFoundException(`Order not found for id: ${status.invoiceId}`);
     }
 
     const session = await this.orders.fetchCheckoutSession(order);

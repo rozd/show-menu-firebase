@@ -1,9 +1,11 @@
 import {UpdatePlanUseCase} from "../../domain/usecase/update-plan.usecase";
 import {error, log} from "firebase-functions/logger";
-import {InternalServerErrorException} from "../../../../../lib/exceptions";
 import {PlanId} from "../../domain/entity/plan.entity";
 import {UpdatePlanProps} from "../../domain/entity/plan.props";
 import {Command} from "../../../../../lib/ddd/commands/command.base";
+import {
+  toInternalServerErrorExceptionIfUnknown
+} from "../../../../core/exceptions/exceptions";
 
 export class UpdatePlanCommand extends Command {
 
@@ -21,10 +23,7 @@ export class UpdatePlanCommand extends Command {
       return plan;
     } catch (e) {
       error(`Error updating Subscription Plan: ${e}`, this.metadata);
-      throw new InternalServerErrorException({
-        cause: e as any,
-        metadata: this.metadata,
-      });
+      throw toInternalServerErrorExceptionIfUnknown(e, this.metadata);
     }
   }
 

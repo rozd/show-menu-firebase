@@ -93,9 +93,7 @@ export class Plan extends AggregateRoot<PlanProps, PlanEventType> {
   removeFeature(featureId: FeatureId): void {
     const feature = this.features.find(f => f.featureId.value === featureId.value);
     if (!feature) {
-      throw new NotFoundException({
-        message: `Feature with id ${featureId.value} not found in plan ${this.id.value}`,
-      });
+      throw new NotFoundException(`Feature with id ${featureId.value} not found in plan ${this.id.value}`);
     }
     this._props.features = this._props.features.filter(f => f !== feature);
     this.addEvent(new PlanFeatureAddedEvent({planId: this.id, feature}));

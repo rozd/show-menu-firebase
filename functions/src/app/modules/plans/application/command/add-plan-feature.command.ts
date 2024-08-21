@@ -5,7 +5,9 @@ import {Command} from "../../../../../lib/ddd/commands/command.base";
 import {log} from "firebase-functions/logger";
 import {PlanFeature} from "../../domain/vo/plan-feature.vo";
 import {Plan, PlanId} from "../../domain/entity/plan.entity";
-import {InternalServerErrorException} from "../../../../../lib/exceptions";
+import {
+  toInternalServerErrorExceptionIfUnknown
+} from "../../../../core/exceptions/exceptions";
 
 export class AddPlanFeatureCommand extends Command {
 
@@ -23,10 +25,7 @@ export class AddPlanFeatureCommand extends Command {
       return plan;
     } catch (e) {
       log(`Error adding feature to Subscription Plan: ${e}`, this.metadata);
-      throw new InternalServerErrorException({
-        cause: e as any,
-        metadata: this.metadata,
-      });
+      throw toInternalServerErrorExceptionIfUnknown(e, this.metadata);
     }
   }
 }

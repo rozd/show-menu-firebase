@@ -22,6 +22,10 @@ import {ShippingMethod} from "../vo/shipping-method.enum";
 import {CustomerInfo} from "../vo/customer-info.vo";
 import {SaveInvoiceContract} from "../repository/invoice.contracts";
 import {CheckoutSession} from "../entity/checkout-session.enitity";
+import {
+  ArgumentInvalidException,
+  NotFoundException
+} from "../../../../../lib/exceptions";
 
 export class PurchaseSubscriptionUseCase {
   constructor(
@@ -37,15 +41,15 @@ export class PurchaseSubscriptionUseCase {
   async execute(props: PurchaseSubscriptionProps): Promise<string> {
     const account = await this.accountsService.fetch(props.accountId);
     if (!account) {
-      throw new Error("Account not found");
+      throw new NotFoundException("Account not found");
     }
 
     const plan = await this.productsService.fetchPlan(props.productId);
     if (!plan) {
-      throw new Error("Product not found");
+      throw new NotFoundException("Product not found");
     }
     if (!plan.isActive) {
-      throw new Error("Product is not active");
+      throw new ArgumentInvalidException("Product is not active");
     }
     if (!plan.isValidPrice(props.price)) {
       throw new Error("Invalid price");

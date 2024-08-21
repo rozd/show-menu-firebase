@@ -3,7 +3,9 @@ import {Plan} from "../../domain/entity/plan.entity";
 import {CreatePlanProps} from "../../domain/entity/plan.props";
 import {Command} from "../../../../../lib/ddd/commands/command.base";
 import {error, log} from "firebase-functions/logger";
-import {InternalServerErrorException} from "../../../../../lib/exceptions";
+import {
+  toInternalServerErrorExceptionIfUnknown
+} from "../../../../core/exceptions/exceptions";
 
 export class CreatePlanCommand extends Command {
 
@@ -21,10 +23,7 @@ export class CreatePlanCommand extends Command {
       return plan;
     } catch (e) {
       error(`Error creating Subscription Plan: ${e}`, this.metadata);
-      throw new InternalServerErrorException({
-        cause: e as any,
-        metadata: this.metadata,
-      });
+      throw toInternalServerErrorExceptionIfUnknown(e, this.metadata);
     }
   }
 }

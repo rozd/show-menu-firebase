@@ -3,10 +3,12 @@ import {
 } from "../../domain/usecase/purchase-subscription.usecase";
 import {error, log} from "firebase-functions/logger";
 import {Command} from "../../../../../lib/ddd/commands/command.base";
-import {InternalServerErrorException} from "../../../../../lib/exceptions";
 import {
   PurchaseSubscriptionProps
 } from "../../domain/entity/subscription.props";
+import {
+  toInternalServerErrorExceptionIfUnknown
+} from "../../../../core/exceptions/exceptions";
 
 export class PurchaseSubscriptionCommand extends Command {
 
@@ -24,10 +26,7 @@ export class PurchaseSubscriptionCommand extends Command {
       return url;
     } catch (e) {
       error(`Error purchasing Subscription: ${e}`, this.metadata);
-      throw new InternalServerErrorException({
-        cause: e as any,
-        metadata: this.metadata,
-      });
+      throw toInternalServerErrorExceptionIfUnknown(e, this.metadata);
     }
   }
 

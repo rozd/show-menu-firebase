@@ -21,9 +21,7 @@ export class RemovePlanFeatureUseCase {
   async execute(planId: PlanId, featureId: FeatureId): Promise<Plan> {
     const plan = await this.service.fetchPlan(planId);
     if (!plan) {
-      throw new NotFoundException({
-        message: `Plan with id ${planId.value} not found`,
-      });
+      throw new NotFoundException(`Plan with id ${planId.value} not found`);
     }
     plan.removeFeature(featureId);
     await this.service.updatePlan(plan);
