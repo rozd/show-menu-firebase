@@ -22,7 +22,7 @@ export class PlanPriceDTO {
   toPlanPrice(): PlanPrice {
     return new PlanPrice({
       duration: this.duration,
-      price: this.price
+      price: this.price.toPrice()
     });
   }
 }

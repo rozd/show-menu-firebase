@@ -15,7 +15,10 @@ import {
   InfrastructureEventDispatcher
 } from "../../lib/ddd/events/infrastructure-event-broker.contract";
 import {EventBroker} from "./events/infrastructure-event-broker";
-import {FirestoreTransactionManager} from "./transactions/transaction.manager";
+import {
+  FirestoreTransactionManager,
+  TransactionManager
+} from "./transactions/transaction.manager";
 import {
   RegisterUserService
 } from "../modules/users/infrastructure/service/register-user.service";
@@ -119,125 +122,263 @@ import {
 import {
   FirestorePaymentStatusUpdateRepository
 } from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-status-update.repository";
+import {Mapper} from "../../lib/ddd/mapper/mapper.interface";
+import {Account} from "../modules/accounts/domain/entity/account.entity";
+import {
+  AccountModel
+} from "../modules/accounts/infrastructure/model/account.model";
+import {
+  AccountRepository
+} from "../modules/accounts/infrastructure/repository/account.repository";
+import {
+  UserRepository
+} from "../modules/users/infrastructure/repository/user.repository";
+import {
+  FeatureModel
+} from "../modules/plans/infrastructure/model/feature.model";
+import {Feature} from "../modules/plans/domain/entity/feature.entity";
+import {
+  FeatureRepository
+} from "../modules/plans/infrastructure/repository/feature.repository";
+import {PlanModel} from "../modules/plans/infrastructure/model/plan.model";
+import {Plan} from "../modules/plans/domain/entity/plan.entity";
+import {
+  PlanRepository
+} from "../modules/plans/infrastructure/repository/plan.repository";
+import {
+  CheckoutSessionModel
+} from "../modules/subscriptions/infrastructure/model/checkout-session.model";
+import {
+  CheckoutSession
+} from "../modules/subscriptions/domain/entity/checkout-session.enitity";
+import {
+  CheckoutSessionRepository
+} from "../modules/subscriptions/infrastructure/repository/checkout-session.repository";
+import {
+  InvoiceModel
+} from "../modules/subscriptions/infrastructure/model/invoice.model";
+import {Invoice} from "../modules/subscriptions/domain/entity/invoice.entity";
+import {
+  InvoiceRepository
+} from "../modules/subscriptions/infrastructure/repository/invoice.repository";
+import {
+  PaymentTransactionModel
+} from "../modules/subscriptions/infrastructure/model/payment-transaction.model";
+import {
+  PaymentTransaction
+} from "../modules/subscriptions/domain/entity/payment-transaction.entity";
+import {
+  PaymentTransactionRepository
+} from "../modules/subscriptions/infrastructure/repository/payment-transaction.repository";
+import {
+  PaymentStatusUpdateModel
+} from "../modules/subscriptions/infrastructure/model/payment-status-update.model";
+import {
+  PaymentStatusUpdate
+} from "../modules/subscriptions/domain/entity/payment-status-update.entity";
+import {
+  PaymentStatusUpdateRepository
+} from "../modules/subscriptions/infrastructure/repository/payment-status-update.repository";
+import {
+  OrderModel
+} from "../modules/subscriptions/infrastructure/model/order.model";
+import {Order} from "../modules/subscriptions/domain/entity/order.entity";
+import {
+  OrderRepository
+} from "../modules/subscriptions/infrastructure/repository/order.repository";
+import {
+  PaymentGateway
+} from "../modules/subscriptions/infrastructure/service/payment-gateway";
+import {
+  accountMapper,
+  broker,
+  checkoutSessionMapper,
+  dispatcher,
+  featureMapper,
+  infrastructureDispatcher,
+  invoiceMapper,
+  orderMapper,
+  paymentStatusUpdateMapper,
+  paymentTransactionMapper,
+  planMapper,
+  transactions
+} from "./context.static";
 
-export const dispatcher = new EventEmitter2EventDispatcher();
+export interface Container {
+  dispatcher: DomainEventDispatcher<DomainEventType>;
+  infrastructureDispatcher: InfrastructureEventDispatcher;
+  broker: EventBroker;
+  transactions: TransactionManager;
 
-export const infrastructureDispatcher = new InfrastructureEventDispatcher();
-export const broker = new EventBroker(infrastructureDispatcher);
+  accountMapper: Mapper<Account, AccountModel>;
+  accountRepository: AccountRepository;
+  accountService: AccountService;
 
-export const transactions = new FirestoreTransactionManager();
+  userRepository: UserRepository;
+  userService: UserService;
+  userRegisterService: RegisterUserService;
 
-export const accountMapper = new AccountMapper();
-export const accountRepository = new FirestoreAccountRepository(
-  accountMapper
-);
-export const accountService = new AccountService(accountRepository);
+  featureMapper: Mapper<Feature, FeatureModel>;
+  featureRepository: FeatureRepository;
+  featureService: FeatureService;
+  createFeatureUseCase: CreateFeatureUseCase;
+  updateFeatureUseCase: UpdateFeatureUseCase;
 
-export const userRepository = new FirestoreUserRepository();
-export const userService = new UserService(userRepository, transactions);
-export const userRegisterService = new RegisterUserService(userRepository, accountRepository, transactions);
+  planMapper: Mapper<Plan, PlanModel>;
+  planRepository: PlanRepository;
+  planService: PlanService;
+  fetchPlanUseCase: FetchPlanUseCase;
+  createPlanUseCase: CreatePlanUseCase;
+  updatePlanUseCase: UpdatePlanUseCase;
+  activatePlanUseCase: ActivatePlanUseCase;
+  deactivatePlanUseCase: DeactivatePlanUseCase;
+  addPlanFeatureUseCase: AddPlanFeatureUseCase;
+  removePlanFeatureUseCase: RemovePlanFeatureUseCase;
 
-// MARK: - Feature
+  checkoutSessionMapper: Mapper<CheckoutSession, CheckoutSessionModel>;
+  checkoutSessionRepository: CheckoutSessionRepository;
 
-export const featureMapper = new FeatureMapper();
-export const featureRepository = new FirestoreFeatureRepository(featureMapper);
-export const featureService = new FeatureService(featureRepository);
+  invoiceMapper: Mapper<Invoice, InvoiceModel>;
+  invoiceRepository: InvoiceRepository;
+  invoiceService: InvoiceService;
 
-export const createFeatureUseCase = new CreateFeatureUseCase(
-  featureService,
-  dispatcher as DomainEventDispatcher<FeatureEventType>,
-);
-export const updateFeatureUseCase = new UpdateFeatureUseCase(
-  featureService,
-  dispatcher as DomainEventDispatcher<FeatureEventType>,
-);
+  paymentTransactionMapper: Mapper<PaymentTransaction, PaymentTransactionModel>;
+  paymentTransactionRepository: PaymentTransactionRepository;
 
-// MARK: - Plan
+  paymentStatusUpdateMapper: Mapper<PaymentStatusUpdate, PaymentStatusUpdateModel>;
+  paymentStatusUpdateRepository: PaymentStatusUpdateRepository;
 
-export const planMapper = new PlanMapper();
-export const planRepository = new FirestorePlanRepository(planMapper);
-export const planService = new PlanService(planRepository);
+  orderMapper: Mapper<Order, OrderModel>;
+  orderRepository: OrderRepository;
+  orderService: OrderService;
 
-export const fetchPlanUseCase = new FetchPlanUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
-export const createPlanUseCase = new CreatePlanUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
-export const updatePlanUseCase = new UpdatePlanUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
-export const activatePlanUseCase = new ActivatePlanUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
-export const deactivatePlanUseCase = new DeactivatePlanUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
-export const addPlanFeatureUseCase = new AddPlanFeatureUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
-export const removePlanFeatureUseCase = new RemovePlanFeatureUseCase(
-  planService,
-  dispatcher as DomainEventDispatcher<PlanEventType>,
-);
+  paymentGateway: PaymentGateway;
+  paymentService: PaymentService;
+  purchaseSubscriptionUseCase: PurchaseSubscriptionUseCase;
+  paymentStatusRepository: PaymentStatusUpdateUseCase;
+}
 
-// MARK: - CheckoutSession
+let statical: Partial<Container> = {
+  dispatcher: dispatcher,
+  infrastructureDispatcher: infrastructureDispatcher,
+  broker: broker,
+  transactions: transactions,
+  accountMapper: accountMapper,
+  featureMapper: featureMapper,
+  planMapper: planMapper,
+  checkoutSessionMapper: checkoutSessionMapper,
+  invoiceMapper: invoiceMapper,
+  paymentTransactionMapper: paymentTransactionMapper,
+  paymentStatusUpdateMapper: paymentStatusUpdateMapper,
+  orderMapper: orderMapper,
+};
+export function setStatic(statics: Partial<Container>) {
+  statical = statics;
+}
 
-export const checkoutSessionMapper = new CheckoutSessionMapper();
-export const checkoutSessionRepository = new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
+let overridden: Partial<Container> = {};
+export function override(overrides: Partial<Container>) {
+  overridden = overrides;
+}
+export function reset() {
+  overridden = {};
+}
 
-// MARK: - Invoice
+export default function (): Container {
+  const dispatcher = overridden.dispatcher || statical.dispatcher || new EventEmitter2EventDispatcher();
+  const infrastructureDispatcher = overridden.infrastructureDispatcher || statical.infrastructureDispatcher || new InfrastructureEventDispatcher();
+  const broker = overridden.broker || statical.broker || new EventBroker(infrastructureDispatcher);
+  const transactions = overridden.transactions || statical.transactions || new FirestoreTransactionManager();
 
-export const invoiceMapper = new InvoiceMapper();
-export const invoiceRepository = new FirestoreInvoiceRepository(invoiceMapper);
-export const invoiceService = new InvoiceService(invoiceRepository);
+  const accountMapper = overridden.accountMapper || statical.accountMapper || new AccountMapper();
+  const accountRepository = overridden.accountRepository || statical.accountRepository || new FirestoreAccountRepository(accountMapper);
+  const accountService = overridden.accountService || statical.accountService || new AccountService(accountRepository);
 
-// MARK: - PaymentTransaction
+  const userRepository = overridden.userRepository || statical.userRepository || new FirestoreUserRepository();
+  const userService = overridden.userService || statical.userService || new UserService(userRepository, transactions);
+  const userRegisterService = overridden.userRegisterService || statical.userRegisterService || new RegisterUserService(userRepository, accountRepository, transactions);
 
-export const paymentTransactionMapper = new PaymentTransactionMapper();
-export const paymentTransactionRepository = new FirestorePaymentTransactionRepository(paymentTransactionMapper);
+  const featureMapper = overridden.featureMapper || statical.featureMapper || new FeatureMapper();
+  const featureRepository = overridden.featureRepository || statical.featureRepository || new FirestoreFeatureRepository(featureMapper);
+  const featureService = overridden.featureService || statical.featureService || new FeatureService(featureRepository);
+  const createFeatureUseCase = overridden.createFeatureUseCase || statical.createFeatureUseCase || new CreateFeatureUseCase(featureService, dispatcher as DomainEventDispatcher<FeatureEventType>);
+  const updateFeatureUseCase = overridden.updateFeatureUseCase || statical.updateFeatureUseCase || new UpdateFeatureUseCase(featureService, dispatcher as DomainEventDispatcher<FeatureEventType>);
 
-// MARK: - PaymentStatusUpdate
+  const planMapper = overridden.planMapper || statical.planMapper || new PlanMapper();
+  const planRepository = overridden.planRepository || statical.planRepository || new FirestorePlanRepository(planMapper);
+  const planService = overridden.planService || statical.planService || new PlanService(planRepository);
+  const fetchPlanUseCase = overridden.fetchPlanUseCase || statical.fetchPlanUseCase || new FetchPlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const createPlanUseCase = overridden.createPlanUseCase || statical.createPlanUseCase || new CreatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const updatePlanUseCase = overridden.updatePlanUseCase || statical.updatePlanUseCase || new UpdatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const activatePlanUseCase = overridden.activatePlanUseCase || statical.activatePlanUseCase || new ActivatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const deactivatePlanUseCase = overridden.deactivatePlanUseCase || statical.deactivatePlanUseCase || new DeactivatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const addPlanFeatureUseCase = overridden.addPlanFeatureUseCase || statical.addPlanFeatureUseCase || new AddPlanFeatureUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const removePlanFeatureUseCase = overridden.removePlanFeatureUseCase || statical.removePlanFeatureUseCase || new RemovePlanFeatureUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
 
-export const paymentStatusUpdateMapper = new PaymentStatusUpdateMapper();
-export const paymentStatusUpdateRepository = new FirestorePaymentStatusUpdateRepository(paymentStatusUpdateMapper);
+  const checkoutSessionMapper = overridden.checkoutSessionMapper || statical.checkoutSessionMapper || new CheckoutSessionMapper();
+  const checkoutSessionRepository = overridden.checkoutSessionRepository || statical.checkoutSessionRepository || new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
 
-// MARK: - Order
+  const invoiceMapper = overridden.invoiceMapper || statical.invoiceMapper || new InvoiceMapper();
+  const invoiceRepository = overridden.invoiceRepository || statical.invoiceRepository || new FirestoreInvoiceRepository(invoiceMapper);
+  const invoiceService = overridden.invoiceService || statical.invoiceService || new InvoiceService(invoiceRepository);
 
-export const orderMapper = new OrderMapper();
-export const orderRepository = new FirestoreOrderRepository(orderMapper);
-export const orderService = new OrderService(
-  orderRepository,
-  checkoutSessionRepository,
-  paymentTransactionRepository,
-  paymentStatusUpdateRepository,
-  transactions,
-);
+  const paymentTransactionMapper = overridden.paymentTransactionMapper || statical.paymentTransactionMapper || new PaymentTransactionMapper();
+  const paymentTransactionRepository = overridden.paymentTransactionRepository || statical.paymentTransactionRepository || new FirestorePaymentTransactionRepository(paymentTransactionMapper);
 
-// MARK: - Subscription
+  const paymentStatusUpdateMapper = overridden.paymentStatusUpdateMapper || statical.paymentStatusUpdateMapper || new PaymentStatusUpdateMapper();
+  const paymentStatusUpdateRepository = overridden.paymentStatusUpdateRepository || statical.paymentStatusUpdateRepository || new FirestorePaymentStatusUpdateRepository(paymentStatusUpdateMapper);
 
-export const paymentGateway = new LiqPayPaymentGateway();
-export const paymentService = new PaymentService(paymentGateway);
+  const orderMapper = overridden.orderMapper || statical.orderMapper || new OrderMapper();
+  const orderRepository = overridden.orderRepository || statical.orderRepository || new FirestoreOrderRepository(orderMapper);
+  const orderService = overridden.orderService || statical.orderService || new OrderService(orderRepository, checkoutSessionRepository, paymentTransactionRepository, paymentStatusUpdateRepository, transactions);
 
-export const purchaseSubscriptionUseCase = new PurchaseSubscriptionUseCase(
-  accountService,
-  planService,
-  orderService,
-  invoiceService,
-  paymentService,
-  dispatcher as DomainEventDispatcher<DomainEventType>,
-);
-export const paymentStatusRepository = new PaymentStatusUpdateUseCase(
-  invoiceService,
-  orderService,
-  orderService,
-  orderService,
-  paymentService,
-  dispatcher as DomainEventDispatcher<DomainEventType>,
-);
+  const paymentGateway = overridden.paymentGateway || statical.paymentGateway || new LiqPayPaymentGateway();
+  const paymentService = overridden.paymentService || statical.paymentService || new PaymentService(paymentGateway);
+
+  const purchaseSubscriptionUseCase = overridden.purchaseSubscriptionUseCase || statical.purchaseSubscriptionUseCase || new PurchaseSubscriptionUseCase(accountService, planService, orderService, invoiceService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
+  const paymentStatusRepository = overridden.paymentStatusRepository || statical.paymentStatusRepository || new PaymentStatusUpdateUseCase(invoiceService, orderService, orderService, orderService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
+
+  return {
+    dispatcher,
+    infrastructureDispatcher,
+    broker,
+    transactions,
+    accountMapper,
+    accountRepository,
+    accountService,
+    userRepository,
+    userService,
+    userRegisterService,
+    featureMapper,
+    featureRepository,
+    featureService,
+    createFeatureUseCase,
+    updateFeatureUseCase,
+    planMapper,
+    planRepository,
+    planService,
+    fetchPlanUseCase,
+    createPlanUseCase,
+    updatePlanUseCase,
+    activatePlanUseCase,
+    deactivatePlanUseCase,
+    addPlanFeatureUseCase,
+    removePlanFeatureUseCase,
+    checkoutSessionMapper,
+    checkoutSessionRepository,
+    invoiceMapper,
+    invoiceRepository,
+    invoiceService,
+    paymentTransactionMapper,
+    paymentTransactionRepository,
+    paymentStatusUpdateMapper,
+    paymentStatusUpdateRepository,
+    orderMapper,
+    orderRepository,
+    orderService,
+    paymentGateway,
+    paymentService,
+    purchaseSubscriptionUseCase,
+    paymentStatusRepository,
+  };
+}

@@ -1,5 +1,4 @@
 import {Router} from "express";
-import * as context from "../../../../../core/context";
 import {FeatureController} from "../../controller/feature.controller";
 import {
   CreateFeatureCommand
@@ -29,24 +28,25 @@ import {
 import {
   AddPlanFeatureCommand
 } from "../../../application/command/add-plan-feature.command";
+import context from "../../../../../core/context";
 
 const router = Router();
 
 const controller = new PlanController(
-  context.planMapper,
-  () => new FetchPlanCommand(context.fetchPlanUseCase),
-  () => new CreatePlanCommand(context.createPlanUseCase),
-  () => new UpdatePlanCommand(context.updatePlanUseCase),
-  () => new ActivatePlanCommand(context.activatePlanUseCase),
-  () => new DeactivatePlanCommand(context.deactivatePlanUseCase),
-  () => new AddPlanFeatureCommand(context.addPlanFeatureUseCase),
-  () => new RemovePlanFeatureCommand(context.removePlanFeatureUseCase),
+  context().planMapper,
+  () => new FetchPlanCommand(context().fetchPlanUseCase),
+  () => new CreatePlanCommand(context().createPlanUseCase),
+  () => new UpdatePlanCommand(context().updatePlanUseCase),
+  () => new ActivatePlanCommand(context().activatePlanUseCase),
+  () => new DeactivatePlanCommand(context().deactivatePlanUseCase),
+  () => new AddPlanFeatureCommand(context().addPlanFeatureUseCase),
+  () => new RemovePlanFeatureCommand(context().removePlanFeatureUseCase),
 );
 
 const featureController = new FeatureController(
-  context.featureMapper,
-  () => new CreateFeatureCommand(context.createFeatureUseCase),
-  () => new UpdateFeatureCommand(context.updateFeatureUseCase),
+  context().featureMapper,
+  () => new CreateFeatureCommand(context().createFeatureUseCase),
+  () => new UpdateFeatureCommand(context().updateFeatureUseCase),
 );
 
 router.post("/", controller.create.bind(controller));

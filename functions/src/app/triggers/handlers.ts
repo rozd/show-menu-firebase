@@ -3,7 +3,6 @@ import {
 } from "../../lib/ddd/events/domain-event-dispatcher.contract";
 import {DomainEventType} from "../core/events/domain-event-type";
 
-import * as context from "../core/context";
 import {
   InfrastructureEventBroker
 } from "../../lib/ddd/events/infrastructure-event-broker.contract";
@@ -28,6 +27,7 @@ import {
 import {
   RegisterUserUseCase
 } from "../modules/users/domain/usecase/register-user.usecase";
+import context from "../core/context";
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
@@ -52,8 +52,8 @@ export function registerInfrastructureEventHandlers(
     case "user.created":
       const userCreatedHandler = new UserCreatedHandler(
         new RegisterUserUseCase(
-          context.userRegisterService,
-          context.dispatcher as DomainEventDispatcher<DomainEventType>
+          context().userRegisterService,
+          context().dispatcher as DomainEventDispatcher<DomainEventType>
         )
       )
       return userCreatedHandler.handle(event as UserCreatedInfrastructureEvent);

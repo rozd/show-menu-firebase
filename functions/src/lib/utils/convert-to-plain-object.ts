@@ -4,11 +4,6 @@ import {Entity} from "../ddd/entity/entity";
 import {ValueObject} from "../ddd/vo/value-object.base";
 
 function isEntity(obj: unknown): obj is Entity<unknown> {
-  /**
-   * 'instanceof Entity' causes error here for some reason.
-   * Probably creates some circular dependency. This is a workaround
-   * until I find a solution :)
-   */
   return (
     Object.prototype.hasOwnProperty.call(obj, "toObject") &&
     Object.prototype.hasOwnProperty.call(obj, "id") &&
@@ -37,14 +32,14 @@ function convertToPlainObject(item: any): any {
 export function convertPropsToObject(props: any): any {
   const propsCopy = structuredClone(props);
 
-  // eslint-disable-next-line guard-for-in
   for (const prop in propsCopy) {
     if (Array.isArray(propsCopy[prop])) {
       propsCopy[prop] = (propsCopy[prop] as Array<unknown>).map((item) => {
         return convertToPlainObject(item);
       });
+    } else {
+      propsCopy[prop] = convertToPlainObject(propsCopy[prop]);
     }
-    propsCopy[prop] = convertToPlainObject(propsCopy[prop]);
   }
 
   return propsCopy;

@@ -5,13 +5,13 @@ import {
 import {
   PaymentStatusHandler
 } from "../../../application/handler/payment-status.handler";
-import * as context from "../../../../../core/context";
+import context from "../../../../../core/context";
 
 const paymentCallbackRouter = Router();
 
 const controller = new PaymentCallbackController(
   () => new PaymentStatusHandler(
-    context.paymentStatusRepository,
+    context().paymentStatusRepository,
   ),
 );
 

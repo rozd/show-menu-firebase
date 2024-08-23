@@ -1,20 +1,8 @@
 import {RepositoryMock} from "../../../utils/mocks/repository.mock";
 import {PaymentGatewayMock} from "../../../utils/mocks/payment-gateway.mock";
 import {aSilverPlan} from "../../../utils/data/test.data";
-jest.mock("../../../../src/app/core/context", () => {
-  const originalContext = jest.requireActual("../../../../src/app/core/context");
-  return {
-    ...originalContext,
-    planRepository: new RepositoryMock<Plan, PlanModel, any>({
-      fetch: jest.fn().mockResolvedValue(aSilverPlan),
-    }),
-    paymentGateway: new PaymentGatewayMock({
-      pay: jest.fn().mockResolvedValue("https://example.com/payment_page.html"),
-    })
-  };
-});
-
 import {
+  admin,
   clearAuth,
   clearFirestore,
   ensureAppLaunched
@@ -41,6 +29,13 @@ import {
 import {
   PlanModel
 } from "../../../../src/app/modules/plans/infrastructure/model/plan.model";
+import {override, reset} from "../../../../src/app/core/context";
+import {
+  PlanService
+} from "../../../../src/app/modules/plans/application/service/plan.service";
+import {
+  PaymentService
+} from "../../../../src/app/modules/subscriptions/infrastructure/service/payment.service";
 
 
 describe("Purchase Subscription", () => {
@@ -49,6 +44,19 @@ describe("Purchase Subscription", () => {
 
   beforeAll(async () => {
     ensureAppLaunched();
+
+    override({
+      planService: new PlanService(
+        new RepositoryMock<Plan, PlanModel, any>({
+          fetch: jest.fn().mockResolvedValue(aSilverPlan),
+        }),
+      ),
+      paymentService: new PaymentService(
+        new PaymentGatewayMock({
+          pay: jest.fn().mockResolvedValue("https://example.com/payment_page.html"),
+        }),
+      )
+    })
 
     user = await testingUserWithEmail("testuser@example.com");
 
@@ -59,9 +67,10 @@ describe("Purchase Subscription", () => {
   afterAll(async () => {
     await clearAuth();
     await clearFirestore();
+    reset();
   });
 
-  it("should create a CheckoutSession and Order on Subscription purchase", async () => {
+  it("should create an Order, an Invoice and a CheckoutSession on Subscription purchase and return a Payment URL", async () => {
     const res = await request(app)
       .post(`/api/v1/accounts/${accountId}/subscriptions`)
       .set("Authorization", `Bearer ${user.token}`)
@@ -76,7 +85,28 @@ describe("Purchase Subscription", () => {
         })
       }));
     expect(res.status).toBe(200);
-    expect(res.body).toEqual("https://example.com/payment_page.html");
+    expect(res.text).toEqual("https://example.com/payment_page.html");
+
+    const sessionSnp = await admin.firestore()
+      .collection(`accounts/${accountId}/checkout-sessions`)
+      .where("paymentPageURL", "==", "https://example.com/payment_page.html")
+      .get();
+    expect(sessionSnp.size).toBe(1);
+
+    const session = sessionSnp.docs[0].data();
+
+    const orderSnp = await admin.firestore()
+      .collection(`accounts/${accountId}/orders`)
+      .doc(session.orderId)
+      .get();
+    expect(orderSnp.exists).toBeTruthy();
+
+    const invoiceSnp = await admin.firestore()
+      .collection("invoices")
+      .where("orderId", "==", session.orderId)
+      .get();
+    expect(invoiceSnp.size).toBe(1);
+
   });
 
 });
