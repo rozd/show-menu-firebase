@@ -9,6 +9,9 @@ export class FirestorePlanRepository
   extends FirestoreRepositoryBase<Plan, PlanModel, null>
   implements PlanRepository
 {
+  constructor(mapper: any) {
+    super(mapper);
+  }
 
   collection(_: any): string {
     return "/plans";
