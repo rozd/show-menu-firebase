@@ -3,7 +3,6 @@ import {AccountId} from "../../../accounts/domain/entity/account.entity";
 
 export interface SaveSubscriptionContract {
   saveSubscription(
-    accountId: AccountId,
     subscription: Subscription,
   ): Promise<void>;
 }

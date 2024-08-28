@@ -1,6 +1,6 @@
 import {RepositoryMock} from "../../../utils/mocks/repository.mock";
 import {PaymentGatewayMock} from "../../../utils/mocks/payment-gateway.mock";
-import {aSilverPlan} from "../../../utils/data/test.data";
+import {aSilverMonthPlan} from "../../../utils/data/test.data";
 import {
   clearAuth,
   clearFirestore,
@@ -54,7 +54,7 @@ describe("Purchase Subscription", () => {
     override({
       planService: new PlanService(
         new RepositoryMock<Plan, PlanModel, any>({
-          fetch: jest.fn().mockResolvedValue(aSilverPlan),
+          fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
         }),
       ),
       paymentService: new PaymentService(

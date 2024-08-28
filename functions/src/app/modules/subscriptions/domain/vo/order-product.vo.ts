@@ -1,7 +1,6 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {Price, PriceProps} from "./price.vo";
 import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
-import {SubscriptionDuration} from "./subscription-duration.enum";
 import {LocalizedString} from "../../../shared/vo/localized-string.vo";
 
 export interface OrderProductProps {
@@ -11,10 +10,6 @@ export interface OrderProductProps {
   productPrice: PriceProps;
   productDetails?: Record<string, any>;
   quantity: number;
-}
-
-export interface OrderPlanProductDetails {
-  duration: SubscriptionDuration;
 }
 
 export class OrderProduct extends ValueObject<OrderProductProps> {

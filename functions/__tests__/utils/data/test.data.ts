@@ -12,7 +12,7 @@ import {
   FeatureQuota
 } from "../../../src/app/modules/plans/domain/vo/feature-quota.vo";
 
-export const aSilverPlan = new Plan({
+export const aSilverMonthPlan = new Plan({
   id: new PlanId("aSilverPlan"),
   props: {
     name: {

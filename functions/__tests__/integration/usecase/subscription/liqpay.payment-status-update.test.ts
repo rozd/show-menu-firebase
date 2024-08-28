@@ -1,5 +1,5 @@
 import {RepositoryMock} from "../../../utils/mocks/repository.mock";
-import {aSilverPlan} from "../../../utils/data/test.data";
+import {aSilverMonthPlan} from "../../../utils/data/test.data";
 import {
   clearAuth,
   clearFirestore,
@@ -17,7 +17,8 @@ import {
   getOrder,
   getPaymentStatusUpdates,
   getPaymentTransaction,
-  getPendingCheckoutSessionForAccount,
+  getPendingCheckoutSessionForAccount, getSubscriptionForOrder,
+  getSubscriptionsWithStatus,
   hasPendingCheckoutSessionForAccount
 } from "../../../utils/firestore.util";
 import {
@@ -42,6 +43,9 @@ import {
 import {
   Invoice
 } from "../../../../src/app/modules/subscriptions/domain/entity/invoice.entity";
+import {
+  SubscriptionStatus
+} from "../../../../src/app/modules/subscriptions/domain/vo/subscription-status";
 
 describe("Purchase Subscription", () => {
   let user: UserWithIdToken;
@@ -53,7 +57,7 @@ describe("Purchase Subscription", () => {
     override({
       planService: new PlanService(
         new RepositoryMock<Plan, PlanModel, any>({
-          fetch: jest.fn().mockResolvedValue(aSilverPlan),
+          fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
         }),
       ),
       paymentGateway: new LiqPayPaymentGatewayStub(),
@@ -104,6 +108,16 @@ describe("Purchase Subscription", () => {
     const updates = await getPaymentStatusUpdates(accountId, session.orderId, transactionId);
     expect(updates).toHaveLength(1);
 
+    const subscriptions = await getSubscriptionsWithStatus(accountId, SubscriptionStatus.active);
+    expect(subscriptions).toHaveLength(1);
+
+    const subscription = await getSubscriptionForOrder(accountId, session.orderId);
+    expect(subscription).not.toBeNull();
+    expect(subscription!.status).toBe(SubscriptionStatus.active);
+    expect(subscription!.planId).toBe(aSilverMonthPlan.id.value);
+    expect(subscription!.orderId).toBe(session.orderId);
+    expect(subscription!.startedAt).not.toBeNull();
+    expect(subscription!.expiresAt).not.toBeNull();
   });
 });
 

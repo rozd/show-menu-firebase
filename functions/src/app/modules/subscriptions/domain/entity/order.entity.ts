@@ -95,9 +95,6 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return this.props.status;
   }
 
-  // TODO: Transition from Cancelled to Completed is possible if user cancels
-  //  the order and then completes the payment. This is not allowed in the current
-  //  implementation of the FSM. This should be allowed.
   private fsm = new FiniteStateMachine<OrderStatus>(
     this.status, [
       {

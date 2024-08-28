@@ -28,10 +28,24 @@ import {
   RegisterUserUseCase
 } from "../modules/users/domain/usecase/register-user.usecase";
 import context from "../core/context";
+import {
+  OrderCompletedEvent,
+  OrderCompletedEventPayload
+} from "../modules/subscriptions/domain/event/order-completed.event";
+import {
+  OrderCompleteHandler
+} from "../modules/subscriptions/application/handler/order-complete.handler";
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
 ) {
+  dispatcher.addListener<OrderCompletedEventPayload>("order.completed", async event => {
+    const handler = new OrderCompleteHandler(
+      context().activateSubscriptionUseCase
+    );
+    await handler.handle(event as OrderCompletedEvent);
+  });
+
   // dispatcher.addListener<UserSignupEventPayload>("user.signup", async event => {
   //   const handler = new UserSignupHandler(
   //     new CreateAccountOnUserSignupUseCase(

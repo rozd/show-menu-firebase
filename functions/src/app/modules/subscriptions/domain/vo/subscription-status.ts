@@ -1,5 +1,4 @@
 export enum SubscriptionStatus {
-  pending = "pending",
   active = "active",
   expired = "expired",
   cancelled = "cancelled",

@@ -11,6 +11,14 @@ import {
 import {
   PaymentTransactionModel
 } from "../../src/app/modules/subscriptions/infrastructure/model/payment-transaction.model";
+import {
+  SubscriptionStatus
+} from "../../src/app/modules/subscriptions/domain/vo/subscription-status";
+import {
+  SubscriptionModel
+} from "../../src/app/modules/subscriptions/infrastructure/model/subscription.model";
+
+// MARK: - Account
 
 export async function getAccountWhereUserIsOwner(userId: string): Promise<string> {
   const ownerRoleSnp = await admin.firestore()
@@ -23,6 +31,8 @@ export async function getAccountWhereUserIsOwner(userId: string): Promise<string
   const ownerRoleData = ownerRoleSnp.data();
   return ownerRoleData!.accountIds[0];
 }
+
+// MARK: - Checkout Session
 
 export async function hasPendingCheckoutSessionForAccount(accountId: string): Promise<boolean> {
   const snp = await admin.firestore()
@@ -51,6 +61,8 @@ export async function getCheckoutSessionWithPaymentPageURL(accountId: string, pa
   return snp.docs[0].data() as CheckoutSessionModel;
 }
 
+// MARK: - Order
+
 export async function getOrder(accountId: string, orderId: string): Promise<OrderModel> {
   const snp = await admin.firestore()
     .doc(`accounts/${accountId}/orders/${orderId}`)
@@ -58,25 +70,13 @@ export async function getOrder(accountId: string, orderId: string): Promise<Orde
   return snp.data() as OrderModel;
 }
 
+// MARK: - Invoice
+
 export async function getInvoice(invoiceId: string): Promise<InvoiceModel> {
   const snp = await admin.firestore()
     .doc(`invoices/${invoiceId}`)
     .get();
   return snp.data() as InvoiceModel;
-}
-
-export async function getPaymentTransaction(accountId: string, orderId:string, transactionId: string) {
-  const snp = await admin.firestore()
-    .doc(`accounts/${accountId}/orders/${orderId}/transactions/${transactionId}`)
-    .get();
-  return snp.data() as PaymentTransactionModel;
-}
-
-export async function getPaymentStatusUpdates(accountId: string, orderId: string, transactionId: string) {
-  const snp = await admin.firestore()
-    .collection(`accounts/${accountId}/orders/${orderId}/transactions/${transactionId}/updates`)
-    .get();
-  return snp.docs.map(doc => doc.data());
 }
 
 export async function getInvoiceOfOrder(orderId: string): Promise<InvoiceModel> {
@@ -86,6 +86,44 @@ export async function getInvoiceOfOrder(orderId: string): Promise<InvoiceModel> 
     .get();
   return snp.docs[0].data() as InvoiceModel;
 }
+
+// MARK: - Payment Transaction
+
+export async function getPaymentTransaction(accountId: string, orderId:string, transactionId: string) {
+  const snp = await admin.firestore()
+    .doc(`accounts/${accountId}/orders/${orderId}/transactions/${transactionId}`)
+    .get();
+  return snp.data() as PaymentTransactionModel;
+}
+
+// MARK: - Payment Status Updates
+
+export async function getPaymentStatusUpdates(accountId: string, orderId: string, transactionId: string) {
+  const snp = await admin.firestore()
+    .collection(`accounts/${accountId}/orders/${orderId}/transactions/${transactionId}/updates`)
+    .get();
+  return snp.docs.map(doc => doc.data());
+}
+
+// MARK: - Subscription
+
+export async function getSubscriptionsWithStatus(accountId: string, status: SubscriptionStatus): Promise<SubscriptionModel[]> {
+  const snp = await admin.firestore()
+    .collection(`accounts/${accountId}/subscriptions`)
+    .where("status", "==", status)
+    .get();
+  return snp.docs.map(doc => doc.data() as SubscriptionModel);
+}
+
+export async function getSubscriptionForOrder(accountId: string, orderId: string): Promise<SubscriptionModel> {
+  const snp = await admin.firestore()
+    .collection(`accounts/${accountId}/subscriptions`)
+    .where("orderId", "==", orderId)
+    .get();
+  return snp.docs[0].data() as SubscriptionModel;
+}
+
+// MARK: - Clear
 
 export async function clearAccount(accountId: string) {
   const collections = await admin.firestore().doc(`accounts/${accountId}`).listCollections();

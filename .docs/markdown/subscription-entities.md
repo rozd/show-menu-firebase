@@ -22,6 +22,11 @@ states that match the payment states:
 - `PaymentStatus.cancelled` - The invoice has been cancelled before payment was made.
 Firestore collection: `invoices`
 
+### CheckoutSession
+A CheckoutSession is a document that helps to track the Order and Invoice status
+on the end user's side. A CheckoutSession uses `Order.id` as the identifier.
+Firestore collection: `accounts/{accountId}/checkout-sessions`
+
 ### PaymentTransaction
 A PaymentTransaction is a record of a payment made for an invoice. It is created
 when a payment is made for an invoice on the Payment Gateway. It could be in one

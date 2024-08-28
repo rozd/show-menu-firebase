@@ -189,6 +189,9 @@ import {
 import {
   PaymentGateway
 } from "../modules/subscriptions/infrastructure/service/payment-gateway";
+import {
+  SubscriptionMapper
+} from "../modules/subscriptions/application/mapper/subscription.mapper";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -291,6 +294,8 @@ export const orderService = new OrderService(
 );
 
 // MARK: - Subscription
+
+export const subscriptionMapper = new SubscriptionMapper()
 
 export const paymentGateway = new LiqPayPaymentGateway();
 export const paymentService = new PaymentService(paymentGateway);

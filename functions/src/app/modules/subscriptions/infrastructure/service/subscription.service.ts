@@ -7,26 +7,26 @@ import {
   SaveSubscriptionContract
 } from "../../domain/repository/subscription.contracts";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
+import {SubscriptionRepository} from "../repository/subscription.repository";
 
 export class SubscriptionService implements SaveSubscriptionContract, FetchSubscriptionContract {
 
   constructor(
-    private readonly repository: SaveSubscriptionContract & FetchSubscriptionContract
+    private readonly repository: SubscriptionRepository
   ) {
   }
 
   async saveSubscription(
-    accountId: AccountId,
     subscription: Subscription,
   ): Promise<void> {
-    await this.repository.saveSubscription(accountId, subscription);
+    await this.repository.insert(subscription, subscription.accountId);
   }
 
   async fetchSubscription(
     accountId: AccountId,
     subscriptionId: SubscriptionId,
   ): Promise<Subscription | null> {
-    return await this.repository.fetchSubscription(accountId, subscriptionId);
+    return await this.repository.fetch(subscriptionId, accountId);
   }
 
 }

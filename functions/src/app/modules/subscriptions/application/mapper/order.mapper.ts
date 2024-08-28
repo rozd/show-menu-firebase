@@ -13,6 +13,10 @@ import {ShipmentInfo} from "../../domain/vo/shipment-info.vo";
 import {CustomerInfo} from "../../domain/vo/customer-info.vo";
 import {InvoiceId} from "../../domain/entity/invoice.entity";
 import {OrderStatus, OrderStatusUnion} from "../../domain/vo/order-status.enum";
+import {
+  PlanOrderProduct,
+  PlanOrderProductProps
+} from "../../domain/vo/plan-order-product.vo";
 
 export class OrderMapper implements Mapper<Order, OrderModel> {
 
@@ -43,7 +47,9 @@ export class OrderMapper implements Mapper<Order, OrderModel> {
       props: {
         accountId: new AccountId(model.accountId),
         customerId: new UserId(model.customerId),
-        lineItems: model.lineItems.map(props => new OrderProduct(props)),
+        lineItems: model.lineItems.map(props => props.hasOwnProperty("duration")
+          ? new PlanOrderProduct(props as PlanOrderProductProps)
+          : new OrderProduct(props)),
         discounts: model.discounts.map(props => new OrderDiscount(props)),
         shipment: new ShipmentInfo(model.shipment),
         customer: new CustomerInfo(model.customer),

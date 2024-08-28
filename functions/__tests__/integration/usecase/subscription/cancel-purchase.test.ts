@@ -31,7 +31,7 @@ import {
 import {
   PlanModel
 } from "../../../../src/app/modules/plans/infrastructure/model/plan.model";
-import {aSilverPlan} from "../../../utils/data/test.data";
+import {aSilverMonthPlan} from "../../../utils/data/test.data";
 import {
   PaymentService
 } from "../../../../src/app/modules/subscriptions/infrastructure/service/payment.service";
@@ -53,7 +53,7 @@ describe("Cancel Purchase", () => {
     override({
       planService: new PlanService(
         new RepositoryMock<Plan, PlanModel, any>({
-          fetch: jest.fn().mockResolvedValue(aSilverPlan),
+          fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
         }),
       ),
       paymentService: new PaymentService(

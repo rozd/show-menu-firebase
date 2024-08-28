@@ -12,7 +12,7 @@ export class PlanOrderProduct extends OrderProduct {
     return new PlanOrderProduct({
       productId: plan.id.value,
       productName: plan.name,
-      productPrice: price.price,
+      productPrice: price.price.toObject(),
       duration: price.duration,
       quantity: 1,
       sku: plan.SKU

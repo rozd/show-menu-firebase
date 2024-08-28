@@ -4,7 +4,7 @@ import {OrderId} from "../entity/order.entity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {PaymentTransactionId} from "../entity/payment-transaction.entity";
 
-export class OrderCompletedEvent extends DomainEvent<OrderEventType, any> {
+export class OrderCompletedEvent extends DomainEvent<OrderEventType, OrderCompletedEventPayload> {
   constructor(payload: OrderCompletedEventPayload) {
     super("order.completed", payload);
   }

@@ -12,7 +12,7 @@ import {
   FirestoreAccountRepository
 } from "../modules/accounts/infrastructure/repository/impl/firestore.account.repository";
 import {
-  InfrastructureEventDispatcher
+  InfrastructureEventDispatcher,
 } from "../../lib/ddd/events/infrastructure-event-broker.contract";
 import {EventBroker} from "./events/infrastructure-event-broker";
 import {
@@ -200,12 +200,33 @@ import {
   orderMapper,
   paymentStatusUpdateMapper,
   paymentTransactionMapper,
-  planMapper,
+  planMapper, subscriptionMapper,
   transactions
 } from "./context.static";
 import {
   CancelPurchaseUseCase
 } from "../modules/subscriptions/domain/usecase/cancel-purchase.usecase";
+import {
+  ActivateSubscriptionUseCase
+} from "../modules/subscriptions/domain/usecase/activate-subscription.usecase";
+import {
+  SubscriptionModel
+} from "../modules/subscriptions/infrastructure/model/subscription.model";
+import {
+  Subscription
+} from "../modules/subscriptions/domain/entity/subscription.entity";
+import {
+  SubscriptionRepository
+} from "../modules/subscriptions/infrastructure/repository/subscription.repository";
+import {
+  SubscriptionService
+} from "../modules/subscriptions/infrastructure/service/subscription.service";
+import {
+  SubscriptionMapper
+} from "../modules/subscriptions/application/mapper/subscription.mapper";
+import {
+  FirestoreSubscriptionRepository
+} from "../modules/subscriptions/infrastructure/repository/impl/firestore.subscription.repository";
 
 export interface Container {
   dispatcher: DomainEventDispatcher<DomainEventType>;
@@ -260,6 +281,12 @@ export interface Container {
   purchaseSubscriptionUseCase: PurchaseSubscriptionUseCase;
   paymentStatusUpdateUseCase: PaymentStatusUpdateUseCase;
   cancelPurchaseUseCase: CancelPurchaseUseCase;
+
+  subscriptionMapper: Mapper<Subscription, SubscriptionModel>;
+  subscriptionRepository: SubscriptionRepository;
+  subscriptionService: SubscriptionService;
+
+  activateSubscriptionUseCase: ActivateSubscriptionUseCase;
 }
 
 let statical: Partial<Container> = {
@@ -275,6 +302,7 @@ let statical: Partial<Container> = {
   paymentTransactionMapper: paymentTransactionMapper,
   paymentStatusUpdateMapper: paymentStatusUpdateMapper,
   orderMapper: orderMapper,
+  subscriptionMapper: subscriptionMapper,
 };
 export function setStatic(statics: Partial<Container>) {
   statical = statics;
@@ -320,6 +348,7 @@ export default function (): Container {
   const removePlanFeatureUseCase = overridden.removePlanFeatureUseCase || statical.removePlanFeatureUseCase || new RemovePlanFeatureUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
 
   const checkoutSessionMapper = overridden.checkoutSessionMapper || statical.checkoutSessionMapper || new CheckoutSessionMapper();
+
   const checkoutSessionRepository = overridden.checkoutSessionRepository || statical.checkoutSessionRepository || new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
 
   const invoiceMapper = overridden.invoiceMapper || statical.invoiceMapper || new InvoiceMapper();
@@ -332,9 +361,13 @@ export default function (): Container {
   const paymentStatusUpdateMapper = overridden.paymentStatusUpdateMapper || statical.paymentStatusUpdateMapper || new PaymentStatusUpdateMapper();
   const paymentStatusUpdateRepository = overridden.paymentStatusUpdateRepository || statical.paymentStatusUpdateRepository || new FirestorePaymentStatusUpdateRepository(paymentStatusUpdateMapper);
 
+  // Order
+
   const orderMapper = overridden.orderMapper || statical.orderMapper || new OrderMapper();
   const orderRepository = overridden.orderRepository || statical.orderRepository || new FirestoreOrderRepository(orderMapper);
   const orderService = overridden.orderService || statical.orderService || new OrderService(orderRepository, checkoutSessionRepository, paymentTransactionRepository, paymentStatusUpdateRepository, transactions);
+
+  // Payment Gateway
 
   const paymentGateway = overridden.paymentGateway || statical.paymentGateway || new LiqPayPaymentGateway();
   const paymentService = overridden.paymentService || statical.paymentService || new PaymentService(paymentGateway);
@@ -342,6 +375,14 @@ export default function (): Container {
   const purchaseSubscriptionUseCase = overridden.purchaseSubscriptionUseCase || statical.purchaseSubscriptionUseCase || new PurchaseSubscriptionUseCase(accountService, planService, orderService, invoiceService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
   const paymentStatusUpdateUseCase = overridden.paymentStatusUpdateUseCase || statical.paymentStatusUpdateUseCase || new PaymentStatusUpdateUseCase(invoiceService, orderService, orderService, orderService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
   const cancelPurchaseUseCase = overridden.cancelPurchaseUseCase || statical.cancelPurchaseUseCase || new CancelPurchaseUseCase(orderService, invoiceService, dispatcher as DomainEventDispatcher<DomainEventType>);
+
+  // Subscription
+
+  const subscriptionMapper = overridden.subscriptionMapper || statical.subscriptionMapper || new SubscriptionMapper();
+  const subscriptionRepository = overridden.subscriptionRepository || statical.subscriptionRepository || new FirestoreSubscriptionRepository(subscriptionMapper);
+  const subscriptionService = overridden.subscriptionService || statical.subscriptionService || new SubscriptionService(subscriptionRepository);
+
+  const activateSubscriptionUseCase = overridden.activateSubscriptionUseCase || statical.activateSubscriptionUseCase || new ActivateSubscriptionUseCase(orderService, subscriptionService, planService, dispatcher as DomainEventDispatcher<DomainEventType>);
 
   return {
     dispatcher,
@@ -386,5 +427,9 @@ export default function (): Container {
     purchaseSubscriptionUseCase,
     paymentStatusUpdateUseCase,
     cancelPurchaseUseCase,
+    subscriptionMapper,
+    subscriptionRepository,
+    subscriptionService,
+    activateSubscriptionUseCase,
   };
 }
