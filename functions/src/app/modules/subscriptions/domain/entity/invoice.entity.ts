@@ -2,10 +2,6 @@ import {InvoiceProps} from "./invoice.props";
 import {Entity, EntityId} from "../../../../../lib/ddd/entity/entity";
 import {randomUUID} from "crypto";
 import {Order, OrderId} from "./order.entity";
-import {
-  InvoiceStatus,
-  invoiceStatusFromPaymentStatus
-} from "../vo/invoice-status.enum";
 import {PaymentAction} from "../vo/payment-action.enum";
 import {PlanOrderProduct} from "../vo/plan-order-product.vo";
 import {SubscriptionInfo} from "../vo/subscription-info.vo";
@@ -13,6 +9,7 @@ import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
 import {error} from "firebase-functions/logger";
 import {PaymentStatusUpdate} from "./payment-status-update.entity";
+import {PaymentStatus} from "../vo/payment-status.enum";
 
 export class InvoiceId extends EntityId {
   static create(): InvoiceId {
@@ -30,7 +27,7 @@ export class Invoice extends Entity<InvoiceProps> {
         accountId: order.accountId,
         customerId: order.customerId,
         issueDate: new Date(),
-        status: InvoiceStatus.pending,
+        status: PaymentStatus.pending,
         lineItems: order.products,
         discounts: order.discounts,
         orderDate: order.createdAt,
@@ -53,31 +50,31 @@ export class Invoice extends Entity<InvoiceProps> {
 
   // MARK: Status
 
-  get status(): string {
+  get status(): PaymentStatus {
     return this._props.status;
   }
 
-  private fsm = new FiniteStateMachine(
+  private fsm = new FiniteStateMachine<PaymentStatus>(
     this.status, [
       {
-        source: InvoiceStatus.pending,
-        target: InvoiceStatus.paid,
+        source: PaymentStatus.pending,
+        target: PaymentStatus.paid,
       },
       {
-        source: InvoiceStatus.pending,
-        target: InvoiceStatus.cancelled,
+        source: PaymentStatus.pending,
+        target: PaymentStatus.cancelled,
       },
       {
-        source: InvoiceStatus.pending,
-        target: InvoiceStatus.failed,
+        source: PaymentStatus.pending,
+        target: PaymentStatus.failed,
       },
       {
-        source: InvoiceStatus.paid,
-        target: InvoiceStatus.refunded,
+        source: PaymentStatus.paid,
+        target: PaymentStatus.refunded,
       },
     ]);
 
-  private setStatus(status: InvoiceStatus): void {
+  private setStatus(status: PaymentStatus): void {
     if (this.status === status) {
       return;
     }
@@ -131,11 +128,16 @@ export class Invoice extends Entity<InvoiceProps> {
 
   // MARK: Update from Payment Status
 
-  updateWithPaymentStatusUpdate(status: PaymentStatusUpdate): void {
-    const newStatus = invoiceStatusFromPaymentStatus(status.props.status);
-    this.setStatus(newStatus);
-    this._props.transactionId = status.transactionId;
-    this._props.paymentInfo = status.paymentInfo;
+  updateWithPaymentStatusUpdate(update: PaymentStatusUpdate): void {
+    this.setStatus(update.status);
+    this._props.transactionId = update.transactionId;
+    this._props.paymentInfo = update.paymentInfo;
+  }
+
+  // MARK: Cancel
+
+  cancel() {
+    this.setStatus(PaymentStatus.cancelled);
   }
 
   // MARK: Validation
@@ -160,4 +162,5 @@ export class Invoice extends Entity<InvoiceProps> {
       throw new Error("Line items are required");
     }
   }
+
 }

@@ -2,10 +2,6 @@ import {Mapper} from "../../../../../lib/ddd/mapper/mapper.interface";
 import {InvoiceModel} from "../../infrastructure/model/invoice.model";
 import {Invoice, InvoiceId} from "../../domain/entity/invoice.entity";
 import {Timestamp} from "firebase-admin/firestore";
-import {
-  InvoiceStatus,
-  InvoiceStatusUnion
-} from "../../domain/vo/invoice-status.enum";
 import {OrderProduct} from "../../domain/vo/order-product.vo";
 import {OrderDiscount} from "../../domain/vo/order-discount.vo";
 import {CustomerInfo} from "../../domain/vo/customer-info.vo";
@@ -18,6 +14,10 @@ import {
 } from "../../domain/entity/payment-transaction.entity";
 import {ShipmentInfo} from "../../domain/vo/shipment-info.vo";
 import {ShippingMethod} from "../../domain/vo/shipping-method.enum";
+import {
+  PaymentStatus,
+  PaymentStatusUnion
+} from "../../domain/vo/payment-status.enum";
 
 export class InvoiceMapper implements Mapper<Invoice, InvoiceModel> {
   toPersistence(entity: Invoice): InvoiceModel {
@@ -29,7 +29,7 @@ export class InvoiceMapper implements Mapper<Invoice, InvoiceModel> {
       accountId: entity.props.accountId.value,
       customerId: entity.props.customerId.value,
       transactionId: entity.props.transactionId?.value ?? null,
-      status: entity.props.status as InvoiceStatusUnion,
+      status: entity.props.status as PaymentStatusUnion,
       issueDate: Timestamp.fromDate(entity.props.issueDate),
       dueDate: entity.props.dueDate ?
         Timestamp.fromDate(entity.props.dueDate)
@@ -63,7 +63,7 @@ export class InvoiceMapper implements Mapper<Invoice, InvoiceModel> {
         transactionId: model.transactionId
           ? new PaymentTransactionId(model.transactionId)
           : null,
-        status: model.status as InvoiceStatus,
+        status: PaymentStatus[model.status],
         issueDate: model.issueDate.toDate(),
         dueDate: model.dueDate?.toDate() ?? null,
         orderDate: model.orderDate.toDate(),

@@ -21,8 +21,8 @@ export class PlanPriceDTO {
 
   toPlanPrice(): PlanPrice {
     return new PlanPrice({
+      price: this.price.toPriceProps(),
       duration: this.duration,
-      price: this.price.toPrice()
     });
   }
 }

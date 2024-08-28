@@ -17,8 +17,33 @@ export interface FetchOrderContract {
   ): Promise<Order | null>;
 }
 
+export interface DeleteOrderContract {
+  deleteOrder(
+    accountId: AccountId,
+    orderId: OrderId,
+  ): Promise<void>;
+}
+
 export interface FetchCheckoutSessionContract {
   fetchCheckoutSession(
     order: Order,
   ): Promise<CheckoutSession | null>
+}
+
+export interface SaveCheckoutSessionContract {
+  saveCheckoutSession(
+    session: CheckoutSession,
+  ): Promise<void>
+}
+
+export interface FindPendingCheckoutSessionContract {
+  findPendingCheckoutSession(
+    accountId: AccountId,
+  ): Promise<CheckoutSession[]>
+}
+
+export interface DeleteCheckoutSessionContract {
+  deleteCheckoutSession(
+    session: CheckoutSession,
+  ): Promise<boolean>
 }

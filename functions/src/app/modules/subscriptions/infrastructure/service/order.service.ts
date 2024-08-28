@@ -1,7 +1,10 @@
 import {
+  DeleteCheckoutSessionContract,
   FetchCheckoutSessionContract,
   FetchOrderContract,
-  SaveOrderContract
+  FindPendingCheckoutSessionContract,
+  SaveCheckoutSessionContract,
+  SaveOrderContract, UpdateOrderContract
 } from "../../domain/repository/order.contracts";
 import {OrderRepository} from "../repository/order.repository";
 import {Order, OrderId} from "../../domain/entity/order.entity";
@@ -39,7 +42,11 @@ import {
 
 export class OrderService implements FetchOrderContract,
   SaveOrderContract,
+  UpdateOrderContract,
   FetchCheckoutSessionContract,
+  SaveCheckoutSessionContract,
+  DeleteCheckoutSessionContract,
+  FindPendingCheckoutSessionContract,
   SavePaymentTransactionContract,
   UpdatePaymentTransactionContract,
   FetchPaymentTransactionContract,
@@ -65,10 +72,26 @@ export class OrderService implements FetchOrderContract,
     });
   }
 
+  updateOrder(order: Order): Promise<void> {
+    return this.orders.update(order, order.accountId);
+  }
+
   // MARK: - Checkout Session
 
   fetchCheckoutSession(order: Order): Promise<CheckoutSession | null> {
     return this.sessions.fetch(order.id, order.accountId);
+  }
+
+  saveCheckoutSession(session: CheckoutSession): Promise<void> {
+    return this.sessions.update(session, session.accountId);
+  }
+
+  findPendingCheckoutSession(accountId: AccountId): Promise<CheckoutSession[]> {
+    return this.sessions.findByField("status", "pending", accountId);
+  }
+
+  deleteCheckoutSession(session: CheckoutSession): Promise<boolean> {
+    return this.sessions.delete(session, session.accountId);
   }
 
   // MARK: - Payment Transaction

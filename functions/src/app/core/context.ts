@@ -203,6 +203,9 @@ import {
   planMapper,
   transactions
 } from "./context.static";
+import {
+  CancelPurchaseUseCase
+} from "../modules/subscriptions/domain/usecase/cancel-purchase.usecase";
 
 export interface Container {
   dispatcher: DomainEventDispatcher<DomainEventType>;
@@ -255,7 +258,8 @@ export interface Container {
   paymentGateway: PaymentGateway;
   paymentService: PaymentService;
   purchaseSubscriptionUseCase: PurchaseSubscriptionUseCase;
-  paymentStatusRepository: PaymentStatusUpdateUseCase;
+  paymentStatusUpdateUseCase: PaymentStatusUpdateUseCase;
+  cancelPurchaseUseCase: CancelPurchaseUseCase;
 }
 
 let statical: Partial<Container> = {
@@ -336,7 +340,8 @@ export default function (): Container {
   const paymentService = overridden.paymentService || statical.paymentService || new PaymentService(paymentGateway);
 
   const purchaseSubscriptionUseCase = overridden.purchaseSubscriptionUseCase || statical.purchaseSubscriptionUseCase || new PurchaseSubscriptionUseCase(accountService, planService, orderService, invoiceService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
-  const paymentStatusRepository = overridden.paymentStatusRepository || statical.paymentStatusRepository || new PaymentStatusUpdateUseCase(invoiceService, orderService, orderService, orderService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
+  const paymentStatusUpdateUseCase = overridden.paymentStatusUpdateUseCase || statical.paymentStatusUpdateUseCase || new PaymentStatusUpdateUseCase(invoiceService, orderService, orderService, orderService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
+  const cancelPurchaseUseCase = overridden.cancelPurchaseUseCase || statical.cancelPurchaseUseCase || new CancelPurchaseUseCase(orderService, invoiceService, dispatcher as DomainEventDispatcher<DomainEventType>);
 
   return {
     dispatcher,
@@ -379,6 +384,7 @@ export default function (): Container {
     paymentGateway,
     paymentService,
     purchaseSubscriptionUseCase,
-    paymentStatusRepository,
+    paymentStatusUpdateUseCase,
+    cancelPurchaseUseCase,
   };
 }

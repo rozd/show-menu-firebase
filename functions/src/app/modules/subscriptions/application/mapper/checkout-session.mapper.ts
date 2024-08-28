@@ -8,6 +8,7 @@ import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {OrderId} from "../../domain/entity/order.entity";
 import {Timestamp} from "firebase-admin/firestore";
 import {InvoiceId} from "../../domain/entity/invoice.entity";
+import {CheckoutSessionStatus} from "../../domain/vo/checkout-session-status";
 
 export class CheckoutSessionMapper implements Mapper<CheckoutSession, CheckoutSessionModel> {
 
@@ -33,7 +34,7 @@ export class CheckoutSessionMapper implements Mapper<CheckoutSession, CheckoutSe
         invoiceId: new InvoiceId(model.invoiceId),
         accountId: new AccountId(model.accountId),
         customerId: new UserId(model.customerId),
-        status: model.status,
+        status: CheckoutSessionStatus[model.status],
         paymentPageURL: model.paymentPageURL
       }
     });

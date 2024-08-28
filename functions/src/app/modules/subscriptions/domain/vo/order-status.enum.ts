@@ -1,22 +1,26 @@
 import {PaymentStatus} from "./payment-status.enum";
 
-export const OrderStatusValues = ["created", "cancelled", "completed", "failed"] as const;
-export type OrderStatus = typeof OrderStatusValues[number];
-
-export function isValidOrderStatus(unit: OrderStatus): boolean {
-  return OrderStatusValues.includes(unit);
+export enum OrderStatus {
+  created = "created",
+  cancelled = "cancelled",
+  completed = "completed",
+  refunded = "refunded",
+  failed = "failed",
 }
+
+export type OrderStatusUnion = keyof typeof OrderStatus;
 
 export function orderStatusFromPaymentStatus(status: PaymentStatus): OrderStatus {
   switch (status) {
-  case "pending":
-    return "created";
-  case "paid":
-    return "completed";
-  case "failed":
-    return "failed";
-  case "refunded":
-  case "cancelled":
-    return "cancelled";
+  case PaymentStatus.pending:
+    return OrderStatus.created;
+  case PaymentStatus.paid:
+    return OrderStatus.completed;
+  case PaymentStatus.failed:
+    return OrderStatus.failed;
+  case PaymentStatus.refunded:
+    return OrderStatus.refunded;
+  case PaymentStatus.cancelled:
+    return OrderStatus.cancelled;
   }
 }

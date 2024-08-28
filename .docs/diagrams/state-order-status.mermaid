@@ -3,6 +3,10 @@ stateDiagram-v2
 
     created --> completed
     created --> failed
-    completed --> canceled
-    canceled --> [*]
+    created --> cancelled
+    cancelled --> completed
+    cancelled --> [*]
+    cancelled --> failed
+    completed --> refunded
+    refunded --> [*]
     failed --> [*]

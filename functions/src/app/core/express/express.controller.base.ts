@@ -1,9 +1,9 @@
 import {Mapper} from "../../../lib/ddd/mapper/mapper.interface";
-import {AggregateRoot} from "../../../lib/ddd/entity/aggregate-root";
 import {ObjectLiteral} from "../../../lib/types/object-literal.type";
+import {Entity} from "../../../lib/ddd/entity/entity";
 
 export abstract class ExpressControllerBase<
-  EntityT extends AggregateRoot<any, any>,
+  EntityT extends Entity<any>,
   Model extends ObjectLiteral,
   ResponseT = any
 > {

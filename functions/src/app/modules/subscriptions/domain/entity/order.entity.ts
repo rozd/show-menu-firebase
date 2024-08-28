@@ -29,10 +29,14 @@ import {CustomerInfo} from "../vo/customer-info.vo";
 
 import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
 import {Invoice, InvoiceId} from "./invoice.entity";
+import {OrderRefundedEvent} from "../event/order-refunded.event";
 
 export class OrderId extends EntityId {
   static create(): OrderId {
     return new OrderId(`order-${randomUUID()}`)
+  }
+  static maybeFromString(value?: string): OrderId | null {
+    return value ? new OrderId(value) : null;
   }
 }
 
@@ -43,7 +47,7 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
       id: OrderId.create(),
       props: {
         ...props,
-        status: "created",
+        status: OrderStatus.created,
         transactions: [],
         updates: [],
         invoiceId: null,
@@ -91,11 +95,14 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return this.props.status;
   }
 
-  private fsm = new FiniteStateMachine(
+  // TODO: Transition from Cancelled to Completed is possible if user cancels
+  //  the order and then completes the payment. This is not allowed in the current
+  //  implementation of the FSM. This should be allowed.
+  private fsm = new FiniteStateMachine<OrderStatus>(
     this.status, [
       {
-        source: "created",
-        target: "completed",
+        source: OrderStatus.created,
+        target: OrderStatus.completed,
         action: () => this.addEvent(new OrderCompletedEvent({
           orderId: this.id,
           accountId: this.accountId,
@@ -103,8 +110,8 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         }))
       },
       {
-        source: "created",
-        target: "failed",
+        source: OrderStatus.created,
+        target: OrderStatus.failed,
         action: () => this.addEvent(new OrderFailedEvent({
           orderId: this.id,
           accountId: this.accountId,
@@ -112,9 +119,35 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         })),
       },
       {
-        source: "completed",
-        target: "cancelled",
+        source: OrderStatus.created,
+        target: OrderStatus.cancelled,
         action: () => this.addEvent(new OrderCancelledEvent({
+          orderId: this.id,
+          accountId: this.accountId,
+        }))
+      },
+      {
+        source: OrderStatus.cancelled,
+        target: OrderStatus.completed,
+        action: () => this.addEvent(new OrderCompletedEvent({
+          orderId: this.id,
+          accountId: this.accountId,
+          transactionId: this.transactions[0],
+        }))
+      },
+      {
+        source: OrderStatus.cancelled,
+        target: OrderStatus.failed,
+        action: () => this.addEvent(new OrderFailedEvent({
+          orderId: this.id,
+          accountId: this.accountId,
+          transactionId: this.transactions[0],
+        })),
+      },
+      {
+        source: OrderStatus.completed,
+        target: OrderStatus.refunded,
+        action: () => this.addEvent(new OrderRefundedEvent({
           orderId: this.id,
           accountId: this.accountId,
         }))
@@ -190,6 +223,31 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
       this._props.transactions = [...this._props.transactions, transaction.id];
       return {insert: transaction};
     }
+  }
+
+  // MARK: Cancel Purchase
+
+  public cancelPurchase(
+    session: CheckoutSession,
+    invoices: Invoice[],
+  ): void {
+    if (session.id.value !== this.id.value) {
+      throw new Error("Session does not belong to this order");
+    }
+
+    this.updateStatus(OrderStatus.cancelled);
+
+    invoices.forEach(invoice => {
+      if (invoice.orderId.value !== this.id.value) {
+        throw new Error("Invoice does not belong to this order");
+      }
+      invoice.cancel();
+    });
+
+    this.addEvent(new OrderCancelledEvent({
+      orderId: this.id,
+      accountId: this.accountId,
+    }));
   }
 
   // MARK: Validation

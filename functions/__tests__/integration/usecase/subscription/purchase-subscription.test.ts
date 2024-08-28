@@ -2,27 +2,22 @@ import {RepositoryMock} from "../../../utils/mocks/repository.mock";
 import {PaymentGatewayMock} from "../../../utils/mocks/payment-gateway.mock";
 import {aSilverPlan} from "../../../utils/data/test.data";
 import {
-  admin,
   clearAuth,
   clearFirestore,
   ensureAppLaunched
-} from "../../../utils/app.testing-util";
+} from "../../../utils/app.util";
 import {
   testingUserWithEmail,
   UserWithIdToken
 } from "../../../utils/users.testing-util";
-import * as request from "supertest";
-import app from "../../../../src/app";
-import {accountIdForUser} from "../../../utils/accounts.testing-util";
 import {
-  PurchaseSubscriptionRequest
-} from "../../../../src/app/modules/subscriptions/application/dto/purchase-subscription.request.dto";
-import {
-  PlanPriceDTO
-} from "../../../../src/app/modules/plans/application/dto/plan-price.dto";
-import {
-  PriceDTO
-} from "../../../../src/app/modules/subscriptions/application/dto/price.dto";
+  clearAccount,
+  clearInvoices,
+  getAccountWhereUserIsOwner,
+  getCheckoutSessionWithPaymentPageURL,
+  getInvoice,
+  getOrder
+} from "../../../utils/firestore.util";
 import {
   Plan
 } from "../../../../src/app/modules/plans/domain/entity/plan.entity";
@@ -36,7 +31,18 @@ import {
 import {
   PaymentService
 } from "../../../../src/app/modules/subscriptions/infrastructure/service/payment.service";
-
+import {
+  iPurchaseSubscription
+} from "../../../steps/i.purchase-subscription.step";
+import {
+  CheckoutSessionStatus
+} from "../../../../src/app/modules/subscriptions/domain/vo/checkout-session-status";
+import {
+  OrderStatus
+} from "../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
+import {
+  PaymentStatus
+} from "../../../../src/app/modules/subscriptions/domain/vo/payment-status.enum";
 
 describe("Purchase Subscription", () => {
   let user: UserWithIdToken;
@@ -60,7 +66,7 @@ describe("Purchase Subscription", () => {
 
     user = await testingUserWithEmail("testuser@example.com");
 
-    accountId = await accountIdForUser(user.uid);
+    accountId = await getAccountWhereUserIsOwner(user.uid);
 
   }, 10000);
 
@@ -70,43 +76,34 @@ describe("Purchase Subscription", () => {
     reset();
   });
 
+  afterEach(async () => {
+    await clearAccount(accountId);
+    await clearInvoices();
+  });
+
   it("should create an Order, an Invoice and a CheckoutSession on Subscription purchase and return a Payment URL", async () => {
-    const res = await request(app)
-      .post(`/api/v1/accounts/${accountId}/subscriptions`)
-      .set("Authorization", `Bearer ${user.token}`)
-      .send(new PurchaseSubscriptionRequest({
-        planId: "aPlan",
-        price: new PlanPriceDTO({
-          price: new PriceDTO({
-            amount: 100,
-            currency: "USD",
-          }),
-          duration: "monthly",
-        })
-      }));
+    const res = await iPurchaseSubscription(user);
+
     expect(res.status).toBe(200);
     expect(res.text).toEqual("https://example.com/payment_page.html");
 
-    const sessionSnp = await admin.firestore()
-      .collection(`accounts/${accountId}/checkout-sessions`)
-      .where("paymentPageURL", "==", "https://example.com/payment_page.html")
-      .get();
-    expect(sessionSnp.size).toBe(1);
+    const session = await getCheckoutSessionWithPaymentPageURL(accountId, "https://example.com/payment_page.html");
+    expect(session).not.toBeNull();
+    expect(session!.status).toBe(CheckoutSessionStatus.pending);
 
-    const session = sessionSnp.docs[0].data();
+    const order = await getOrder(accountId, session!.orderId);
+    expect(order.status).toBe(OrderStatus.created);
 
-    const orderSnp = await admin.firestore()
-      .collection(`accounts/${accountId}/orders`)
-      .doc(session.orderId)
-      .get();
-    expect(orderSnp.exists).toBeTruthy();
+    const invoice = await getInvoice(session!.invoiceId);
+    expect(invoice.status).toBe(PaymentStatus.pending);
+  });
 
-    const invoiceSnp = await admin.firestore()
-      .collection("invoices")
-      .where("orderId", "==", session.orderId)
-      .get();
-    expect(invoiceSnp.size).toBe(1);
+  it("should fail if a pending CheckoutSession already exists", async () => {
+    const firstRes = await iPurchaseSubscription(user);
+    expect(firstRes.status).toBe(200);
 
+    const secondRes = await iPurchaseSubscription(user);
+    expect(secondRes.status).toBe(409);
   });
 
 });

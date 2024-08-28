@@ -5,7 +5,10 @@ import {
   FetchPlanContract
 } from "../../../plans/domain/repository/plans.contracts";
 import {Order} from "../entity/order.entity";
-import {SaveOrderContract} from "../repository/order.contracts";
+import {
+  FindPendingCheckoutSessionContract,
+  SaveOrderContract
+} from "../repository/order.contracts";
 import {
   CancelOrderCheckoutContract,
   CheckoutOrderContract
@@ -23,7 +26,7 @@ import {CustomerInfo} from "../vo/customer-info.vo";
 import {SaveInvoiceContract} from "../repository/invoice.contracts";
 import {CheckoutSession} from "../entity/checkout-session.enitity";
 import {
-  ArgumentInvalidException,
+  ArgumentInvalidException, ConflictException,
   NotFoundException
 } from "../../../../../lib/exceptions";
 
@@ -31,7 +34,7 @@ export class PurchaseSubscriptionUseCase {
   constructor(
     private readonly accountsService: FetchAccountContract,
     private readonly productsService: FetchPlanContract,
-    private readonly orders: SaveOrderContract,
+    private readonly orders: SaveOrderContract & FindPendingCheckoutSessionContract,
     private readonly invoices: SaveInvoiceContract,
     private readonly payments: CheckoutOrderContract & CancelOrderCheckoutContract,
     private readonly dispatcher: DomainEventDispatcher<DomainEventType>
@@ -53,6 +56,11 @@ export class PurchaseSubscriptionUseCase {
     }
     if (!plan.isValidPrice(props.price)) {
       throw new Error("Invalid price");
+    }
+
+    const pendingSessions = await this.orders.findPendingCheckoutSession(props.accountId);
+    if (pendingSessions.length > 0) {
+      throw new ConflictException("There is already a pending order");
     }
 
     const order = Order.create({

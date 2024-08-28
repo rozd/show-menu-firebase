@@ -48,7 +48,6 @@ export class FeatureController extends ExpressControllerBase<
       res.status(400).json({error: "Feature ID is required"});
       return;
     }
-
     const featureId = new FeatureId(req.params.featureId);
     try {
       const dto: UpdateFeatureRequest = req.body;

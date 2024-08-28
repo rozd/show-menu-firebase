@@ -6,7 +6,7 @@ export interface RepositoryBase<
   Transaction = any,
 > {
   insert(entity: Entity | Entity[], context: Context): Promise<void>;
-  update(entity: Entity, context: Context): Promise<void>;
+  update(entity: Entity | Entity[], context: Context): Promise<void>;
   delete(entity: Entity, context: Context): Promise<boolean>;
   fetch(id: EntityId, context: Context): Promise<Entity | null>;
   fetchAll(context: Context): Promise<Entity[]>;

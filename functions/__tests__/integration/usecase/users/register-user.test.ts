@@ -3,7 +3,7 @@ import {
   clearAuth,
   clearFirestore,
   ensureAppLaunched
-} from "../../../utils/app.testing-util";
+} from "../../../utils/app.util";
 import {testingUserWithEmail} from "../../../utils/users.testing-util";
 
 describe("User Triggers", () => {

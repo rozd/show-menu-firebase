@@ -6,10 +6,11 @@ import {randomUUID} from "crypto";
 import {
   SubscriptionActivatedEvent
 } from "../event/subscription-activated.event";
+import {SubscriptionStatus} from "../vo/subscription-status";
 
 export class SubscriptionId extends EntityId {
   static create(): SubscriptionId {
-    return new SubscriptionId(`sub-${randomUUID()}`);
+    return new SubscriptionId(`sub:${randomUUID()}`);
   }
 }
 
@@ -20,7 +21,7 @@ export class Subscription extends AggregateRoot<SubscriptionProps, SubscriptionE
       id: SubscriptionId.create(),
       props: {
         ...props,
-        status: "active",
+        status: SubscriptionStatus.pending,
       },
     });
     sub.addEvent(new SubscriptionActivatedEvent({subscriptionId: sub.id}));

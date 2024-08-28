@@ -1,17 +1,17 @@
 import {ModelBase} from "../../../../../lib/ddd/model/model.base";
 import {ObjectLiteral} from "../../../../../lib/types/object-literal.type";
-import {InvoiceStatusUnion} from "../../domain/vo/invoice-status.enum";
 import {OrderProductProps} from "../../domain/vo/order-product.vo";
 import {Timestamp} from "firebase-admin/firestore";
 import {OrderDiscountProps} from "../../domain/vo/order-discount.vo";
 import {ShippingMethodUnion} from "../../domain/vo/shipping-method.enum";
+import {PaymentStatusUnion} from "../../domain/vo/payment-status.enum";
 
 export interface InvoiceModel extends ModelBase, ObjectLiteral {
   orderId: string;
   accountId: string;
   customerId: string;
   transactionId: string | null;
-  status: InvoiceStatusUnion;
+  status: PaymentStatusUnion;
   issueDate: Timestamp;
   dueDate: Timestamp | null;
   orderDate: Timestamp;

@@ -12,6 +12,7 @@ import {UserId} from "../../../users/domain/entity/user.entity";
 import {ShipmentInfo} from "../../domain/vo/shipment-info.vo";
 import {CustomerInfo} from "../../domain/vo/customer-info.vo";
 import {InvoiceId} from "../../domain/entity/invoice.entity";
+import {OrderStatus, OrderStatusUnion} from "../../domain/vo/order-status.enum";
 
 export class OrderMapper implements Mapper<Order, OrderModel> {
 
@@ -26,7 +27,7 @@ export class OrderMapper implements Mapper<Order, OrderModel> {
       discounts: entity.props.discounts.map(discount => discount.toObject()),
       shipment: entity.props.shipment.toObject(),
       customer: entity.props.customer.toObject(),
-      status: entity.props.status,
+      status: entity.props.status as OrderStatusUnion,
       userInfo: entity.props.userData,
       transactions: entity.props.transactions.map(transaction => transaction.value),
       paymentStatuses: entity.props.updates.map(status => status.value),
@@ -46,7 +47,7 @@ export class OrderMapper implements Mapper<Order, OrderModel> {
         discounts: model.discounts.map(props => new OrderDiscount(props)),
         shipment: new ShipmentInfo(model.shipment),
         customer: new CustomerInfo(model.customer),
-        status: model.status,
+        status: OrderStatus[model.status],
         userData: model.userInfo,
         transactions: model.transactions.map(value => new PaymentTransactionId(value)),
         updates: model.paymentStatuses.map(value => new PaymentTransactionId(value)),

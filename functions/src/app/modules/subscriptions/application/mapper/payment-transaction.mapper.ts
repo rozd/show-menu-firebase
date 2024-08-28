@@ -11,6 +11,7 @@ import {UserId} from "../../../users/domain/entity/user.entity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {OrderId} from "../../domain/entity/order.entity";
 import {PaymentProcessor} from "../../domain/vo/payment-processor.enum";
+import {PaymentStatus} from "../../domain/vo/payment-status.enum";
 
 export class PaymentTransactionMapper implements Mapper<PaymentTransaction, PaymentTransactionModel> {
   toPersistence(entity: PaymentTransaction): PaymentTransactionModel {
@@ -38,7 +39,7 @@ export class PaymentTransactionMapper implements Mapper<PaymentTransaction, Paym
     return new PaymentTransaction({
       id: new PaymentTransactionId(model.id),
       props: {
-        status: model.status,
+        status: PaymentStatus[model.status],
         orderId: new OrderId(model.orderId),
         accountId: new AccountId(model.accountId),
         customerId: new UserId(model.customerId),

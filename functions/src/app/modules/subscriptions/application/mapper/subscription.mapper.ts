@@ -8,6 +8,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {PlanId} from "../../../plans/domain/entity/plan.entity";
 import {OrderId} from "../../domain/entity/order.entity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
+import {SubscriptionStatus} from "../../domain/vo/subscription-status";
 
 export class SubscriptionMapper implements Mapper<Subscription, SubscriptionModel> {
 
@@ -32,7 +33,7 @@ export class SubscriptionMapper implements Mapper<Subscription, SubscriptionMode
         planId: new PlanId(model.planId),
         orderId: new OrderId(model.orderId),
         accountId: new AccountId(model.accountId),
-        status: model.status,
+        status: SubscriptionStatus[model.status],
         startedAt: model.startedAt.toDate(),
         expiresAt: model.expiresAt.toDate(),
       },

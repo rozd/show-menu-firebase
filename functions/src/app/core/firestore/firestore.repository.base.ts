@@ -38,11 +38,16 @@ export abstract class FirestoreRepositoryBase<
     await batch.commit();
   }
 
-  async update(entity: EntityT, context: Context): Promise<void> {
+  async update(entity: EntityT | EntityT[], context: Context): Promise<void> {
+    const entities = Array.isArray(entity) ? entity : [entity];
     const db = this.firestore;
-    const model = this.mapper.toPersistence(entity);
-    const doc = db.collection(this.collection(context)).doc(entity.id.value);
-    await doc.set(model, { merge: true });
+    const batch = db.batch();
+    for (let entity of entities) {
+      const model = this.mapper.toPersistence(entity);
+      const doc = db.collection(this.collection(context)).doc(entity.id.value);
+      batch.set(doc, model, { merge: true });
+    }
+    await batch.commit();
   }
 
   async delete(entity: EntityT, context: Context): Promise<boolean> {

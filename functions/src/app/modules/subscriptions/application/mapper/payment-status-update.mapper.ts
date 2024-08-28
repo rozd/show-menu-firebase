@@ -9,6 +9,7 @@ import {
 import {Timestamp} from "firebase-admin/firestore";
 import {OrderId} from "../../domain/entity/order.entity";
 import {PaymentProcessor} from "../../domain/vo/payment-processor.enum";
+import {PaymentStatus} from "../../domain/vo/payment-status.enum";
 
 export class PaymentStatusUpdateMapper implements Mapper<PaymentStatusUpdate, PaymentStatusUpdateModel> {
 
@@ -38,7 +39,7 @@ export class PaymentStatusUpdateMapper implements Mapper<PaymentStatusUpdate, Pa
       updatedAt: model.updatedAt.toDate(),
       props: {
         invoiceId: new OrderId(model.orderId),
-        status: model.status,
+        status: PaymentStatus[model.status],
         origin: JSON.parse(model.origin),
         originTransactionId: model.originTransactionId,
         originTransactionDate: model.originTransactionDate.toDate(),

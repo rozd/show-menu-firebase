@@ -36,16 +36,15 @@ export class LiqPayMapper {
     switch (status) {
     case "subscribed":
     case "success":
-      return "paid";
+      return PaymentStatus.paid;
     case "failure":
     case "error":
-      return "failed";
+      return PaymentStatus.failed;
     case "reversed":
-      return "refunded";
     case "unsubscribed":
-      return "cancelled";
+      return PaymentStatus.refunded;
     default:
-      return "pending";
+      return PaymentStatus.pending;
     }
   }
 

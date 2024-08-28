@@ -5,6 +5,7 @@ import {PaymentTransactionId} from "./payment-transaction.entity";
 import {InvoiceId} from "./invoice.entity";
 import {PaymentProcessor} from "../vo/payment-processor.enum";
 import {PaymentInfo} from "../vo/payment-info.vo";
+import {PaymentStatus} from "../vo/payment-status.enum";
 
 export class PaymentStatusUpdateId extends EntityId {
   static create(): PaymentStatusUpdateId {
@@ -19,6 +20,10 @@ export class PaymentStatusUpdate extends Entity<PaymentStatusUpdateProps> {
       id: PaymentStatusUpdateId.create(),
       props: props
     });
+  }
+
+  get status(): PaymentStatus {
+    return this.props.status;
   }
 
   get invoiceId(): InvoiceId {

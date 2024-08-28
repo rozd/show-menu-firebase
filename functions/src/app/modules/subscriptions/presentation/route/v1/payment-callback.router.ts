@@ -11,7 +11,7 @@ const paymentCallbackRouter = Router();
 
 const controller = new PaymentCallbackController(
   () => new PaymentStatusHandler(
-    context().paymentStatusRepository,
+    context().paymentStatusUpdateUseCase,
   ),
 );
 

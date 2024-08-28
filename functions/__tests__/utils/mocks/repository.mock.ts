@@ -33,7 +33,7 @@ export class RepositoryMock<
   insert(entity: EntityT | EntityT[], context: Context): Promise<void> {
     return this.functions.insert?.(entity, context) ?? Promise.reject("Not implemented");
   }
-  update(entity: EntityT, context: Context): Promise<void> {
+  update(entity: EntityT | EntityT[], context: Context): Promise<void> {
     return this.functions.update?.(entity, context) ?? Promise.reject("Not implemented");
   }
   delete(entity: EntityT, context: Context): Promise<boolean> {

@@ -2,7 +2,6 @@ import {
   Plan,
   PlanId
 } from "../../../src/app/modules/plans/domain/entity/plan.entity";
-import {Price} from "../../../src/app/modules/subscriptions/domain/vo/price.vo";
 import {
   PlanPrice
 } from "../../../src/app/modules/plans/domain/vo/plan-price.vo";
@@ -21,10 +20,10 @@ export const aSilverPlan = new Plan({
     },
     prices: [
       new PlanPrice({
-        price: new Price({
+        price: {
           currency: "USD",
           amount: 100
-        }),
+        },
         duration: "monthly"
       }),
     ],

@@ -6,10 +6,7 @@ import {
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
 import {OrderId} from "./order.entity";
-import {
-  CheckoutSessionStatus,
-  checkoutSessionStatusFromPaymentStatus
-} from "../vo/checkout-session-status";
+import {CheckoutSessionStatus} from "../vo/checkout-session-status";
 import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
 import {PaymentStatusUpdate} from "./payment-status-update.entity";
 import {error} from "firebase-functions/logger";
@@ -20,7 +17,7 @@ export class CheckoutSession extends Entity<CheckoutSessionProps> {
     return new CheckoutSession({
       id,
       props: {
-        status: "pending",
+        status: CheckoutSessionStatus.pending,
         orderId: id,
         invoiceId: props.invoiceId,
         accountId: props.accountId,
@@ -59,13 +56,25 @@ export class CheckoutSession extends Entity<CheckoutSessionProps> {
   private fsm = new FiniteStateMachine<CheckoutSessionStatus>(
     this.status, [
       {
-        source: "pending",
-        target: "success",
+        source: CheckoutSessionStatus.pending,
+        target: CheckoutSessionStatus.success,
       },
       {
-        source: "pending",
-        target: "failure",
-      }
+        source: CheckoutSessionStatus.pending,
+        target: CheckoutSessionStatus.failure,
+      },
+      {
+        source: CheckoutSessionStatus.pending,
+        target: CheckoutSessionStatus.cancelled,
+      },
+      {
+        source: CheckoutSessionStatus.cancelled,
+        target: CheckoutSessionStatus.failure,
+      },
+      {
+        source: CheckoutSessionStatus.cancelled,
+        target: CheckoutSessionStatus.success,
+      },
     ]);
 
   setStatus(status: CheckoutSessionStatus): void {
@@ -76,15 +85,21 @@ export class CheckoutSession extends Entity<CheckoutSessionProps> {
       this.fsm.transition(status);
       this._props.status = status;
     } catch (e) {
-      error(`Failed to set status to ${status}: ${e}`);
+      error(`Failed transition from ${this.status} to ${status}`, e);
     }
   }
 
   // MARK: Update with Payment Status Update
 
-  updateWithPaymentStatusUpdate(status: PaymentStatusUpdate): void {
-    const newStatus = checkoutSessionStatusFromPaymentStatus(status.props.status);
-    this.setStatus(newStatus);
+  updateWithPaymentStatusUpdate(update: PaymentStatusUpdate): void {
+    switch (update.status) {
+    case "paid":
+      this.setStatus(CheckoutSessionStatus.success);
+      break;
+    case "failed":
+      this.setStatus(CheckoutSessionStatus.failure);
+      break;
+    }
   }
 
   // MARK: Validation

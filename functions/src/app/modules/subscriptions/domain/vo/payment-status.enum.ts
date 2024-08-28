@@ -1,6 +1,9 @@
-export const PaymentStatusValues = ["pending", "paid", "failed", "refunded", "cancelled"] as const;
-export type PaymentStatus = typeof PaymentStatusValues[number];
-
-export function isValidPaymentStatus(unit: PaymentStatus): boolean {
-  return PaymentStatusValues.includes(unit);
+export enum PaymentStatus {
+  pending = "pending",
+  paid = "paid",
+  cancelled = "cancelled",
+  refunded = "refunded",
+  failed = "failed",
 }
+
+export type PaymentStatusUnion = keyof typeof PaymentStatus;

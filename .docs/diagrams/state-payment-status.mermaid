@@ -3,6 +3,8 @@ stateDiagram-v2
     pending --> paid
     pending --> failed
     pending --> canceled
+    canceled --> failed
+    canceled --> paid
     failed --> [*]
     paid --> refunded
     refunded --> [*]
