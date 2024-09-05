@@ -1,0 +1,13 @@
+import {DomainEvent} from "../../../../../lib/ddd/events/domain-event.contract";
+import {SubscriptionEventType} from "./subscription.event-type";
+import {SubscriptionId} from "../entity/subscription.entity";
+
+export class SubscriptionExpiringEvent extends DomainEvent<SubscriptionEventType, SubscriptionExpiringEventProps> {
+  constructor(payload: SubscriptionExpiringEventProps) {
+    super("subscription.expiring", payload);
+  }
+}
+
+export interface SubscriptionExpiringEventProps {
+  subscriptionId: SubscriptionId;
+}

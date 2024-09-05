@@ -3,13 +3,13 @@ import {
   SubscriptionId
 } from "../../domain/entity/subscription.entity";
 import {
-  FetchSubscriptionContract,
-  SaveSubscriptionContract
+  FetchSubscriptionContract, FindSubscriptionsWithExpirationTimeBeforeContract,
+  SaveSubscriptionContract, UpdateSubscriptionsContract
 } from "../../domain/repository/subscription.contracts";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {SubscriptionRepository} from "../repository/subscription.repository";
 
-export class SubscriptionService implements SaveSubscriptionContract, FetchSubscriptionContract {
+export class SubscriptionService implements SaveSubscriptionContract, FetchSubscriptionContract, FindSubscriptionsWithExpirationTimeBeforeContract, UpdateSubscriptionsContract {
 
   constructor(
     private readonly repository: SubscriptionRepository
@@ -29,4 +29,27 @@ export class SubscriptionService implements SaveSubscriptionContract, FetchSubsc
     return await this.repository.fetch(subscriptionId, accountId);
   }
 
+  findSubscriptionsWithExpirationTimeBefore(
+    accountId: AccountId,
+    expirationTime: Date,
+  ): Promise<Subscription[]> {
+    return this.repository.findByField("expiresAt", "<=", expirationTime, accountId);
+  }
+
+  async updateSubscriptions(
+    subscriptions: Subscription | Subscription[],
+  ): Promise<void> {
+    const map = (Array.isArray(subscriptions) ? subscriptions : [subscriptions])
+      .reduce((acc, sub) => {
+        if (acc[sub.accountId.value]) {
+          acc[sub.accountId.value].push(sub);
+        } else {
+          acc[sub.accountId.value] = [sub];
+        }
+        return acc;
+      }, {} as Record<string, Subscription[]>);
+    for (const accountId in map) {
+      await this.repository.update(map[accountId], new AccountId(accountId));
+    }
+  }
 }

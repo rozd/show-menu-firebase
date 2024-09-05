@@ -9,6 +9,7 @@ import {Mapper} from "../../../lib/ddd/mapper/mapper.interface";
 import {ObjectLiteral} from "../../../lib/types/object-literal.type";
 import {Entity, EntityId} from "../../../lib/ddd/entity/entity";
 import Transaction = firestore.Transaction;
+import WhereFilterOp = firestore.WhereFilterOp;
 
 export abstract class FirestoreRepositoryBase<
   EntityT extends Entity<any>,
@@ -77,13 +78,22 @@ export abstract class FirestoreRepositoryBase<
     throw new Error("Method not implemented.");
   }
 
-  async findByField(field: string, value: any, context: Context): Promise<EntityT[]> {
+  async findByField(field: string, operator: WhereFilterOp, value: any, context: Context): Promise<EntityT[]> {
+    value = value instanceof Date ? firestore.Timestamp.fromDate(value) : value;
     const db = this.firestore;
-    const snp = await db.collection(this.collection(context)).where(field, "==", value).get();
+    const snp = await db.collection(this.collection(context))
+      .where(field, operator, value)
+      .get();
     if (snp.empty) {
       return [];
     }
     return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model));
+  }
+
+  async ids(context: Context): Promise<EntityId[]> {
+    const db = this.firestore;
+    let docs = await db.collection(this.collection(context)).listDocuments();
+    return docs.map(doc => new EntityId(doc.id));
   }
 
   insertInTransaction(

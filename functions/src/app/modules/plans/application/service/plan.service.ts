@@ -43,7 +43,7 @@ export class PlanService implements
   }
 
   async findBySKU(SKU: string): Promise<Plan | null> {
-    let plans = await this.repository.findByField("SKU", SKU, null);
+    let plans = await this.repository.findByField("SKU", "==", SKU, null);
     return plans[0] ?? null;
   }
 

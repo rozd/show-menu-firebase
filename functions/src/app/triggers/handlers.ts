@@ -35,6 +35,16 @@ import {
 import {
   OrderCompleteHandler
 } from "../modules/subscriptions/application/handler/order-complete.handler";
+import {
+  CheckExpiredSubscriptionsHandler
+} from "../modules/subscriptions/application/handler/check-expired-subscriptions.handler";
+import {
+  CheckExpiredSubscriptionsUseCase
+} from "../modules/subscriptions/domain/usecase/check-expired-subscriptions.usecase";
+import {dispatcher} from "../core/context.static";
+import {
+  CheckExpiredSubscriptionsInfrastructureEvent
+} from "../modules/subscriptions/infrastructure/event/check-expired-subscriptions.infrastructure-event";
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
@@ -76,6 +86,13 @@ export function registerInfrastructureEventHandlers(
         new DeleteUserUseCase()
       )
       return userDeletedHandler.handle(event as UserDeletedInfrastructureEvent);
+    case "subscription.check-expired":
+      const handler = new CheckExpiredSubscriptionsHandler(() => new CheckExpiredSubscriptionsUseCase(
+        context().accountService,
+        context().subscriptionService,
+        dispatcher
+      ))
+      return handler.handle(event as CheckExpiredSubscriptionsInfrastructureEvent);
     }
   });
 }

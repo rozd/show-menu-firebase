@@ -13,7 +13,7 @@ export class InvoiceService implements FetchInvoiceContract, SaveInvoiceContract
   }
 
   findInvoicesOfOrder(orderId: OrderId): Promise<Invoice[]> {
-    return this.repository.findByField("orderId", orderId.value, null);
+    return this.repository.findByField("orderId", "==", orderId.value, null);
   }
 
   saveInvoice(invoice: Invoice): Promise<void> {

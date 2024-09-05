@@ -13,3 +13,19 @@ export interface FetchSubscriptionContract {
     subscriptionId: SubscriptionId,
   ): Promise<Subscription | null>;
 }
+
+export interface FindSubscriptionsWithExpirationTimeBeforeContract {
+
+  findSubscriptionsWithExpirationTimeBefore(
+    accountId: AccountId,
+    expirationTime: Date,
+  ): Promise<Subscription[]>
+
+}
+
+export interface UpdateSubscriptionsContract {
+
+    updateSubscriptions(
+      subscriptions: Subscription | Subscription[],
+    ): Promise<void>
+}

@@ -87,7 +87,7 @@ export class OrderService implements FetchOrderContract,
   }
 
   findPendingCheckoutSession(accountId: AccountId): Promise<CheckoutSession[]> {
-    return this.sessions.findByField("status", "pending", accountId);
+    return this.sessions.findByField("status", "==", "pending", accountId);
   }
 
   deleteCheckoutSession(session: CheckoutSession): Promise<boolean> {

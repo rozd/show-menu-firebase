@@ -123,6 +123,12 @@ export async function getSubscriptionForOrder(accountId: string, orderId: string
   return snp.docs[0].data() as SubscriptionModel;
 }
 
+export async function addSubscription(accountId: string, subscription: SubscriptionModel) {
+  await admin.firestore()
+    .doc(`accounts/${accountId}/subscriptions/${subscription.id}`)
+    .set(subscription);
+}
+
 // MARK: - Clear
 
 export async function clearAccount(accountId: string) {

@@ -89,6 +89,10 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return this.props.transactions;
   }
 
+  get userData(): Record<string, any> | null {
+    return this.props.userData;
+  }
+
   // MARK: Order Status
 
   get status(): OrderStatus {

@@ -7,6 +7,7 @@ import {
 } from "../../../src/lib/ddd/repository/repository.base";
 
 export interface RepositoryMockFunctions {
+  ids?: jest.Mock;
   insert?: jest.Mock;
   update?: jest.Mock;
   delete?: jest.Mock;
@@ -30,6 +31,10 @@ export class RepositoryMock<
   ) {
   }
 
+  ids(context: Context): Promise<EntityId[]> {
+    return this.functions.ids?.(context) ?? Promise.reject("Not implemented");
+  }
+
   insert(entity: EntityT | EntityT[], context: Context): Promise<void> {
     return this.functions.insert?.(entity, context) ?? Promise.reject("Not implemented");
   }
@@ -48,7 +53,7 @@ export class RepositoryMock<
   fetchAllPaginated(params: PaginatedQueryParams, context: Context): Promise<Paginated<EntityT>> {
     return this.functions.fetchAllPaginated?.(params, context) ?? Promise.reject("Not implemented");
   }
-  findByField(field: string, value: any, context: Context): Promise<EntityT[]> {
+  findByField(field: string, operator: string, value: any, context: Context): Promise<EntityT[]> {
     return this.functions.findByField?.(field, value, context) ?? Promise.reject("Not implemented");
   }
   insertInTransaction(entity: EntityT | EntityT[], context: Context, transaction: any) {

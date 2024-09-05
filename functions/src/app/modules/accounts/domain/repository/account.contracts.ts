@@ -7,3 +7,7 @@ export interface CreateAccountContract {
 export interface FetchAccountContract {
   fetch(accountId: AccountId): Promise<Account | null>
 }
+
+export interface GetAccountsIdsContract {
+  accountIds(): Promise<AccountId[]>
+}

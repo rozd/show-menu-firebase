@@ -11,7 +11,8 @@ export interface RepositoryBase<
   fetch(id: EntityId, context: Context): Promise<Entity | null>;
   fetchAll(context: Context): Promise<Entity[]>;
   fetchAllPaginated(params: PaginatedQueryParams, context: Context): Promise<Paginated<Entity>>;
-  findByField(field: string, value: any, context: Context): Promise<Entity[]>;
+  findByField(field: string, operator: string, value: any, context: Context): Promise<Entity[]>;
+  ids(context: Context): Promise<EntityId[]>;
 
   insertInTransaction(
     entity: Entity | Entity[],
