@@ -19,27 +19,28 @@ export class PlanService implements
 {
   constructor(
     private readonly repository: PlanRepository,
+    private readonly transaction: any,
   ) {
   }
 
   createPlan(plan: Plan): Promise<void> {
-    return this.repository.insert(plan, null);
+    return this.repository.insert(plan, null, this.transaction);
   }
 
   updatePlan(plan: Plan): Promise<void> {
-    return this.repository.update(plan, null);
+    return this.repository.update(plan, null, this.transaction);
   }
 
-  deletePlan(plan: Plan): Promise<boolean> {
-    return this.repository.delete(plan, null);
+  deletePlan(plan: Plan): Promise<void> {
+    return this.repository.delete(plan, null, this.transaction);
+  }
+
+  fetchPlan(id: PlanId): Promise<Plan | null> {
+    return this.repository.fetch(id, null, this.transaction);
   }
 
   fetchPlans(): Promise<Plan[]> {
     return this.repository.fetchAll(null);
-  }
-
-  fetchPlan(id: PlanId): Promise<Plan | null> {
-    return this.repository.fetch(id, null);
   }
 
   async findBySKU(SKU: string): Promise<Plan | null> {

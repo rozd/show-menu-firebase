@@ -6,7 +6,7 @@ import {ActivatePlanUseCase} from "../../domain/usecase/activate-plan.usecase";
 export class ActivatePlanCommand extends Command {
 
   constructor(
-    private readonly useCase: ActivatePlanUseCase
+    private readonly useCaseFactory: (transaction: any) => ActivatePlanUseCase
   ) {
     super();
   }
@@ -14,7 +14,10 @@ export class ActivatePlanCommand extends Command {
   async execute(id: PlanId): Promise<void> {
     log("Activating Subscription Plan");
     try {
-      await this.useCase.execute(id);
+      await this.unitOfWork.perform(async (transaction) => {
+        const useCase = this.useCaseFactory(transaction);
+        return await useCase.execute(id);
+      });
       log("Subscription Plan activated");
     } catch (e) {
       error(`Error activating Subscription Plan: ${e}`, this.metadata);

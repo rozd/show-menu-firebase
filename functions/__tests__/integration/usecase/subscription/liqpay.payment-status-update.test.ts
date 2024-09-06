@@ -17,7 +17,8 @@ import {
   getOrder,
   getPaymentStatusUpdates,
   getPaymentTransaction,
-  getPendingCheckoutSessionForAccount, getSubscriptionForOrder,
+  getPendingCheckoutSessionForAccount,
+  getSubscriptionForOrder,
   getSubscriptionsWithStatus,
   hasPendingCheckoutSessionForAccount
 } from "../../../utils/firestore.util";
@@ -28,9 +29,6 @@ import {
   PlanModel
 } from "../../../../src/app/modules/plans/infrastructure/model/plan.model";
 import {override, reset} from "../../../../src/app/core/context";
-import {
-  PlanService
-} from "../../../../src/app/modules/plans/application/service/plan.service";
 import {
   iPurchaseSubscription
 } from "../../../steps/i.purchase-subscription.step";
@@ -55,11 +53,9 @@ describe("Purchase Subscription", () => {
     ensureAppLaunched();
 
     override({
-      planService: new PlanService(
-        new RepositoryMock<Plan, PlanModel, any>({
-          fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
-        }),
-      ),
+      planRepository: new RepositoryMock<Plan, PlanModel, any>({
+        fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
+      }),
       paymentGateway: new LiqPayPaymentGatewayStub(),
     });
 

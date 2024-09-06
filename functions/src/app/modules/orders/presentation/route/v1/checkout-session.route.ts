@@ -13,7 +13,7 @@ const router = Router({
 
 const controller = new CheckoutSessionController(
   () => new CancelPurchaseCommand(
-    context().cancelPurchaseUseCase
+    context().cancelPurchaseUseCaseFactory
   )
 );
 

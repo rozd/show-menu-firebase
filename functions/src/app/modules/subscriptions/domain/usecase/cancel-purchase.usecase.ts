@@ -23,7 +23,8 @@ import {OrderEventType} from "../event/order.event-type";
 export class CancelPurchaseUseCase {
 
   constructor(
-    private readonly orders: FetchOrderContract & FetchCheckoutSessionContract & UpdateOrderContract & DeleteCheckoutSessionContract,
+    private readonly orders: FetchOrderContract & UpdateOrderContract,
+    private readonly sessions: FetchCheckoutSessionContract & DeleteCheckoutSessionContract,
     private readonly invoices: SaveInvoicesContract & FindInvoicesOfOrderContract,
     private readonly dispatchers: DomainEventDispatcher<DomainEventType>,
   ) {
@@ -34,7 +35,7 @@ export class CancelPurchaseUseCase {
     if (!order) {
       throw new NotFoundException("Order not found");
     }
-    const session = await this.orders.fetchCheckoutSession(order);
+    const session = await this.sessions.fetchCheckoutSession(order.accountId, order.id);
     if (!session) {
       throw new ConflictException("Checkout session not found for the order. Try to cancel the subscription.");
     }
@@ -47,7 +48,7 @@ export class CancelPurchaseUseCase {
     order.cancelPurchase(session, invoices);
 
     await this.orders.updateOrder(order);
-    await this.orders.deleteCheckoutSession(session);
+    await this.sessions.deleteCheckoutSession(session);
     await this.invoices.saveInvoices(invoices);
     await order.dispatchEvents(this.dispatchers as DomainEventDispatcher<OrderEventType>);
   }

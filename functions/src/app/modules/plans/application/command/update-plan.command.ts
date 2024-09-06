@@ -10,7 +10,7 @@ import {
 export class UpdatePlanCommand extends Command {
 
   constructor(
-    private readonly useCase: UpdatePlanUseCase,
+    private readonly useCaseFactory: (transaction: any) => UpdatePlanUseCase,
   ) {
     super();
   }
@@ -18,7 +18,10 @@ export class UpdatePlanCommand extends Command {
   async execute(planId: PlanId, props: UpdatePlanProps): Promise<any> {
     log("Updating Subscription Plan");
     try {
-      const plan = await this.useCase.execute(planId, props);
+      const plan = await this.unitOfWork.perform(async (transaction) => {
+        const useCase = this.useCaseFactory(transaction);
+        return await useCase.execute(planId, props);
+      });
       log("Subscription Plan updated");
       return plan;
     } catch (e) {

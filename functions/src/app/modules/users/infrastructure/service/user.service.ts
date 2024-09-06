@@ -3,21 +3,19 @@ import {
   CreateUserContract
 } from "../../domain/repository/user-signup.contracts";
 import {UserRepository} from "../repository/user.repository";
-import {
-  TransactionManager
-} from "../../../../core/transactions/transaction.manager";
+import {UserRoleRepository} from "../repository/user-role.repository";
 
 export class UserService implements CreateUserContract {
 
   constructor(
     private readonly repository: UserRepository,
-    private readonly transactions: TransactionManager,
+    private readonly rolesRepository: UserRoleRepository,
+    private readonly transaction: any,
   ) {
   }
 
   async createUser(user: User): Promise<void> {
-    return this.transactions.transaction(async (transaction) => {
-      await this.repository.createInTransaction(user, transaction)
-    });
+    await this.repository.insert(user, null, this.transaction);
+    await this.rolesRepository.insert(user.roles, user.id, this.transaction);
   }
 }

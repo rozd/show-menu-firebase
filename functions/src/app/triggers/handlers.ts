@@ -24,9 +24,6 @@ import {
 import {
   UserCreatedInfrastructureEvent
 } from "../modules/users/infrastructure/event/user-created.infrastructure-event";
-import {
-  RegisterUserUseCase
-} from "../modules/users/domain/usecase/register-user.usecase";
 import context from "../core/context";
 import {
   OrderCompletedEvent,
@@ -39,10 +36,6 @@ import {
   CheckExpiredSubscriptionsHandler
 } from "../modules/subscriptions/application/handler/check-expired-subscriptions.handler";
 import {
-  CheckExpiredSubscriptionsUseCase
-} from "../modules/subscriptions/domain/usecase/check-expired-subscriptions.usecase";
-import {dispatcher} from "../core/context.static";
-import {
   CheckExpiredSubscriptionsInfrastructureEvent
 } from "../modules/subscriptions/infrastructure/event/check-expired-subscriptions.infrastructure-event";
 
@@ -51,7 +44,7 @@ export default function registerDomainEventHandlers(
 ) {
   dispatcher.addListener<OrderCompletedEventPayload>("order.completed", async event => {
     const handler = new OrderCompleteHandler(
-      context().activateSubscriptionUseCase
+      context().activateSubscriptionUseCaseFactory
     );
     await handler.handle(event as OrderCompletedEvent);
   });
@@ -75,10 +68,7 @@ export function registerInfrastructureEventHandlers(
     switch (event.type) {
     case "user.created":
       const userCreatedHandler = new UserCreatedHandler(
-        new RegisterUserUseCase(
-          context().userRegisterService,
-          context().dispatcher as DomainEventDispatcher<DomainEventType>
-        )
+        context().registerUserUseCaseFactory
       )
       return userCreatedHandler.handle(event as UserCreatedInfrastructureEvent);
     case "user.deleted":
@@ -87,11 +77,9 @@ export function registerInfrastructureEventHandlers(
       )
       return userDeletedHandler.handle(event as UserDeletedInfrastructureEvent);
     case "subscription.check-expired":
-      const handler = new CheckExpiredSubscriptionsHandler(() => new CheckExpiredSubscriptionsUseCase(
-        context().accountService,
-        context().subscriptionService,
-        dispatcher
-      ))
+      const handler = new CheckExpiredSubscriptionsHandler(
+        context().checkExpiredSubscriptionsUseCaseFactory
+      )
       return handler.handle(event as CheckExpiredSubscriptionsInfrastructureEvent);
     }
   });

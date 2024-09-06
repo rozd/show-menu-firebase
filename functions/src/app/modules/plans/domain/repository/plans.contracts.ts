@@ -9,7 +9,7 @@ export interface UpdatePlanContract {
 }
 
 export interface DeletePlanContract {
-  deletePlan(plan: Plan): Promise<boolean>;
+  deletePlan(plan: Plan): Promise<void>;
 }
 
 export interface FetchPlanContract {

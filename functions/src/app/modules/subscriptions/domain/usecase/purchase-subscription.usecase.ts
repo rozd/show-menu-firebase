@@ -6,7 +6,7 @@ import {
 } from "../../../plans/domain/repository/plans.contracts";
 import {Order} from "../entity/order.entity";
 import {
-  FindPendingCheckoutSessionContract,
+  FindPendingCheckoutSessionContract, SaveCheckoutSessionContract,
   SaveOrderContract
 } from "../repository/order.contracts";
 import {
@@ -26,15 +26,17 @@ import {CustomerInfo} from "../vo/customer-info.vo";
 import {SaveInvoiceContract} from "../repository/invoice.contracts";
 import {CheckoutSession} from "../entity/checkout-session.enitity";
 import {
-  ArgumentInvalidException, ConflictException,
+  ArgumentInvalidException,
+  ConflictException,
   NotFoundException
 } from "../../../../../lib/exceptions";
 
 export class PurchaseSubscriptionUseCase {
   constructor(
-    private readonly accountsService: FetchAccountContract,
-    private readonly productsService: FetchPlanContract,
-    private readonly orders: SaveOrderContract & FindPendingCheckoutSessionContract,
+    private readonly accounts: FetchAccountContract,
+    private readonly products: FetchPlanContract,
+    private readonly orders: SaveOrderContract,
+    private readonly sessions: FindPendingCheckoutSessionContract & SaveCheckoutSessionContract,
     private readonly invoices: SaveInvoiceContract,
     private readonly payments: CheckoutOrderContract & CancelOrderCheckoutContract,
     private readonly dispatcher: DomainEventDispatcher<DomainEventType>
@@ -42,12 +44,12 @@ export class PurchaseSubscriptionUseCase {
   }
 
   async execute(props: PurchaseSubscriptionProps): Promise<string> {
-    const account = await this.accountsService.fetch(props.accountId);
+    const account = await this.accounts.fetch(props.accountId);
     if (!account) {
       throw new NotFoundException("Account not found");
     }
 
-    const plan = await this.productsService.fetchPlan(props.productId);
+    const plan = await this.products.fetchPlan(props.productId);
     if (!plan) {
       throw new NotFoundException("Product not found");
     }
@@ -58,7 +60,7 @@ export class PurchaseSubscriptionUseCase {
       throw new Error("Invalid price");
     }
 
-    const pendingSessions = await this.orders.findPendingCheckoutSession(props.accountId);
+    const pendingSessions = await this.sessions.findPendingCheckoutSession(props.accountId);
     if (pendingSessions.length > 0) {
       throw new ConflictException("There is already a pending order");
     }
@@ -89,7 +91,8 @@ export class PurchaseSubscriptionUseCase {
 
     try {
       session = await this.payments.checkoutOrder(order, invoice);
-      await this.orders.saveOrder(order, session);
+      await this.orders.saveOrder(order);
+      await this.sessions.saveCheckoutSession(session);
       await this.invoices.saveInvoice(invoice);
       await order.dispatchEvents(this.dispatcher as DomainEventDispatcher<OrderEventType>);
     } catch (e) {

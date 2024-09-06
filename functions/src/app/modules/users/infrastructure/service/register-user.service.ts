@@ -2,27 +2,19 @@ import {
   RegisterUserContract
 } from "../../domain/repository/register-user.contract";
 import {UserRepository} from "../repository/user.repository";
-import {
-  AccountRepository
-} from "../../../accounts/infrastructure/repository/account.repository";
-import {
-  TransactionManager
-} from "../../../../core/transactions/transaction.manager";
 import {User} from "../../domain/entity/user.entity";
-import {Account} from "../../../accounts/domain/entity/account.entity";
+import {UserRoleRepository} from "../repository/user-role.repository";
 
 export class RegisterUserService implements RegisterUserContract {
   constructor(
-    private readonly userRepository: UserRepository,
-    private readonly accountRepository: AccountRepository,
-    private readonly transactions: TransactionManager,
+    private readonly repository: UserRepository,
+    private readonly rolesRepository: UserRoleRepository,
+    private readonly transaction: any,
   ) {
   }
 
-  registerUser(user: User, account: Account): Promise<void> {
-    return this.transactions.transaction(async (transaction) => {
-      await this.userRepository.createInTransaction(user, transaction,);
-      await this.accountRepository.insertInTransaction(account, null, transaction);
-    });
+  async registerUser(user: User): Promise<void> {
+    await this.repository.insert(user, null, this.transaction);
+    await this.rolesRepository.insert(user.roles, user.id, this.transaction);
   }
 }

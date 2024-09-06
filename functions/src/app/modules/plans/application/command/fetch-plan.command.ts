@@ -8,7 +8,7 @@ import {
 
 export class FetchPlanCommand extends Command {
   constructor(
-    private readonly useCase: FetchPlanUseCase
+    private readonly useCaseFactory: (transaction: any) => FetchPlanUseCase
   ) {
     super();
   }
@@ -17,7 +17,10 @@ export class FetchPlanCommand extends Command {
     log("Fetching Subscription Plan");
 
     try {
-      return await this.useCase.execute(planId);
+      return this.unitOfWork.perform(async (transaction) => {
+        const useCase = this.useCaseFactory(transaction);
+        return await useCase.execute(planId);
+      });
     } catch (e) {
       error(`Error fetching Subscription Plan: ${e}`, this.metadata);
       throw toInternalServerErrorExceptionIfUnknown(e, this.metadata);

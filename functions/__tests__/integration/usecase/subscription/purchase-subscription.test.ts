@@ -26,9 +26,6 @@ import {
 } from "../../../../src/app/modules/plans/infrastructure/model/plan.model";
 import {override, reset} from "../../../../src/app/core/context";
 import {
-  PlanService
-} from "../../../../src/app/modules/plans/application/service/plan.service";
-import {
   PaymentService
 } from "../../../../src/app/modules/subscriptions/infrastructure/service/payment.service";
 import {
@@ -52,11 +49,9 @@ describe("Purchase Subscription", () => {
     ensureAppLaunched();
 
     override({
-      planService: new PlanService(
-        new RepositoryMock<Plan, PlanModel, any>({
-          fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
-        }),
-      ),
+      planRepository: new RepositoryMock<Plan, PlanModel, any>({
+        fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
+      }),
       paymentService: new PaymentService(
         new PaymentGatewayMock({
           pay: jest.fn().mockResolvedValue("https://example.com/payment_page.html"),

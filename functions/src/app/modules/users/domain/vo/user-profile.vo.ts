@@ -1,3 +1,3 @@
 export interface UserProfile {
-  avatarURL?: string;
+  avatarURL: string | null;
 }

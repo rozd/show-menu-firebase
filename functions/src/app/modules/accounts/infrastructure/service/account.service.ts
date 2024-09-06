@@ -10,7 +10,8 @@ export class AccountService implements
   FetchAccountContract,
   GetAccountsIdsContract {
   constructor(
-    private repository: AccountRepository
+    private readonly repository: AccountRepository,
+    private readonly transaction: any,
   ) {
   }
 
@@ -19,10 +20,10 @@ export class AccountService implements
   }
 
   fetch(accountId: AccountId): Promise<Account | null> {
-    return this.repository.fetch(accountId, null);
+    return this.repository.fetch(accountId, null, this.transaction);
   }
 
-  async create(account: Account): Promise<void> {
-    return this.repository.insert(account, null);
+  async createAccount(account: Account): Promise<void> {
+    return this.repository.insert(account, null, this.transaction);
   }
 }

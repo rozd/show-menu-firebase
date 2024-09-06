@@ -3,10 +3,9 @@ import {RegisterUserProps, UserProps} from "./user.props";
 import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {UserProfile} from "../vo/user-profile.vo";
-import {UserRole} from "../vo/user-role.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {RoleId} from "../../../permissions/domain/entity/role.entity";
 import {UserRegisteredEvent} from "../event/user-registered.event";
+import {UserRole} from "./user-role.entity";
 
 export class UserId extends EntityId {
   static maybeFromString(value?: string): UserId | null {
@@ -22,14 +21,10 @@ export class User extends AggregateRoot<UserProps, DomainEventType> {
       props: {
         email: params.email,
         profile: {
+          avatarURL: null
         },
         roles: [
-          {
-            roleId: new RoleId("owner"),
-            context: {
-              accountIds: [accountId]
-            }
-          }
+          UserRole.createAccountOwner(accountId)
         ]
       }
     });
@@ -49,6 +44,9 @@ export class User extends AggregateRoot<UserProps, DomainEventType> {
 
   get roles(): UserRole[] {
     return this._props.roles
+  }
+  set roles(value: UserRole[]) {
+    this._props.roles = value
   }
 
   public validate(): void {

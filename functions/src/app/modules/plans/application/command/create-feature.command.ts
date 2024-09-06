@@ -9,7 +9,7 @@ import {error, log} from "firebase-functions/logger";
 export class CreateFeatureCommand extends Command {
 
   constructor(
-    private readonly useCase: CreateFeatureUseCase
+    private readonly useCaseFactory: (transaction: any) => CreateFeatureUseCase
   ) {
     super();
   }
@@ -17,7 +17,10 @@ export class CreateFeatureCommand extends Command {
   async execute(params: CreateFeatureProps): Promise<Feature> {
     log("Creating Subscription Feature");
     try {
-      const feature = await this.useCase.execute(params);
+      const feature = this.unitOfWork.perform(async (transaction) => {
+        const useCase = this.useCaseFactory(transaction);
+        return await useCase.execute(params);
+      });
       log("Subscription Feature created");
       return feature;
     } catch (e) {

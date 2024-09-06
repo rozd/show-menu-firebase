@@ -5,20 +5,23 @@ import {
   InfrastructureEventHandler
 } from "../../../../../lib/ddd/events/infrastructure-event-handler.contract";
 import {UserId} from "../../domain/entity/user.entity";
-import {
-  RegisterUserUseCase
-} from "../../domain/usecase/register-user.usecase";
+import {RegisterUserUseCase} from "../../domain/usecase/register-user.usecase";
+import {Handler} from "../../../../../lib/ddd/commands/handler.base";
 
-export class UserCreatedHandler implements InfrastructureEventHandler<UserCreatedInfrastructureEvent> {
+export class UserCreatedHandler extends Handler implements InfrastructureEventHandler<UserCreatedInfrastructureEvent> {
   constructor(
-    private readonly useCase: RegisterUserUseCase,
+    private readonly useCaseFactory: (t: any) => RegisterUserUseCase,
   ) {
+    super();
   }
 
   async handle(event: UserCreatedInfrastructureEvent): Promise<void> {
-    await this.useCase.execute({
-      userId: new UserId(event.payload.userId),
-      email: event.payload.email || null,
+    return this.unitOfWork.perform(async (transaction) => {
+      const useCase = this.useCaseFactory(transaction);
+      return await useCase.execute({
+        userId: new UserId(event.payload.userId),
+        email: event.payload.email || null,
+      });
     });
   }
 

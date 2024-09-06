@@ -13,7 +13,7 @@ import {
 export class PurchaseSubscriptionCommand extends Command {
 
   constructor(
-    private readonly useCase: PurchaseSubscriptionUseCase,
+    private readonly useCaseFactory: (transaction: any) => PurchaseSubscriptionUseCase,
   ) {
     super();
   }
@@ -21,7 +21,10 @@ export class PurchaseSubscriptionCommand extends Command {
   async execute(params: PurchaseSubscriptionProps): Promise<string> {
     log(`Purchasing Subscription for ${params.customerId.value} in ${params.accountId.value} with product ${params.productId.value} and price ${params.price}`);
     try {
-      const url = await this.useCase.execute(params);
+      const url = await this.unitOfWork.perform(async (transaction) => {
+        const useCase = this.useCaseFactory(transaction);
+        return await useCase.execute(params);
+      });
       log(`Payment URL generated: ${url}`);
       return url;
     } catch (e) {

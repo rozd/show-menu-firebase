@@ -12,21 +12,30 @@ import {SubscriptionRepository} from "../repository/subscription.repository";
 export class SubscriptionService implements SaveSubscriptionContract, FetchSubscriptionContract, FindSubscriptionsWithExpirationTimeBeforeContract, UpdateSubscriptionsContract {
 
   constructor(
-    private readonly repository: SubscriptionRepository
+    private readonly repository: SubscriptionRepository,
+    private readonly transaction: any,
   ) {
   }
 
   async saveSubscription(
     subscription: Subscription,
   ): Promise<void> {
-    await this.repository.insert(subscription, subscription.accountId);
+    await this.repository.insert(
+      subscription,
+      subscription.accountId,
+      this.transaction,
+    );
   }
 
   async fetchSubscription(
     accountId: AccountId,
     subscriptionId: SubscriptionId,
   ): Promise<Subscription | null> {
-    return await this.repository.fetch(subscriptionId, accountId);
+    return await this.repository.fetch(
+      subscriptionId,
+      accountId,
+      this.transaction,
+    );
   }
 
   findSubscriptionsWithExpirationTimeBefore(
@@ -49,7 +58,11 @@ export class SubscriptionService implements SaveSubscriptionContract, FetchSubsc
         return acc;
       }, {} as Record<string, Subscription[]>);
     for (const accountId in map) {
-      await this.repository.update(map[accountId], new AccountId(accountId));
+      await this.repository.update(
+        map[accountId],
+        new AccountId(accountId),
+        this.transaction,
+      );
     }
   }
 }

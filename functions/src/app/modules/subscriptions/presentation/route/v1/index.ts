@@ -10,7 +10,7 @@ const router = Router({
 });
 
 const controller = new SubscriptionController(
-  () => new PurchaseSubscriptionCommand(context().purchaseSubscriptionUseCase),
+  () => new PurchaseSubscriptionCommand(context().purchaseSubscriptionUseCaseFactory),
 );
 
 router.post("/", (req, res) => controller.create(req, res));

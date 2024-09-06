@@ -16,10 +16,6 @@ import {
 } from "../../lib/ddd/events/infrastructure-event-broker.contract";
 import {EventBroker} from "./events/infrastructure-event-broker";
 import {
-  FirestoreTransactionManager,
-  TransactionManager
-} from "./transactions/transaction.manager";
-import {
   RegisterUserService
 } from "../modules/users/infrastructure/service/register-user.service";
 import {
@@ -200,8 +196,9 @@ import {
   orderMapper,
   paymentStatusUpdateMapper,
   paymentTransactionMapper,
-  planMapper, subscriptionMapper,
-  transactions
+  planMapper,
+  subscriptionMapper,
+  unitOfWorkFactory
 } from "./context.static";
 import {
   CancelPurchaseUseCase
@@ -227,44 +224,85 @@ import {
 import {
   FirestoreSubscriptionRepository
 } from "../modules/subscriptions/infrastructure/repository/impl/firestore.subscription.repository";
+import {
+  FirestoreUnitOfWork
+} from "../../lib/unit-of-work/firestore.unit-of-work";
+import {
+  FirestoreTransactionUnitOfWork
+} from "../../lib/unit-of-work/firestore.transaction.unit-of-work";
+import {UserMapper} from "../modules/users/appllication/mapper/user.mapper";
+import {UserModel} from "../modules/users/infrastructure/model/user.model";
+import {User} from "../modules/users/domain/entity/user.entity";
+import {
+  UserRoleModel
+} from "../modules/users/infrastructure/model/user-role.model";
+import {UserRole} from "../modules/users/domain/entity/user-role.entity";
+import {
+  FirestoreUserRoleRepository
+} from "../modules/users/infrastructure/repository/impl/firestore.user-role.repository";
+import {
+  UserRoleMapper
+} from "../modules/users/appllication/mapper/user-role.mapper";
+import {
+  UserRoleRepository
+} from "../modules/users/infrastructure/repository/user-role.repository";
+import {
+  CheckoutSessionService
+} from "../modules/subscriptions/infrastructure/service/checkout-session.service";
+import {
+  PaymentTransactionService
+} from "../modules/subscriptions/infrastructure/service/payment-transaction.service";
+import {
+  PaymentStatusUpdateService
+} from "../modules/subscriptions/infrastructure/service/payment-status-update.service";
+import {
+  RegisterUserUseCase
+} from "../modules/users/domain/usecase/register-user.usecase";
+import {
+  CheckExpiredSubscriptionsUseCase
+} from "../modules/subscriptions/domain/usecase/check-expired-subscriptions.usecase";
 
 export interface Container {
+  unitOfWorkFactory: () => FirestoreUnitOfWork;
+
   dispatcher: DomainEventDispatcher<DomainEventType>;
   infrastructureDispatcher: InfrastructureEventDispatcher;
   broker: EventBroker;
-  transactions: TransactionManager;
 
   accountMapper: Mapper<Account, AccountModel>;
   accountRepository: AccountRepository;
-  accountService: AccountService;
+  accountServiceFactory: (transaction: any) => AccountService;
 
+  userMapper: Mapper<User, UserModel>;
+  userRoleMapper: Mapper<UserRole, UserRoleModel>;
   userRepository: UserRepository;
-  userService: UserService;
-  userRegisterService: RegisterUserService;
+  userRoleRepository: UserRoleRepository;
+  userServiceFactory: (transaction: any) => UserService;
+  userRegisterServiceFactory: (transaction: any) => RegisterUserService;
 
   featureMapper: Mapper<Feature, FeatureModel>;
   featureRepository: FeatureRepository;
-  featureService: FeatureService;
-  createFeatureUseCase: CreateFeatureUseCase;
-  updateFeatureUseCase: UpdateFeatureUseCase;
+  featureServiceFactory: (transaction: any) => FeatureService;
+  createFeatureUseCaseFactory: (transaction: any) => CreateFeatureUseCase;
+  updateFeatureUseCaseFactory: (transaction: any) => UpdateFeatureUseCase;
 
   planMapper: Mapper<Plan, PlanModel>;
   planRepository: PlanRepository;
-  planService: PlanService;
-  fetchPlanUseCase: FetchPlanUseCase;
-  createPlanUseCase: CreatePlanUseCase;
-  updatePlanUseCase: UpdatePlanUseCase;
-  activatePlanUseCase: ActivatePlanUseCase;
-  deactivatePlanUseCase: DeactivatePlanUseCase;
-  addPlanFeatureUseCase: AddPlanFeatureUseCase;
-  removePlanFeatureUseCase: RemovePlanFeatureUseCase;
+  planServiceFactory: (transaction: any) => PlanService;
+  fetchPlanUseCaseFactory: (transaction: any) => FetchPlanUseCase;
+  createPlanUseCaseFactory: (transaction: any) => CreatePlanUseCase;
+  updatePlanUseCaseFactory: (transaction: any) => UpdatePlanUseCase;
+  activatePlanUseCaseFactory: (transaction: any) => ActivatePlanUseCase;
+  deactivatePlanUseCaseFactory: (transaction: any) => DeactivatePlanUseCase;
+  addPlanFeatureUseCaseFactory: (transaction: any) => AddPlanFeatureUseCase;
+  removePlanFeatureUseCaseFactory: (transaction: any) => RemovePlanFeatureUseCase;
 
   checkoutSessionMapper: Mapper<CheckoutSession, CheckoutSessionModel>;
   checkoutSessionRepository: CheckoutSessionRepository;
 
   invoiceMapper: Mapper<Invoice, InvoiceModel>;
   invoiceRepository: InvoiceRepository;
-  invoiceService: InvoiceService;
+  invoiceServiceFactory: (transaction: any) => InvoiceService;
 
   paymentTransactionMapper: Mapper<PaymentTransaction, PaymentTransactionModel>;
   paymentTransactionRepository: PaymentTransactionRepository;
@@ -274,26 +312,32 @@ export interface Container {
 
   orderMapper: Mapper<Order, OrderModel>;
   orderRepository: OrderRepository;
-  orderService: OrderService;
+  orderServiceFactory: (transaction: any) => OrderService;
+  checkoutSessionServiceFactory: (transaction: any) => CheckoutSessionService;
+  paymentTransactionServiceFactory: (transaction: any) => PaymentTransactionService;
+  paymentStatusUpdateServiceFactory: (transaction: any) => PaymentStatusUpdateService;
 
   paymentGateway: PaymentGateway;
   paymentService: PaymentService;
-  purchaseSubscriptionUseCase: PurchaseSubscriptionUseCase;
-  paymentStatusUpdateUseCase: PaymentStatusUpdateUseCase;
-  cancelPurchaseUseCase: CancelPurchaseUseCase;
+  purchaseSubscriptionUseCaseFactory: (transaction: any) => PurchaseSubscriptionUseCase;
+  paymentStatusUpdateUseCaseFactory: (transaction: any) => PaymentStatusUpdateUseCase;
+  cancelPurchaseUseCaseFactory: (transaction: any) => CancelPurchaseUseCase;
 
   subscriptionMapper: Mapper<Subscription, SubscriptionModel>;
   subscriptionRepository: SubscriptionRepository;
-  subscriptionService: SubscriptionService;
+  subscriptionServiceFactory: (transaction: any) => SubscriptionService;
 
-  activateSubscriptionUseCase: ActivateSubscriptionUseCase;
+  activateSubscriptionUseCaseFactory: (transaction: any) => ActivateSubscriptionUseCase;
+
+  registerUserUseCaseFactory: (transaction: any) => RegisterUserUseCase;
+  checkExpiredSubscriptionsUseCaseFactory: (transaction: any) => CheckExpiredSubscriptionsUseCase;
 }
 
 let statical: Partial<Container> = {
+  unitOfWorkFactory: unitOfWorkFactory,
   dispatcher: dispatcher,
   infrastructureDispatcher: infrastructureDispatcher,
   broker: broker,
-  transactions: transactions,
   accountMapper: accountMapper,
   featureMapper: featureMapper,
   planMapper: planMapper,
@@ -304,9 +348,6 @@ let statical: Partial<Container> = {
   orderMapper: orderMapper,
   subscriptionMapper: subscriptionMapper,
 };
-export function setStatic(statics: Partial<Container>) {
-  statical = statics;
-}
 
 let overridden: Partial<Container> = {};
 export function override(overrides: Partial<Container>) {
@@ -317,35 +358,39 @@ export function reset() {
 }
 
 export default function (): Container {
+  const unitOfWorkFactory = overridden.unitOfWorkFactory || statical.unitOfWorkFactory || (() => new FirestoreTransactionUnitOfWork());
+
   const dispatcher = overridden.dispatcher || statical.dispatcher || new EventEmitter2EventDispatcher();
   const infrastructureDispatcher = overridden.infrastructureDispatcher || statical.infrastructureDispatcher || new InfrastructureEventDispatcher();
   const broker = overridden.broker || statical.broker || new EventBroker(infrastructureDispatcher);
-  const transactions = overridden.transactions || statical.transactions || new FirestoreTransactionManager();
 
   const accountMapper = overridden.accountMapper || statical.accountMapper || new AccountMapper();
   const accountRepository = overridden.accountRepository || statical.accountRepository || new FirestoreAccountRepository(accountMapper);
-  const accountService = overridden.accountService || statical.accountService || new AccountService(accountRepository);
+  const accountServiceFactory = overridden.accountServiceFactory || statical.accountServiceFactory || ((transaction: any) => new AccountService(accountRepository, transaction));
 
-  const userRepository = overridden.userRepository || statical.userRepository || new FirestoreUserRepository();
-  const userService = overridden.userService || statical.userService || new UserService(userRepository, transactions);
-  const userRegisterService = overridden.userRegisterService || statical.userRegisterService || new RegisterUserService(userRepository, accountRepository, transactions);
+  const userMapper = overridden.userMapper || statical.userMapper || new UserMapper();
+  const userRoleMapper = overridden.userRoleMapper || statical.userRoleMapper || new UserRoleMapper();
+  const userRepository = overridden.userRepository || statical.userRepository || new FirestoreUserRepository(userMapper);
+  const userRoleRepository = overridden.userRoleRepository || statical.userRoleRepository || new FirestoreUserRoleRepository(userRoleMapper);
+  const userServiceFactory = overridden.userServiceFactory || statical.userServiceFactory || ((transaction: any) => new UserService(userRepository, userRoleRepository, transaction));
+  const userRegisterServiceFactory = overridden.userRegisterServiceFactory || statical.userRegisterServiceFactory || ((transaction: any) => new RegisterUserService(userRepository, userRoleRepository, transaction));
 
   const featureMapper = overridden.featureMapper || statical.featureMapper || new FeatureMapper();
   const featureRepository = overridden.featureRepository || statical.featureRepository || new FirestoreFeatureRepository(featureMapper);
-  const featureService = overridden.featureService || statical.featureService || new FeatureService(featureRepository);
-  const createFeatureUseCase = overridden.createFeatureUseCase || statical.createFeatureUseCase || new CreateFeatureUseCase(featureService, dispatcher as DomainEventDispatcher<FeatureEventType>);
-  const updateFeatureUseCase = overridden.updateFeatureUseCase || statical.updateFeatureUseCase || new UpdateFeatureUseCase(featureService, dispatcher as DomainEventDispatcher<FeatureEventType>);
+  const featureServiceFactory = overridden.featureServiceFactory || statical.featureServiceFactory || ((transaction: any) => new FeatureService(featureRepository, transaction));
+  const createFeatureUseCaseFactory = overridden.createFeatureUseCaseFactory || statical.createFeatureUseCaseFactory || ((transaction: any) => new CreateFeatureUseCase(featureServiceFactory(transaction), dispatcher as DomainEventDispatcher<FeatureEventType>));
+  const updateFeatureUseCaseFactory = overridden.updateFeatureUseCaseFactory || statical.updateFeatureUseCaseFactory || ((transaction: any) => new UpdateFeatureUseCase(featureServiceFactory(transaction), dispatcher as DomainEventDispatcher<FeatureEventType>));
 
   const planMapper = overridden.planMapper || statical.planMapper || new PlanMapper();
   const planRepository = overridden.planRepository || statical.planRepository || new FirestorePlanRepository(planMapper);
-  const planService = overridden.planService || statical.planService || new PlanService(planRepository);
-  const fetchPlanUseCase = overridden.fetchPlanUseCase || statical.fetchPlanUseCase || new FetchPlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
-  const createPlanUseCase = overridden.createPlanUseCase || statical.createPlanUseCase || new CreatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
-  const updatePlanUseCase = overridden.updatePlanUseCase || statical.updatePlanUseCase || new UpdatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
-  const activatePlanUseCase = overridden.activatePlanUseCase || statical.activatePlanUseCase || new ActivatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
-  const deactivatePlanUseCase = overridden.deactivatePlanUseCase || statical.deactivatePlanUseCase || new DeactivatePlanUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
-  const addPlanFeatureUseCase = overridden.addPlanFeatureUseCase || statical.addPlanFeatureUseCase || new AddPlanFeatureUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
-  const removePlanFeatureUseCase = overridden.removePlanFeatureUseCase || statical.removePlanFeatureUseCase || new RemovePlanFeatureUseCase(planService, dispatcher as DomainEventDispatcher<PlanEventType>);
+  const planServiceFactory = overridden.planServiceFactory || statical.planServiceFactory || ((transaction: any) => new PlanService(planRepository, transaction));
+  const fetchPlanUseCaseFactory = overridden.fetchPlanUseCaseFactory || statical.fetchPlanUseCaseFactory || ((transaction: any) => new FetchPlanUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
+  const createPlanUseCaseFactory = overridden.createPlanUseCaseFactory || statical.createPlanUseCaseFactory || ((transaction: any) => new CreatePlanUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
+  const updatePlanUseCaseFactory = overridden.updatePlanUseCaseFactory || statical.updatePlanUseCaseFactory || ((transaction: any) => new UpdatePlanUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
+  const activatePlanUseCaseFactory = overridden.activatePlanUseCaseFactory || statical.activatePlanUseCaseFactory || ((transaction: any) => new ActivatePlanUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
+  const deactivatePlanUseCaseFactory = overridden.deactivatePlanUseCaseFactory || statical.deactivatePlanUseCaseFactory || ((transaction: any) => new DeactivatePlanUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
+  const addPlanFeatureUseCaseFactory = overridden.addPlanFeatureUseCaseFactory || statical.addPlanFeatureUseCaseFactory || ((transaction: any) => new AddPlanFeatureUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
+  const removePlanFeatureUseCaseFactory = overridden.removePlanFeatureUseCaseFactory || statical.removePlanFeatureUseCaseFactory || ((transaction: any) => new RemovePlanFeatureUseCase(planServiceFactory(transaction), dispatcher as DomainEventDispatcher<PlanEventType>));
 
   const checkoutSessionMapper = overridden.checkoutSessionMapper || statical.checkoutSessionMapper || new CheckoutSessionMapper();
 
@@ -353,7 +398,7 @@ export default function (): Container {
 
   const invoiceMapper = overridden.invoiceMapper || statical.invoiceMapper || new InvoiceMapper();
   const invoiceRepository = overridden.invoiceRepository || statical.invoiceRepository || new FirestoreInvoiceRepository(invoiceMapper);
-  const invoiceService = overridden.invoiceService || statical.invoiceService || new InvoiceService(invoiceRepository);
+  const invoiceServiceFactory = overridden.invoiceServiceFactory || statical.invoiceServiceFactory || ((transaction: any) => new InvoiceService(invoiceRepository, transaction));
 
   const paymentTransactionMapper = overridden.paymentTransactionMapper || statical.paymentTransactionMapper || new PaymentTransactionMapper();
   const paymentTransactionRepository = overridden.paymentTransactionRepository || statical.paymentTransactionRepository || new FirestorePaymentTransactionRepository(paymentTransactionMapper);
@@ -365,71 +410,86 @@ export default function (): Container {
 
   const orderMapper = overridden.orderMapper || statical.orderMapper || new OrderMapper();
   const orderRepository = overridden.orderRepository || statical.orderRepository || new FirestoreOrderRepository(orderMapper);
-  const orderService = overridden.orderService || statical.orderService || new OrderService(orderRepository, checkoutSessionRepository, paymentTransactionRepository, paymentStatusUpdateRepository, transactions);
+  const orderServiceFactory = overridden.orderServiceFactory || statical.orderServiceFactory || ((transaction: any) => new OrderService(orderRepository, transaction));
+
+  const checkoutSessionServiceFactory = overridden.checkoutSessionServiceFactory || statical.checkoutSessionServiceFactory || ((transaction: any) => new CheckoutSessionService(checkoutSessionRepository, transaction));
+  const paymentTransactionServiceFactory = overridden.paymentTransactionServiceFactory || statical.paymentTransactionServiceFactory || ((transaction: any) => new PaymentTransactionService(paymentTransactionRepository, transaction));
+  const paymentStatusUpdateServiceFactory = overridden.paymentStatusUpdateServiceFactory || statical.paymentStatusUpdateServiceFactory || ((transaction: any) => new PaymentStatusUpdateService(paymentStatusUpdateRepository, transaction));
 
   // Payment Gateway
 
   const paymentGateway = overridden.paymentGateway || statical.paymentGateway || new LiqPayPaymentGateway();
   const paymentService = overridden.paymentService || statical.paymentService || new PaymentService(paymentGateway);
 
-  const purchaseSubscriptionUseCase = overridden.purchaseSubscriptionUseCase || statical.purchaseSubscriptionUseCase || new PurchaseSubscriptionUseCase(accountService, planService, orderService, invoiceService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
-  const paymentStatusUpdateUseCase = overridden.paymentStatusUpdateUseCase || statical.paymentStatusUpdateUseCase || new PaymentStatusUpdateUseCase(invoiceService, orderService, orderService, orderService, paymentService, dispatcher as DomainEventDispatcher<DomainEventType>);
-  const cancelPurchaseUseCase = overridden.cancelPurchaseUseCase || statical.cancelPurchaseUseCase || new CancelPurchaseUseCase(orderService, invoiceService, dispatcher as DomainEventDispatcher<DomainEventType>);
+  const purchaseSubscriptionUseCaseFactory = overridden.purchaseSubscriptionUseCaseFactory || statical.purchaseSubscriptionUseCaseFactory || ((transaction: any) => new PurchaseSubscriptionUseCase(accountServiceFactory(transaction), planServiceFactory(transaction), orderServiceFactory(transaction), checkoutSessionServiceFactory(transaction), invoiceServiceFactory(transaction), paymentService, dispatcher as DomainEventDispatcher<DomainEventType>));
+  const paymentStatusUpdateUseCaseFactory = overridden.paymentStatusUpdateUseCaseFactory || statical.paymentStatusUpdateUseCaseFactory || ((transaction: any) => new PaymentStatusUpdateUseCase(invoiceServiceFactory(transaction), orderServiceFactory(transaction), checkoutSessionServiceFactory(transaction), paymentTransactionServiceFactory(transaction), paymentStatusUpdateServiceFactory(transaction), paymentService, dispatcher as DomainEventDispatcher<DomainEventType>));
+  const cancelPurchaseUseCaseFactory = overridden.cancelPurchaseUseCaseFactory || statical.cancelPurchaseUseCaseFactory || ((transaction: any) => new CancelPurchaseUseCase(orderServiceFactory(transaction), checkoutSessionServiceFactory(transaction), invoiceServiceFactory(transaction), dispatcher as DomainEventDispatcher<DomainEventType>));
 
   // Subscription
 
   const subscriptionMapper = overridden.subscriptionMapper || statical.subscriptionMapper || new SubscriptionMapper();
   const subscriptionRepository = overridden.subscriptionRepository || statical.subscriptionRepository || new FirestoreSubscriptionRepository(subscriptionMapper);
-  const subscriptionService = overridden.subscriptionService || statical.subscriptionService || new SubscriptionService(subscriptionRepository);
+  const subscriptionServiceFactory = overridden.subscriptionServiceFactory || statical.subscriptionServiceFactory || ((transaction: any) => new SubscriptionService(subscriptionRepository, transaction));
 
-  const activateSubscriptionUseCase = overridden.activateSubscriptionUseCase || statical.activateSubscriptionUseCase || new ActivateSubscriptionUseCase(orderService, subscriptionService, planService, dispatcher as DomainEventDispatcher<DomainEventType>);
+  const activateSubscriptionUseCaseFactory = overridden.activateSubscriptionUseCaseFactory || statical.activateSubscriptionUseCaseFactory || ((transaction: any) => new ActivateSubscriptionUseCase(orderServiceFactory(transaction), subscriptionServiceFactory(transaction), planServiceFactory(transaction), dispatcher as DomainEventDispatcher<DomainEventType>));
+
+  const registerUserUseCaseFactory = overridden.registerUserUseCaseFactory || statical.registerUserUseCaseFactory || ((transaction: any) => new RegisterUserUseCase(userRegisterServiceFactory(transaction), accountServiceFactory(transaction), dispatcher as DomainEventDispatcher<DomainEventType>));
+  const checkExpiredSubscriptionsUseCaseFactory = overridden.checkExpiredSubscriptionsUseCaseFactory || statical.checkExpiredSubscriptionsUseCaseFactory || ((transaction: any) => new CheckExpiredSubscriptionsUseCase(accountServiceFactory(transaction), subscriptionServiceFactory(transaction), dispatcher as DomainEventDispatcher<DomainEventType>));
 
   return {
+    unitOfWorkFactory,
     dispatcher,
     infrastructureDispatcher,
     broker,
-    transactions,
     accountMapper,
     accountRepository,
-    accountService,
+    accountServiceFactory: accountServiceFactory,
+    userMapper,
+    userRoleMapper,
     userRepository,
-    userService,
-    userRegisterService,
+    userRoleRepository,
+    userServiceFactory: userServiceFactory,
+    userRegisterServiceFactory: userRegisterServiceFactory,
     featureMapper,
     featureRepository,
-    featureService,
-    createFeatureUseCase,
-    updateFeatureUseCase,
+    featureServiceFactory: featureServiceFactory,
+    createFeatureUseCaseFactory: createFeatureUseCaseFactory,
+    updateFeatureUseCaseFactory: updateFeatureUseCaseFactory,
     planMapper,
     planRepository,
-    planService,
-    fetchPlanUseCase,
-    createPlanUseCase,
-    updatePlanUseCase,
-    activatePlanUseCase,
-    deactivatePlanUseCase,
-    addPlanFeatureUseCase,
-    removePlanFeatureUseCase,
+    planServiceFactory: planServiceFactory,
+    fetchPlanUseCaseFactory: fetchPlanUseCaseFactory,
+    createPlanUseCaseFactory: createPlanUseCaseFactory,
+    updatePlanUseCaseFactory: updatePlanUseCaseFactory,
+    activatePlanUseCaseFactory: activatePlanUseCaseFactory,
+    deactivatePlanUseCaseFactory: deactivatePlanUseCaseFactory,
+    addPlanFeatureUseCaseFactory: addPlanFeatureUseCaseFactory,
+    removePlanFeatureUseCaseFactory: removePlanFeatureUseCaseFactory,
     checkoutSessionMapper,
     checkoutSessionRepository,
     invoiceMapper,
     invoiceRepository,
-    invoiceService,
+    invoiceServiceFactory: invoiceServiceFactory,
     paymentTransactionMapper,
     paymentTransactionRepository,
     paymentStatusUpdateMapper,
     paymentStatusUpdateRepository,
     orderMapper,
     orderRepository,
-    orderService,
+    orderServiceFactory: orderServiceFactory,
     paymentGateway,
-    paymentService,
-    purchaseSubscriptionUseCase,
-    paymentStatusUpdateUseCase,
-    cancelPurchaseUseCase,
+    paymentService: paymentService,
+    checkoutSessionServiceFactory,
+    paymentTransactionServiceFactory,
+    paymentStatusUpdateServiceFactory,
+    purchaseSubscriptionUseCaseFactory: purchaseSubscriptionUseCaseFactory,
+    paymentStatusUpdateUseCaseFactory: paymentStatusUpdateUseCaseFactory,
+    cancelPurchaseUseCaseFactory: cancelPurchaseUseCaseFactory,
     subscriptionMapper,
     subscriptionRepository,
-    subscriptionService,
-    activateSubscriptionUseCase,
+    subscriptionServiceFactory: subscriptionServiceFactory,
+    activateSubscriptionUseCaseFactory: activateSubscriptionUseCaseFactory,
+    registerUserUseCaseFactory: registerUserUseCaseFactory,
+    checkExpiredSubscriptionsUseCaseFactory: checkExpiredSubscriptionsUseCaseFactory,
   };
 }

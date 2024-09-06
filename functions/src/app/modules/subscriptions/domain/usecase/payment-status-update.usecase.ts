@@ -3,7 +3,7 @@ import {
 } from "../repository/payment-processing.contracts";
 import {
   FetchCheckoutSessionContract,
-  FetchOrderContract,
+  FetchOrderContract, SaveCheckoutSessionContract,
   SaveOrderContract
 } from "../repository/order.contracts";
 import {
@@ -27,9 +27,10 @@ import {
 export class PaymentStatusUpdateUseCase {
   constructor(
     private readonly invoices: FetchInvoiceContract & SaveInvoiceContract,
-    private readonly orders: SaveOrderContract & FetchOrderContract & FetchCheckoutSessionContract,
-    private readonly paymentTransactions: SavePaymentTransactionContract & UpdatePaymentTransactionContract,
-    private readonly paymentStatusUpdates: SavePaymentStatusUpdateContract,
+    private readonly orders: SaveOrderContract & FetchOrderContract,
+    private readonly sessions: FetchCheckoutSessionContract & SaveCheckoutSessionContract,
+    private readonly transactions: SavePaymentTransactionContract & UpdatePaymentTransactionContract,
+    private readonly updates: SavePaymentStatusUpdateContract,
     private readonly paymentProcessor: PaymentStatusHandlerContract,
     private readonly dispatcher: DomainEventDispatcher<DomainEventType>
   ) {
@@ -48,21 +49,25 @@ export class PaymentStatusUpdateUseCase {
       throw new NotFoundException(`Order not found for id: ${status.invoiceId}`);
     }
 
-    const session = await this.orders.fetchCheckoutSession(order);
+    const session = await this.sessions.fetchCheckoutSession(order.accountId, order.id);
 
     try {
       const { insert, update} = order.updateWithPaymentStatusUpdate(status, invoice, session);
       if (insert) {
-        await this.paymentTransactions.savePaymentTransaction(order, insert, session);
+        await this.transactions.savePaymentTransaction(order.accountId, order.id, insert);
       } else if (update) {
-        await this.paymentTransactions.updatePaymentTransaction(order, update, session);
+        await this.transactions.updatePaymentTransaction(order.accountId, order.id, update);
       }
+      await this.orders.saveOrder(order);
       await this.invoices.saveInvoice(invoice);
+      if (session) {
+        await this.sessions.saveCheckoutSession(session);
+      }
       await order.dispatchEvents(this.dispatcher as DomainEventDispatcher<OrderEventType>);
     } catch (e) {
       throw e;
     } finally {
-      await this.paymentStatusUpdates.savePaymentStatusUpdate(order, status);
+      await this.updates.savePaymentStatusUpdate(order.accountId, order.id, status);
     }
 
   }

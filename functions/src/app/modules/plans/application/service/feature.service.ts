@@ -12,20 +12,21 @@ export class FeatureService implements CreateFeatureContract,
   FetchFeatureContract,
   FetchFeaturesContract {
   constructor(
-    private readonly repository: FeatureRepository
+    private readonly repository: FeatureRepository,
+    private readonly transaction: any,
   ) {
   }
 
   createFeature(feature: Feature): Promise<void> {
-    return this.repository.insert(feature, null);
+    return this.repository.insert(feature, null, this.transaction);
   }
 
   updateFeature(feature: Feature): Promise<void> {
-    return this.repository.update(feature, null);
+    return this.repository.update(feature, null, this.transaction);
   }
 
   fetchFeature(id: FeatureId): Promise<Feature | null> {
-    return this.repository.fetch(id, null);
+    return this.repository.fetch(id, null, this.transaction);
   }
 
   fetchFeatures(): Promise<Feature[]> {

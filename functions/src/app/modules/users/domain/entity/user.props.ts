@@ -1,6 +1,6 @@
 import {UserId} from "./user.entity";
-import {UserRole} from "../vo/user-role.vo";
 import {UserProfile} from "../vo/user-profile.vo";
+import {UserRole} from "./user-role.entity";
 
 export interface UserProps {
   email: string | null;

@@ -6,10 +6,14 @@ import {RegisterUserProps} from "../entity/user.props";
 import {User} from "../entity/user.entity";
 import {RegisterUserContract} from "../repository/register-user.contract";
 import {Account} from "../../../accounts/domain/entity/account.entity";
+import {
+  CreateAccountContract
+} from "../../../accounts/domain/repository/account.contracts";
 
 export class RegisterUserUseCase {
   constructor(
-    private readonly service: RegisterUserContract,
+    private readonly users: RegisterUserContract,
+    private readonly accounts: CreateAccountContract,
     private readonly dispatcher: DomainEventDispatcher<DomainEventType>
   ) {
   }
@@ -24,7 +28,8 @@ export class RegisterUserUseCase {
       account.id
     );
 
-    await this.service.registerUser(user, account);
+    await this.users.registerUser(user);
+    await this.accounts.createAccount(account);
     await user.dispatchEvents(this.dispatcher);
     await account.dispatchEvents(this.dispatcher);
   }

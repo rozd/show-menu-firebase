@@ -1,7 +1,7 @@
 import {Account, AccountId} from "../entity/account.entity";
 
 export interface CreateAccountContract {
-  create(account: Account): Promise<void>
+  createAccount(account: Account): Promise<void>
 }
 
 export interface FetchAccountContract {

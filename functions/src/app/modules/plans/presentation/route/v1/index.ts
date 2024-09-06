@@ -34,19 +34,19 @@ const router = Router();
 
 const controller = new PlanController(
   context().planMapper,
-  () => new FetchPlanCommand(context().fetchPlanUseCase),
-  () => new CreatePlanCommand(context().createPlanUseCase),
-  () => new UpdatePlanCommand(context().updatePlanUseCase),
-  () => new ActivatePlanCommand(context().activatePlanUseCase),
-  () => new DeactivatePlanCommand(context().deactivatePlanUseCase),
-  () => new AddPlanFeatureCommand(context().addPlanFeatureUseCase),
-  () => new RemovePlanFeatureCommand(context().removePlanFeatureUseCase),
+  () => new FetchPlanCommand(context().fetchPlanUseCaseFactory),
+  () => new CreatePlanCommand(context().createPlanUseCaseFactory),
+  () => new UpdatePlanCommand(context().updatePlanUseCaseFactory),
+  () => new ActivatePlanCommand(context().activatePlanUseCaseFactory),
+  () => new DeactivatePlanCommand(context().deactivatePlanUseCaseFactory),
+  () => new AddPlanFeatureCommand(context().addPlanFeatureUseCaseFactory),
+  () => new RemovePlanFeatureCommand(context().removePlanFeatureUseCaseFactory),
 );
 
 const featureController = new FeatureController(
   context().featureMapper,
-  () => new CreateFeatureCommand(context().createFeatureUseCase),
-  () => new UpdateFeatureCommand(context().updateFeatureUseCase),
+  () => new CreateFeatureCommand(context().createFeatureUseCaseFactory),
+  () => new UpdateFeatureCommand(context().updateFeatureUseCaseFactory),
 );
 
 router.post("/", controller.create.bind(controller));

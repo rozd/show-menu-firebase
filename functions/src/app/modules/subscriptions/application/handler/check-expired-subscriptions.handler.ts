@@ -8,19 +8,23 @@ import {
   CheckExpiredSubscriptionsUseCase
 } from "../../domain/usecase/check-expired-subscriptions.usecase";
 import {error, log} from "firebase-functions/logger";
+import {Handler} from "../../../../../lib/ddd/commands/handler.base";
 
-export class CheckExpiredSubscriptionsHandler implements InfrastructureEventHandler<CheckExpiredSubscriptionsInfrastructureEvent> {
+export class CheckExpiredSubscriptionsHandler extends Handler implements InfrastructureEventHandler<CheckExpiredSubscriptionsInfrastructureEvent> {
 
   constructor(
-    private readonly useCaseFactory: () => CheckExpiredSubscriptionsUseCase
+    private readonly useCaseFactory: (transaction: any) => CheckExpiredSubscriptionsUseCase
   ) {
+    super();
   }
 
   async handle(event: CheckExpiredSubscriptionsInfrastructureEvent): Promise<void> {
     log("Handling CheckExpiredSubscriptionsInfrastructureEvent");
-    const useCase = this.useCaseFactory();
     try {
-      await useCase.execute();
+      return this.unitOfWork.perform(async (transaction) => {
+        const useCase = this.useCaseFactory(transaction);
+        return await useCase.execute();
+      });
     } catch (e) {
       error("Error handling CheckExpiredSubscriptionsInfrastructureEvent", e);
     }

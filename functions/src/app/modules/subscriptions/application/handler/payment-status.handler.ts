@@ -7,15 +7,20 @@ import {
 import {
   PaymentStatusUpdateUseCase
 } from "../../domain/usecase/payment-status-update.usecase";
+import {Handler} from "../../../../../lib/ddd/commands/handler.base";
 
-export class PaymentStatusHandler implements InfrastructureEventHandler<PaymentStatusInfrastructureEvent> {
+export class PaymentStatusHandler extends Handler implements InfrastructureEventHandler<PaymentStatusInfrastructureEvent> {
   constructor(
-    private readonly useCase: PaymentStatusUpdateUseCase,
+    private readonly useCaseFactory: (transaction: any) => PaymentStatusUpdateUseCase,
   ) {
+    super();
   }
 
   async handle(event: PaymentStatusInfrastructureEvent): Promise<void> {
-    await this.useCase.execute(event.payload.params);
+    return this.unitOfWork.perform(async (transaction) => {
+      const useCase = this.useCaseFactory(transaction);
+      await useCase.execute(event.payload.params);
+    });
   }
 
 }

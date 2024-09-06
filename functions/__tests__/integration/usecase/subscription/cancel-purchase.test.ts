@@ -21,9 +21,6 @@ import {
 } from "../../../steps/i.purchase-subscription.step";
 import {iCancelPurchase} from "../../../steps/i.cancel-purchase.step";
 import {override} from "../../../../src/app/core/context";
-import {
-  PlanService
-} from "../../../../src/app/modules/plans/application/service/plan.service";
 import {RepositoryMock} from "../../../utils/mocks/repository.mock";
 import {
   Plan
@@ -51,11 +48,9 @@ describe("Cancel Purchase", () => {
     ensureAppLaunched();
 
     override({
-      planService: new PlanService(
-        new RepositoryMock<Plan, PlanModel, any>({
-          fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
-        }),
-      ),
+      planRepository: new RepositoryMock<Plan, PlanModel, any>({
+        fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
+      }),
       paymentService: new PaymentService(
         new PaymentGatewayMock({
           pay: jest.fn().mockResolvedValue("https://example.com/payment_page.html"),

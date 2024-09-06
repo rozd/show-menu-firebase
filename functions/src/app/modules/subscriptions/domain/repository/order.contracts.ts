@@ -3,7 +3,7 @@ import {CheckoutSession} from "../entity/checkout-session.enitity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 
 export interface SaveOrderContract {
-  saveOrder(order: Order, session: CheckoutSession): Promise<void>;
+  saveOrder(order: Order): Promise<void>;
 }
 
 export interface UpdateOrderContract {
@@ -26,7 +26,8 @@ export interface DeleteOrderContract {
 
 export interface FetchCheckoutSessionContract {
   fetchCheckoutSession(
-    order: Order,
+    accountId: AccountId,
+    orderId: OrderId,
   ): Promise<CheckoutSession | null>
 }
 
@@ -45,5 +46,5 @@ export interface FindPendingCheckoutSessionContract {
 export interface DeleteCheckoutSessionContract {
   deleteCheckoutSession(
     session: CheckoutSession,
-  ): Promise<boolean>
+  ): Promise<void>
 }
