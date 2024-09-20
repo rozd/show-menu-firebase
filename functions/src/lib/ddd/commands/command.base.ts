@@ -2,6 +2,7 @@ import {RequestContext} from "../../middleware/express-context";
 import {randomUUID} from "crypto";
 import {FirestoreUnitOfWork} from "../../unit-of-work/firestore.unit-of-work";
 import context from "../../../app/core/context";
+import {DomainEventType} from "../events/domain-event.contract";
 
 type CommandMetadata = {
   readonly correlationId: string;
@@ -14,7 +15,7 @@ export abstract class Command {
   readonly id: string;
   readonly metadata: CommandMetadata;
 
-  readonly unitOfWork: FirestoreUnitOfWork;
+  readonly unitOfWork: FirestoreUnitOfWork<DomainEventType>;
 
   protected constructor() {
     this.unitOfWork = context().unitOfWorkFactory();

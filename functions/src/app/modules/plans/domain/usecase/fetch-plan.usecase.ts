@@ -1,15 +1,14 @@
 import {FetchPlanContract} from "../repository/plans.contracts";
 import {Plan, PlanId} from "../entity/plan.entity";
-import {PlanEventType} from "../event/plan.event-type";
-import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {NotFoundException} from "../../../../../lib/exceptions";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class FetchPlanUseCase {
   constructor(
     private readonly service: FetchPlanContract,
-    private readonly dispatcher: DomainEventDispatcher<PlanEventType>,
+    private readonly registry: DomainEventRegistry<any>,
   ) {
   }
 
@@ -18,7 +17,7 @@ export class FetchPlanUseCase {
     if (plan == null) {
       throw new NotFoundException("Plan not found");
     }
-    await plan.dispatchEvents(this.dispatcher);
+    this.registry.registerEvents(plan.retrieveEvents());
     return plan;
   }
 }

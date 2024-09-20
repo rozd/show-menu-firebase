@@ -6,19 +6,15 @@ import {
 } from "../../../plans/domain/repository/plans.contracts";
 import {Order} from "../entity/order.entity";
 import {
-  FindPendingCheckoutSessionContract, SaveCheckoutSessionContract,
+  FindPendingCheckoutSessionContract,
+  SaveCheckoutSessionContract,
   SaveOrderContract
 } from "../repository/order.contracts";
 import {
   CancelOrderCheckoutContract,
   CheckoutOrderContract
 } from "../repository/payment-processing.contracts";
-import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {OrderEventType} from "../event/order.event-type";
 import {PurchaseSubscriptionProps} from "../entity/subscription.props";
-import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {PlanOrderProduct} from "../vo/plan-order-product.vo";
 import {ShipmentInfo} from "../vo/shipment-info.vo";
 import {ShippingMethod} from "../vo/shipping-method.enum";
@@ -30,6 +26,9 @@ import {
   ConflictException,
   NotFoundException
 } from "../../../../../lib/exceptions";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class PurchaseSubscriptionUseCase {
   constructor(
@@ -39,7 +38,7 @@ export class PurchaseSubscriptionUseCase {
     private readonly sessions: FindPendingCheckoutSessionContract & SaveCheckoutSessionContract,
     private readonly invoices: SaveInvoiceContract,
     private readonly payments: CheckoutOrderContract & CancelOrderCheckoutContract,
-    private readonly dispatcher: DomainEventDispatcher<DomainEventType>
+    private readonly registry: DomainEventRegistry<any>
   ) {
   }
 
@@ -94,7 +93,7 @@ export class PurchaseSubscriptionUseCase {
       await this.orders.saveOrder(order);
       await this.sessions.saveCheckoutSession(session);
       await this.invoices.saveInvoice(invoice);
-      await order.dispatchEvents(this.dispatcher as DomainEventDispatcher<OrderEventType>);
+      this.registry.registerEvents(order.retrieveEvents());
     } catch (e) {
       if (session) {
         await this.payments.cancelOrder(session, "Failed to create order");

@@ -11,14 +11,14 @@ import {Handler} from "../../../../../lib/ddd/commands/handler.base";
 
 export class PaymentStatusHandler extends Handler implements InfrastructureEventHandler<PaymentStatusInfrastructureEvent> {
   constructor(
-    private readonly useCaseFactory: (transaction: any) => PaymentStatusUpdateUseCase,
+    private readonly useCaseFactory: (transaction: any, registry: any) => PaymentStatusUpdateUseCase,
   ) {
     super();
   }
 
   async handle(event: PaymentStatusInfrastructureEvent): Promise<void> {
-    return this.unitOfWork.perform(async (transaction) => {
-      const useCase = this.useCaseFactory(transaction);
+    return this.unitOfWork.perform(async (transaction, registry) => {
+      const useCase = this.useCaseFactory(transaction, registry);
       await useCase.execute(event.payload.params);
     });
   }

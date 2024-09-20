@@ -27,4 +27,10 @@ export abstract class AggregateRoot<EntityProps, EventType extends DomainEventTy
     );
     this.clearEvents();
   }
+
+  public retrieveEvents(): DomainEvent<EventType, any>[] {
+    const events = this.events;
+    this.clearEvents();
+    return events;
+  }
 }

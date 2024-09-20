@@ -93,10 +93,11 @@ import {
 import {
   UserRoleMapper
 } from "../modules/users/appllication/mapper/user-role.mapper";
-
-export const unitOfWorkFactory: () => FirestoreUnitOfWork = () => new FirestoreTransactionUnitOfWork();
+import {DomainEventType} from "./events/domain-event-type";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
+
+export const unitOfWorkFactory: () => FirestoreUnitOfWork<DomainEventType> = () => new FirestoreTransactionUnitOfWork(dispatcher);
 
 export const infrastructureDispatcher = new InfrastructureEventDispatcher();
 export const broker = new EventBroker(infrastructureDispatcher);

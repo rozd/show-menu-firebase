@@ -15,10 +15,8 @@ import {
   NotFoundException
 } from "../../../../../lib/exceptions";
 import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {DomainEventType} from "../../../../core/events/domain-event-type";
-import {OrderEventType} from "../event/order.event-type";
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class CancelPurchaseUseCase {
 
@@ -26,7 +24,7 @@ export class CancelPurchaseUseCase {
     private readonly orders: FetchOrderContract & UpdateOrderContract,
     private readonly sessions: FetchCheckoutSessionContract & DeleteCheckoutSessionContract,
     private readonly invoices: SaveInvoicesContract & FindInvoicesOfOrderContract,
-    private readonly dispatchers: DomainEventDispatcher<DomainEventType>,
+    private readonly registry: DomainEventRegistry<any>
   ) {
   }
 
@@ -50,7 +48,7 @@ export class CancelPurchaseUseCase {
     await this.orders.updateOrder(order);
     await this.sessions.deleteCheckoutSession(session);
     await this.invoices.saveInvoices(invoices);
-    await order.dispatchEvents(this.dispatchers as DomainEventDispatcher<OrderEventType>);
+    this.registry.registerEvents(order.retrieveEvents());
   }
 
 }

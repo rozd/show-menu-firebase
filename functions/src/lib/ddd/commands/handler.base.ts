@@ -1,6 +1,7 @@
 import {randomUUID} from "crypto";
 import context from "../../../app/core/context";
 import {FirestoreUnitOfWork} from "../../unit-of-work/firestore.unit-of-work";
+import {DomainEventType} from "../events/domain-event.contract";
 
 type HandlerMetadata = {
   readonly causationId?: string;
@@ -11,7 +12,7 @@ export abstract class Handler {
   readonly id: string;
   readonly metadata: HandlerMetadata;
 
-  readonly unitOfWork: FirestoreUnitOfWork;
+  readonly unitOfWork: FirestoreUnitOfWork<DomainEventType>;
 
   protected constructor() {
     this.unitOfWork = context().unitOfWorkFactory();

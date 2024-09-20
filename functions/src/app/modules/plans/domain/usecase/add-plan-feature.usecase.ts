@@ -2,19 +2,18 @@ import {
   FetchPlanContract,
   UpdatePlanContract
 } from "../repository/plans.contracts";
-import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {PlanEventType} from "../event/plan.event-type";
 import {Plan, PlanId} from "../entity/plan.entity";
 import {NotFoundException} from "../../../../../lib/exceptions";
 import {PlanFeature} from "../vo/plan-feature.vo";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class AddPlanFeatureUseCase {
 
   constructor(
     private readonly service: FetchPlanContract & UpdatePlanContract,
-    private readonly dispatcher: DomainEventDispatcher<PlanEventType>,
+    private readonly registry: DomainEventRegistry<any>
   ) {
   }
 
@@ -25,7 +24,7 @@ export class AddPlanFeatureUseCase {
     }
     plan.addFeature(feature);
     await this.service.updatePlan(plan);
-    await plan.dispatchEvents(this.dispatcher);
+    this.registry.registerEvents(plan.retrieveEvents());
     return plan;
   }
 }

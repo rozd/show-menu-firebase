@@ -12,7 +12,7 @@ import {Command} from "../../../../../lib/ddd/commands/command.base";
 export class CancelPurchaseCommand extends Command{
 
   constructor(
-    private readonly useCaseFactory: (transaction: any) => CancelPurchaseUseCase,
+    private readonly useCaseFactory: (transaction: any, registry: any) => CancelPurchaseUseCase,
   ) {
     super();
   }
@@ -20,8 +20,8 @@ export class CancelPurchaseCommand extends Command{
   async execute(accountId: AccountId, orderId: OrderId): Promise<void> {
     log(`Cancelling Purchase for ${accountId.value} in ${orderId.value}`);
     try {
-      return await this.unitOfWork.perform(async (transaction) => {
-        const useCase = this.useCaseFactory(transaction);
+      return await this.unitOfWork.perform(async (transaction, registry) => {
+        const useCase = this.useCaseFactory(transaction, registry);
         return await useCase.execute(accountId, orderId);
       });
     } catch (e) {

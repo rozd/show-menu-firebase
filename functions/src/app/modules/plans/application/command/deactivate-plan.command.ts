@@ -8,7 +8,7 @@ import {
 export class DeactivatePlanCommand extends Command {
 
   constructor(
-    private readonly useCaseFactory: (transaction: any) => DeactivatePlanUseCase
+    private readonly useCaseFactory: (transaction: any, registry: any) => DeactivatePlanUseCase
   ) {
     super();
   }
@@ -16,8 +16,8 @@ export class DeactivatePlanCommand extends Command {
   async execute(id: PlanId): Promise<void> {
     log("Deactivating Subscription Plan");
     try {
-      await this.unitOfWork.perform(async (transaction) => {
-        const useCase = this.useCaseFactory(transaction);
+      await this.unitOfWork.perform(async (transaction, registry) => {
+        const useCase = this.useCaseFactory(transaction, registry);
         return await useCase.execute(id);
       });
       log("Subscription Plan deactivated");

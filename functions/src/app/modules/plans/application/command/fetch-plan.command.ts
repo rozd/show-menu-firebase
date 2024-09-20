@@ -8,7 +8,7 @@ import {
 
 export class FetchPlanCommand extends Command {
   constructor(
-    private readonly useCaseFactory: (transaction: any) => FetchPlanUseCase
+    private readonly useCaseFactory: (transaction: any, registry: any) => FetchPlanUseCase
   ) {
     super();
   }
@@ -17,8 +17,8 @@ export class FetchPlanCommand extends Command {
     log("Fetching Subscription Plan");
 
     try {
-      return this.unitOfWork.perform(async (transaction) => {
-        const useCase = this.useCaseFactory(transaction);
+      return this.unitOfWork.perform(async (transaction, registry) => {
+        const useCase = this.useCaseFactory(transaction, registry);
         return await useCase.execute(planId);
       });
     } catch (e) {

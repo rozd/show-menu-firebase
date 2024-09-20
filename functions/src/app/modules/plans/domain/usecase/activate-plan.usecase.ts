@@ -3,17 +3,17 @@ import {
   UpdatePlanContract
 } from "../repository/plans.contracts";
 import {PlanEventType} from "../event/plan.event-type";
-import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {PlanId} from "../entity/plan.entity";
 import {NotFoundException} from "../../../../../lib/exceptions";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class ActivatePlanUseCase {
 
   constructor(
     private readonly service: FetchPlanContract & UpdatePlanContract,
-    private readonly dispatcher: DomainEventDispatcher<PlanEventType>
+    private readonly registry: DomainEventRegistry<PlanEventType>,
   ) {}
 
   async execute(id: PlanId): Promise<void> {
@@ -23,6 +23,6 @@ export class ActivatePlanUseCase {
     }
     plan.activate();
     await this.service.updatePlan(plan);
-    await plan.dispatchEvents(this.dispatcher);
+    this.registry.registerEvents(plan.retrieveEvents());
   }
 }

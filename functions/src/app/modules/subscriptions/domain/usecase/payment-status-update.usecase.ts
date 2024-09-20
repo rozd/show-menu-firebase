@@ -3,7 +3,8 @@ import {
 } from "../repository/payment-processing.contracts";
 import {
   FetchCheckoutSessionContract,
-  FetchOrderContract, SaveCheckoutSessionContract,
+  FetchOrderContract,
+  SaveCheckoutSessionContract,
   SaveOrderContract
 } from "../repository/order.contracts";
 import {
@@ -14,15 +15,13 @@ import {
   SavePaymentTransactionContract,
   UpdatePaymentTransactionContract
 } from "../repository/payment-transaction.contracts";
-import {OrderEventType} from "../event/order.event-type";
-import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {
   FetchInvoiceContract,
   SaveInvoiceContract
 } from "../repository/invoice.contracts";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class PaymentStatusUpdateUseCase {
   constructor(
@@ -32,7 +31,7 @@ export class PaymentStatusUpdateUseCase {
     private readonly transactions: SavePaymentTransactionContract & UpdatePaymentTransactionContract,
     private readonly updates: SavePaymentStatusUpdateContract,
     private readonly paymentProcessor: PaymentStatusHandlerContract,
-    private readonly dispatcher: DomainEventDispatcher<DomainEventType>
+    private readonly registry: DomainEventRegistry<any>,
   ) {
   }
 
@@ -63,7 +62,7 @@ export class PaymentStatusUpdateUseCase {
       if (session) {
         await this.sessions.saveCheckoutSession(session);
       }
-      await order.dispatchEvents(this.dispatcher as DomainEventDispatcher<OrderEventType>);
+      this.registry.registerEvents(order.retrieveEvents());
     } catch (e) {
       throw e;
     } finally {

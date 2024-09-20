@@ -12,7 +12,7 @@ import {
 export class AddPlanFeatureCommand extends Command {
 
   constructor(
-    private readonly useCaseFactory: (transaction: any) => AddPlanFeatureUseCase,
+    private readonly useCaseFactory: (transaction: any, registry: any) => AddPlanFeatureUseCase,
   ) {
     super();
   }
@@ -20,8 +20,8 @@ export class AddPlanFeatureCommand extends Command {
   async execute(planId: PlanId, feature: PlanFeature): Promise<Plan> {
     log("Adding feature to Subscription Plan");
     try {
-      const plan = await this.unitOfWork.perform(async (transaction) => {
-        const useCase = this.useCaseFactory(transaction);
+      const plan = await this.unitOfWork.perform(async (transaction, registry) => {
+        const useCase = this.useCaseFactory(transaction, registry);
         return await useCase.execute(planId, feature);
       });
       log("Feature added to Subscription Plan");

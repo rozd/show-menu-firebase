@@ -1,9 +1,5 @@
 import {FetchOrderContract} from "../repository/order.contracts";
 import {SaveSubscriptionContract} from "../repository/subscription.contracts";
-import {DomainEventType} from "../../../../core/events/domain-event-type";
-import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {OrderId} from "../entity/order.entity";
 import {Subscription} from "../entity/subscription.entity";
@@ -17,14 +13,16 @@ import {
 import {OrderStatus} from "../vo/order-status.enum";
 import {PlanOrderProduct} from "../vo/plan-order-product.vo";
 import {addDuration} from "../vo/subscription-duration.enum";
-import {SubscriptionEventType} from "../event/subscription.event-type";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class ActivateSubscriptionUseCase {
   constructor(
     private readonly orders: FetchOrderContract,
     private readonly subscriptions: SaveSubscriptionContract,
     private readonly plans: FetchPlanContract,
-    private readonly dispatcher: DomainEventDispatcher<DomainEventType>
+    private readonly registry: DomainEventRegistry<any>
   ) {}
 
   async execute(
@@ -60,6 +58,6 @@ export class ActivateSubscriptionUseCase {
     });
 
     await this.subscriptions.saveSubscription(subscription);
-    await subscription.dispatchEvents(this.dispatcher as DomainEventDispatcher<SubscriptionEventType>);
+    this.registry.registerEvents(subscription.retrieveEvents());
   }
 }

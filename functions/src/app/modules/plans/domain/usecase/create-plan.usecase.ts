@@ -1,18 +1,17 @@
 import {CreatePlanProps} from "../entity/plan.props";
 import {Plan} from "../entity/plan.entity";
 import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {
   CreatePlanContract,
   FindPlanBySKUContract
 } from "../repository/plans.contracts";
-import {PlanEventType} from "../event/plan.event-type";
+import {
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class CreatePlanUseCase {
   constructor(
     private readonly service: CreatePlanContract & FindPlanBySKUContract,
-    private readonly dispatcher: DomainEventDispatcher<PlanEventType>
+    private readonly registry: DomainEventRegistry<any>,
   ) {}
 
   async execute(props: CreatePlanProps): Promise<Plan> {
@@ -23,7 +22,7 @@ export class CreatePlanUseCase {
     }
     const plan = Plan.create(props);
     await this.service.createPlan(plan);
-    await plan.dispatchEvents(this.dispatcher);
+    this.registry.registerEvents(plan.retrieveEvents());
     return plan;
   }
 

@@ -6,15 +6,14 @@ import {
 import {UpdatePlanProps} from "../entity/plan.props";
 import {NotFoundException} from "../../../../../lib/exceptions";
 import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {PlanEventType} from "../event/plan.event-type";
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class UpdatePlanUseCase {
 
   constructor(
     private readonly service: FetchPlanContract & UpdatePlanContract,
-    private readonly dispatcher: DomainEventDispatcher<PlanEventType>,
+    private readonly registry: DomainEventRegistry<any>
   ) {
   }
 
@@ -25,7 +24,7 @@ export class UpdatePlanUseCase {
     }
     plan.update(props);
     await this.service.updatePlan(plan);
-    await plan.dispatchEvents(this.dispatcher);
+    this.registry.registerEvents(plan.retrieveEvents());
     return plan;
   }
 }

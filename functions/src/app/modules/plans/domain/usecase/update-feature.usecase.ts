@@ -6,14 +6,13 @@ import {
 import {Feature, FeatureId} from "../entity/feature.entity";
 import {UpdateFeatureProps} from "../entity/feature.props";
 import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {FeatureEventType} from "../event/feature.event-type";
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class UpdateFeatureUseCase {
   constructor(
     private readonly service: FetchFeatureContract & UpdateFeatureContract,
-    private readonly dispatcher: DomainEventDispatcher<FeatureEventType>
+    private readonly registry: DomainEventRegistry<any>
   ) {}
 
   async execute(featureId: FeatureId, props: UpdateFeatureProps): Promise<Feature> {
@@ -23,7 +22,7 @@ export class UpdateFeatureUseCase {
     }
     feature.update(props);
     await this.service.updateFeature(feature);
-    await feature.dispatchEvents(this.dispatcher);
+    this.registry.registerEvents(feature.retrieveEvents());
     return feature;
   }
 }

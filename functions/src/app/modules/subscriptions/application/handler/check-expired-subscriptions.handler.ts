@@ -13,7 +13,7 @@ import {Handler} from "../../../../../lib/ddd/commands/handler.base";
 export class CheckExpiredSubscriptionsHandler extends Handler implements InfrastructureEventHandler<CheckExpiredSubscriptionsInfrastructureEvent> {
 
   constructor(
-    private readonly useCaseFactory: (transaction: any) => CheckExpiredSubscriptionsUseCase
+    private readonly useCaseFactory: (transaction: any, registry: any) => CheckExpiredSubscriptionsUseCase
   ) {
     super();
   }
@@ -21,8 +21,8 @@ export class CheckExpiredSubscriptionsHandler extends Handler implements Infrast
   async handle(event: CheckExpiredSubscriptionsInfrastructureEvent): Promise<void> {
     log("Handling CheckExpiredSubscriptionsInfrastructureEvent");
     try {
-      return this.unitOfWork.perform(async (transaction) => {
-        const useCase = this.useCaseFactory(transaction);
+      return this.unitOfWork.perform(async (transaction, registry) => {
+        const useCase = this.useCaseFactory(transaction, registry);
         return await useCase.execute();
       });
     } catch (e) {

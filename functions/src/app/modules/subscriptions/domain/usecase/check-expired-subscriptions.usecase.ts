@@ -8,17 +8,15 @@ import {
 import {addDays} from "date-fns";
 import {SubscriptionStatus} from "../vo/subscription-status";
 import {
-  DomainEventDispatcher
-} from "../../../../../lib/ddd/events/domain-event-dispatcher.contract";
-import {DomainEventType} from "../../../../core/events/domain-event-type";
-import {SubscriptionEventType} from "../event/subscription.event-type";
+  DomainEventRegistry
+} from "../../../../../lib/ddd/events/domain-event-registry";
 
 export class CheckExpiredSubscriptionsUseCase {
 
   constructor(
     private readonly accounts: GetAccountsIdsContract,
     private readonly subscriptions: FindSubscriptionsWithExpirationTimeBeforeContract & UpdateSubscriptionsContract,
-    private readonly dispatcher: DomainEventDispatcher<DomainEventType>
+    private readonly registry: DomainEventRegistry<any>
   ) {
   }
 
@@ -42,7 +40,7 @@ export class CheckExpiredSubscriptionsUseCase {
     await this.subscriptions.updateSubscriptions(subscriptionsAboutToExpire);
 
     for (const subscription of subscriptionsAboutToExpire) {
-      await subscription.dispatchEvents(this.dispatcher as DomainEventDispatcher<SubscriptionEventType>)
+      this.registry.registerEvents(subscription.retrieveEvents());
     }
   }
 }
