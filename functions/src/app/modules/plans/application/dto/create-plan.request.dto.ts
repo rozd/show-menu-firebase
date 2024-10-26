@@ -3,7 +3,8 @@ import {IsLocalizedString} from "../../../shared/validator/is-localized-string";
 import {
   ArrayNotEmpty,
   ArrayUnique,
-  IsBoolean, IsString,
+  IsBoolean,
+  IsString,
   ValidateNested
 } from "class-validator";
 import {PlanPriceDTO} from "./plan-price.dto";

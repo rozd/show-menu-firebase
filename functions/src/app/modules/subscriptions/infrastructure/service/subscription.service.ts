@@ -3,8 +3,10 @@ import {
   SubscriptionId
 } from "../../domain/entity/subscription.entity";
 import {
-  FetchSubscriptionContract, FindSubscriptionsWithExpirationTimeBeforeContract,
-  SaveSubscriptionContract, UpdateSubscriptionsContract
+  FetchSubscriptionContract,
+  FindSubscriptionsWithExpirationTimeBeforeContract,
+  SaveSubscriptionContract,
+  UpdateSubscriptionsContract
 } from "../../domain/repository/subscription.contracts";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {SubscriptionRepository} from "../repository/subscription.repository";

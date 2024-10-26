@@ -1,8 +1,10 @@
-import { InvoiceId, Invoice } from "../../domain/entity/invoice.entity";
-import { OrderId } from "../../domain/entity/order.entity";
+import {Invoice, InvoiceId} from "../../domain/entity/invoice.entity";
+import {OrderId} from "../../domain/entity/order.entity";
 import {
-  FetchInvoiceContract, FindInvoicesOfOrderContract,
-  SaveInvoiceContract, SaveInvoicesContract
+  FetchInvoiceContract,
+  FindInvoicesOfOrderContract,
+  SaveInvoiceContract,
+  SaveInvoicesContract
 } from "../../domain/repository/invoice.contracts";
 import {InvoiceRepository} from "../repository/invoice.repository";
 

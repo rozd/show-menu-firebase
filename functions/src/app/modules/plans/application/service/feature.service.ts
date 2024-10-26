@@ -1,7 +1,9 @@
 import {Feature, FeatureId} from "../../domain/entity/feature.entity";
 import {
   CreateFeatureContract,
-  FetchFeatureContract, FetchFeaturesContract, UpdateFeatureContract
+  FetchFeatureContract,
+  FetchFeaturesContract,
+  UpdateFeatureContract
 } from "../../domain/repository/feature.contracts";
 import {
   FeatureRepository

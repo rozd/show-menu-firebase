@@ -1,7 +1,8 @@
 import {Account, AccountId} from "../../domain/entity/account.entity";
 import {
   CreateAccountContract,
-  FetchAccountContract, GetAccountsIdsContract
+  FetchAccountContract,
+  GetAccountsIdsContract
 } from "../../domain/repository/account.contracts";
 import {AccountRepository} from "../repository/account.repository";
 

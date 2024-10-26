@@ -10,6 +10,8 @@ import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
 import {error} from "firebase-functions/logger";
 import {PaymentStatusUpdate} from "./payment-status-update.entity";
 import {PaymentStatus} from "../vo/payment-status.enum";
+import {Currency} from "../vo/currency.vo";
+import {OrderProduct} from "../vo/order-product.vo";
 
 export class InvoiceId extends EntityId {
   static create(): InvoiceId {
@@ -23,16 +25,16 @@ export class Invoice extends Entity<InvoiceProps> {
     return new Invoice({
       id: InvoiceId.create(),
       props: {
-        orderId: order.id,
-        accountId: order.accountId,
-        customerId: order.customerId,
+        orderId: order.id.value,
+        accountId: order.accountId.value,
+        customerId: order.customerId.value,
         issueDate: new Date(),
         status: PaymentStatus.pending,
-        lineItems: order.products,
-        discounts: order.discounts,
+        lineItems: order.products.map(p => p.toObject()),
+        discounts: order.discounts.map(d => d.toObject()),
         orderDate: order.createdAt,
-        shipment: order.shipment,
-        customer: order.customer,
+        shipment: order.shipment.toObject(),
+        customer: order.customer.toObject(),
         paymentInfo: null,
         dueDate: null,
         transactionId: null
@@ -40,12 +42,20 @@ export class Invoice extends Entity<InvoiceProps> {
     });
   }
 
+  private _accountId: AccountId | null = null;
   get accountId(): AccountId {
-    return this._props.accountId;
+    if (!this._accountId) {
+      this._accountId = new AccountId(this._props.accountId);
+    }
+    return this._accountId;
   }
 
+  private _orderId: OrderId | null = null;
   get orderId(): OrderId {
-    return this._props.orderId;
+    if (!this._orderId) {
+      this._orderId = new OrderId(this._props.orderId);
+    }
+    return this._orderId;
   }
 
   // MARK: Status
@@ -86,21 +96,31 @@ export class Invoice extends Entity<InvoiceProps> {
     }
   }
 
+  // MARK: Line Items
+
+  private _lineItems: OrderProduct[] | null = null;
+  get lineItems(): OrderProduct[] {
+    if (!this._lineItems) {
+      this._lineItems = this._props.lineItems.map(p => new OrderProduct(p));
+    }
+    return this._lineItems;
+  }
+
   // MARK: Amount & Currency
 
   get amount(): number {
-    return this._props.lineItems
+    return this.lineItems
       .reduce((acc, item) => acc + item.totalPrice.amount, 0);
   }
 
-  get currency(): string {
-    return this._props.lineItems[0].totalPrice.currency;
+  get currency(): Currency {
+    return this.lineItems[0].totalPrice.currency;
   }
 
   // MARK: Description
 
   get description(): string {
-    return `Order #${this._props.orderId.value}`;
+    return `Order #${this._props.orderId}`;
   }
 
   // MARK: Payment Action
@@ -130,8 +150,8 @@ export class Invoice extends Entity<InvoiceProps> {
 
   updateWithPaymentStatusUpdate(update: PaymentStatusUpdate): void {
     this.setStatus(update.status);
-    this._props.transactionId = update.transactionId;
-    this._props.paymentInfo = update.paymentInfo;
+    this._props.transactionId = update.transactionId.value;
+    this._props.paymentInfo = update.paymentInfo?.toObject() ?? null;
   }
 
   // MARK: Cancel

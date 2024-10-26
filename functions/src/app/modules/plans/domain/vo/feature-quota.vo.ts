@@ -27,7 +27,7 @@ export class FeatureQuota extends ValueObject<FeatureQuotaProps> {
     if (!props.unit) {
       throw new Error("Unit is required");
     }
-    if (!props.limit) {
+    if (!props.limit && props.limit !== 0) {
       throw new Error("Limit is required");
     }
     if (!isValidFeatureQuotaUnit(props.unit)) {

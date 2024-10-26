@@ -20,7 +20,8 @@ module.exports = {
   ignorePatterns: [
     "/lib/**/*", // Ignore built files.
     "/generated/**/*", // Ignore generated files.
-    "/jest.config.js"
+    "/jest.config.js",
+    "/coverage/**/*",
   ],
   plugins: [
     "@typescript-eslint",

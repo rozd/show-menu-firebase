@@ -21,7 +21,12 @@ export const aSilverMonthPlan = new Plan({
     prices: [
       new PlanPrice({
         price: {
-          currency: "USD",
+          currency: {
+            name: "USD",
+            symbol: "$",
+            base: 100,
+            digits: 2
+          },
           amount: 100
         },
         duration: "monthly"

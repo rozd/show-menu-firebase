@@ -18,4 +18,10 @@ export class EchoController {
     log("Returning the version number:", `v${version.version}+${version.buildNumber}`);
     res.send(`v${version.version}+${version.buildNumber}, revision: ${process.env.K_REVISION || process.env.X_GOOGLE_FUNCTION_VERSION || "unknown"}`);
   }
+
+  public async environment(req: Request, res: Response): Promise<void> {
+    log("Returning the environment variables");
+    res.json(process.env);
+  }
+
 }

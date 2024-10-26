@@ -5,6 +5,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import {OrderDiscountProps} from "../../domain/vo/order-discount.vo";
 import {ShippingMethodUnion} from "../../domain/vo/shipping-method.enum";
 import {PaymentStatusUnion} from "../../domain/vo/payment-status.enum";
+import {CustomerInfoProps} from "../../domain/vo/customer-info.vo";
+import {PaymentInfoProps} from "../../domain/vo/payment-info.vo";
 
 export interface InvoiceModel extends ModelBase, ObjectLiteral {
   orderId: string;
@@ -15,15 +17,8 @@ export interface InvoiceModel extends ModelBase, ObjectLiteral {
   issueDate: Timestamp;
   dueDate: Timestamp | null;
   orderDate: Timestamp;
-  customerName: string;
-  customerEmail: string | null;
-  customerPhone: string | null;
-  customerAddress: string | null;
-  paymentMethod: string | null;
-  paymentDate: Timestamp | null;
-  paymentAmount: number | null;
-  paymentCurrency: string | null;
-  paymentTransactionId: string | null;
+  customer: CustomerInfoProps,
+  paymentInfo: Omit<PaymentInfoProps, "date"> & { date: Timestamp } | null,
   shipmentMethod: ShippingMethodUnion;
   shipmentAddress: string | null;
   lineItems: OrderProductProps[];

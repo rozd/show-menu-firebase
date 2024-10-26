@@ -20,7 +20,10 @@ export class LiqPayPaymentGateway implements PaymentGateway {
     const crypto = new LiqpayCrypto(liqpayPrivateKey);
     const signature = crypto.encode(data);
     try {
-      // Make the HTTP request
+      console.log(`>>> body: ${JSON.stringify({
+        data: data,
+        signature: signature
+      })}`)
       const response = await axios.post("https://www.liqpay.ua/api/3/checkout", null, {
         params: {
           data: data,

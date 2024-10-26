@@ -18,7 +18,7 @@ export class PlaygroundController {
 
     // const value = await liqpay.api("checkout", params);
 
-    const params = {"version":3,"public_key":"sandbox_i31690351206","action":"subscribe","amount":100,"currency":"USD","description":"Subscription to Silver for monthly. Order #order-62bc1e44-6af6-437c-bc24-f9504e71bea4.","order_id":"order-62bc1e44-6af6-437c-bc24-f9504e71bea4","result_url":"","server_url":"","subscribe":"1","subscribe_date_start":"2024-08-11 15:11:20","subscribe_periodicity":"monthly"};
+    const params = {"version":3,"public_key":"sandbox_i31690351206","action":"subscribe","amount":100,"currency":"USD","description":"Subscription to Silver for monthly. Order #order-62bc1e44-6af6-437c-bc24-f9504e71bea4.","order_id":"order-62bc1e44-6af6-437c-bc24-f9504e71bea4","result_url":"","server_url":"","subscribe":"1","subscribe_date_start":"2024-08-11 15:11:20","subscribe_periodicity":"month"};
     // const params = {
     //   "action": "pay",
     //   "amount": "1",

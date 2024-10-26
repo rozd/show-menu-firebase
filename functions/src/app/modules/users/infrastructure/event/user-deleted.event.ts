@@ -1,4 +1,6 @@
-import {InfrastructureEventType} from "../../../../core/events/infrastructure-event-type";
+import {
+  InfrastructureEventType
+} from "../../../../core/events/infrastructure-event-type";
 import {
   InfrastructureEvent
 } from "../../../../../lib/ddd/events/infrastructure-event.contract";

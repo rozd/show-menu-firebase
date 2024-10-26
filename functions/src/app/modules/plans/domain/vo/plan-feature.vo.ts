@@ -9,7 +9,7 @@ export interface PlanFeatureProps {
 
 export class PlanFeature extends ValueObject<PlanFeatureProps> {
 
-  _featureId: FeatureId | null = null;
+  private _featureId: FeatureId | null = null;
   get featureId(): FeatureId {
     if (!this._featureId) {
       this._featureId = new FeatureId(this.props.featureId);
@@ -17,7 +17,7 @@ export class PlanFeature extends ValueObject<PlanFeatureProps> {
     return this._featureId;
   }
 
-  _quota: FeatureQuota | null = null;
+  private _quota: FeatureQuota | null = null;
   get quota(): FeatureQuota {
     if (!this._quota) {
       this._quota = new FeatureQuota(this.props.quota);

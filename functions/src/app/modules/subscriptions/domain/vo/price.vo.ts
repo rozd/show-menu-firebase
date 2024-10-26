@@ -1,14 +1,19 @@
 import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
+import {Currency, CurrencyProps} from "./currency.vo";
 
 export interface PriceProps {
-  currency: string;
+  currency: CurrencyProps;
   amount: number;
 }
 
 export class Price extends ValueObject<PriceProps> {
 
-  get currency(): string {
-    return this.props.currency;
+  private _currency: Currency | null = null;
+  get currency(): Currency {
+    if (!this._currency) {
+      this._currency = new Currency(this.props.currency);
+    }
+    return this._currency;
   }
 
   get amount(): number {

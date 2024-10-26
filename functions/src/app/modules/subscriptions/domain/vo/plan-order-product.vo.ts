@@ -10,7 +10,7 @@ export interface PlanOrderProductProps extends OrderProductProps {
 export class PlanOrderProduct extends OrderProduct {
   static fromPlanAndPrice(plan: Plan, price: PlanPrice): PlanOrderProduct {
     return new PlanOrderProduct({
-      productId: plan.id,
+      productId: plan.id.value,
       productName: plan.name,
       productPrice: price.price,
       duration: price.duration,

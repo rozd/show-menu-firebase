@@ -22,7 +22,10 @@ export async function iPurchaseSubscription(user: UserWithIdToken) {
       price: new PlanPriceDTO({
         price: new PriceDTO({
           amount: 100,
-          currency: "USD",
+          currencyName: "USD",
+          currencySymbol: "$",
+          currencyBase: 100,
+          currencyDigits: 2
         }),
         duration: "monthly",
       })

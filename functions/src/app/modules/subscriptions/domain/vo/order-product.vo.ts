@@ -1,13 +1,13 @@
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
-import {Price} from "./price.vo";
+import {Price, PriceProps} from "./price.vo";
 import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
 import {LocalizedString} from "../../../shared/vo/localized-string.vo";
 
 export interface OrderProductProps {
   sku: string;
-  productId: EntityId;
+  productId: string;
   productName: LocalizedString;
-  productPrice: Price;
+  productPrice: PriceProps;
   productDetails?: Record<string, any>;
   quantity: number;
 }
@@ -17,16 +17,24 @@ export class OrderProduct extends ValueObject<OrderProductProps> {
     return this.props.sku;
   }
 
+  private _productId: EntityId | null = null;
   get productId(): EntityId {
-    return this.props.productId;
+    if (!this._productId) {
+      this._productId = new EntityId(this.props.productId);
+    }
+    return this._productId;
   }
 
   get productName(): LocalizedString {
     return this.props.productName;
   }
 
+  private _productPrice: Price | null = null;
   get productPrice(): Price {
-    return this.props.productPrice;
+    if (!this._productPrice) {
+      this._productPrice = new Price(this.props.productPrice);
+    }
+    return this._productPrice;
   }
 
   get productDetails(): Record<string, any> | undefined {

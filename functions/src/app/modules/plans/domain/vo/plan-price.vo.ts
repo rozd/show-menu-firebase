@@ -12,7 +12,7 @@ export interface PlanPriceProps {
 
 export class PlanPrice extends ValueObject<PlanPriceProps> {
 
-  _price: Price | null = null;
+  private _price: Price | null = null;
   get price(): Price {
     if (!this._price) {
       this._price = new Price(this.props.price);

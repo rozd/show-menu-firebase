@@ -29,6 +29,9 @@ import {
 import {
   OrderStatus
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
+import {
+  Currency
+} from "../../../../../../../src/app/modules/subscriptions/domain/vo/currency.vo";
 
 describe("Order", async () => {
 
@@ -57,7 +60,12 @@ describe("Order", async () => {
           quantity: 1,
           productPrice: new Price({
             amount: 100,
-            currency: "USD"
+            currency: new Currency({
+              name: "USD",
+              base: null,
+              digits: null,
+              symbol: null
+            })
           })
         })
       ],

@@ -28,7 +28,7 @@ export function liqpayCheckoutRequestFromInvoice(
     public_key: publicKey,
     action: invoice.paymentAction,
     amount: invoice.amount,
-    currency: invoice.currency as "UAH" | "USD" | "EUR",
+    currency: invoice.currency.name as "UAH" | "USD" | "EUR",
     description: invoice.description,
     result_url: "",
     server_url: `${baseUrl}/api/v1/payment_callback`,
