@@ -1,15 +1,15 @@
 import {ValueObject} from "../../../../../lib/ddd/vo/value-object.base";
-import {ShippingMethod} from "./shipping-method.enum";
+import {ShippingMethod, ShippingMethodUnion} from "./shipping-method.enum";
 
 export interface ShipmentInfoProps {
-  method: ShippingMethod;
+  method: ShippingMethodUnion;
   address: string | null;
 }
 
 export class ShipmentInfo extends ValueObject<ShipmentInfoProps>{
 
   get method(): ShippingMethod {
-    return this.props.method;
+    return ShippingMethod[this.props.method];
   }
 
   get address(): string | null {

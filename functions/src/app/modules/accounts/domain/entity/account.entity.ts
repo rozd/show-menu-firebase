@@ -25,7 +25,7 @@ export class Account extends AggregateRoot<AccountProps, DomainEventType> {
     const account = new Account({
       id: AccountId.create(),
       props: {
-        userIds: [ownerId.value]
+        userIds: [ownerId]
       }
     });
     account.addEvent(new AccountCreatedEvent({
@@ -42,12 +42,8 @@ export class Account extends AggregateRoot<AccountProps, DomainEventType> {
     return this._id as AccountId;
   }
 
-  private _userIds: UserId[] | null = null;
   get userIds(): UserId[] {
-    if (!this._userIds) {
-      this._userIds = this._props.userIds.map(id => new UserId(id));
-    }
-    return this._userIds;
+    return this.props.userIds;
   }
 
   addUser(userId: UserId) {
@@ -65,7 +61,7 @@ export class Account extends AggregateRoot<AccountProps, DomainEventType> {
     if (this.userIds.none(id => userId.value !== id.value)) {
       return;
     }
-    this._props.userIds = this._props.userIds.filter(id => id !== userId.value);
+    this._props.userIds = this._props.userIds.filter(id => id.value !== userId.value);
     this.addEvent(new AccountUserRemovedEvent({
       userId: userId.value,
       accountId: this.id.value

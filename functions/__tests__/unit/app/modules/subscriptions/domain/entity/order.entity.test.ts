@@ -19,7 +19,6 @@ import {
 import {
   OrderProduct
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-product.vo";
-import {EntityId} from "../../../../../../../src/lib/ddd/entity/entity";
 import {
   Price
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/price.vo";
@@ -33,7 +32,7 @@ import {
   Currency
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/currency.vo";
 
-describe("Order", async () => {
+describe("Order", () => {
 
   it("should fill all required field on create", () => {
 
@@ -52,7 +51,7 @@ describe("Order", async () => {
       }),
       lineItems: [
         new OrderProduct({
-          productId: new EntityId("prd:789"),
+          productId: "prd:789",
           sku: "789",
           productName: {
             en: "Test Product",
@@ -84,8 +83,8 @@ describe("Order", async () => {
     expect(order.products[0].productName.en).toBe("Test Product")
     expect(order.products[0].quantity).toBe(1)
     expect(order.products[0].productPrice.amount).toBe(100)
-    expect(order.products[0].productPrice.currency).toBe("USD")
-    expect(order.userData.someKey).toBe("someValue")
+    expect(order.products[0].productPrice.currency.name).toBe("USD")
+    expect(order.userData?.someKey).toBe("someValue")
     expect(order.status).toBe(OrderStatus.created)
     expect(order.transactions).toEqual([])
 

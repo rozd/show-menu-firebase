@@ -2,13 +2,13 @@ import {Entity} from "../../../../../lib/ddd/entity/entity";
 import {UserRoleProps} from "./user-role.props";
 import {UserRoleContext} from "../vo/user-role-context.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {RoleId} from "../../../permissions/domain/entity/role.entity";
+import {RoleId, RoleType} from "../../../permissions/domain/entity/role.entity";
 
 export class UserRole extends Entity<UserRoleProps> {
 
   static createAccountOwner(accountId: AccountId): UserRole {
     return new UserRole({
-      id: new RoleId("owner"),
+      id: new RoleId(RoleType.owner),
       props: {
         context: {
           accountIds: [accountId]
@@ -17,8 +17,8 @@ export class UserRole extends Entity<UserRoleProps> {
     });
   }
 
-  get roleId(): RoleId {
-    return this.id as RoleId;
+  override get id(): RoleId {
+    return super.id as RoleId;
   }
 
   get context(): UserRoleContext {

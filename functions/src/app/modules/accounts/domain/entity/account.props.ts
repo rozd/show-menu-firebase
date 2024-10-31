@@ -1,5 +1,7 @@
+import {UserId} from "../../../users/domain/entity/user.entity";
+
 export interface AccountProps {
-  userIds: string[];
+  userIds: UserId[];
 }
 
 export interface CreateAccountProps {

@@ -5,10 +5,10 @@ import {
 } from "../../domain/entity/subscription.entity";
 import {SubscriptionModel} from "../../infrastructure/model/subscription.model";
 import {Timestamp} from "firebase-admin/firestore";
+import {SubscriptionStatus} from "../../domain/vo/subscription-status";
 import {PlanId} from "../../../plans/domain/entity/plan.entity";
 import {OrderId} from "../../domain/entity/order.entity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {SubscriptionStatus} from "../../domain/vo/subscription-status";
 
 export class SubscriptionMapper implements Mapper<Subscription, SubscriptionModel> {
 
@@ -29,6 +29,8 @@ export class SubscriptionMapper implements Mapper<Subscription, SubscriptionMode
   toDomain(model: SubscriptionModel): Subscription {
     return new Subscription({
       id: new SubscriptionId(model.id),
+      createdAt: model.createdAt.toDate(),
+      updatedAt: model.updatedAt.toDate(),
       props: {
         planId: new PlanId(model.planId),
         orderId: new OrderId(model.orderId),

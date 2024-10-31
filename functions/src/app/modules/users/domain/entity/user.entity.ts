@@ -50,7 +50,7 @@ export class User extends AggregateRoot<UserProps, DomainEventType> {
   }
 
   public validate(): void {
-    const accounts = this.roles.find(value => value.roleId.isOwner)?.context.accountIds
+    const accounts = this.roles.find(value => value.id.isOwner)?.context.accountIds
     if (!accounts || accounts.length === 0) {
       throw new Error("User must have at least one account");
     }

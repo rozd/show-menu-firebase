@@ -9,6 +9,9 @@ import {
 import {
   AccountModel
 } from "../../../../../../../src/app/modules/accounts/infrastructure/model/account.model";
+import {
+  UserId
+} from "../../../../../../../src/app/modules/users/domain/entity/user.entity";
 
 describe("AccountMapper", () => {
   const accountMapper = new AccountMapper();
@@ -19,7 +22,7 @@ describe("AccountMapper", () => {
       createdAt: new Date("2023-01-01T00:00:00.000Z"),
       updatedAt: new Date("2023-01-02T00:00:00.000Z"),
       props: {
-        userIds: ["user-id-1", "user-id-2"],
+        userIds: [new UserId("user-id-1"), new UserId("user-id-2")],
       },
     });
 
@@ -48,8 +51,8 @@ describe("AccountMapper", () => {
     expect(account.id.value).toBe("account-id");
     expect(account.createdAt).toEqual(new Date("2023-01-01T00:00:00.000Z"));
     expect(account.updatedAt).toEqual(new Date("2023-01-02T00:00:00.000Z"));
-    expect(account.props.userIds[0]).toBe("user-id-1");
-    expect(account.props.userIds[1]).toBe("user-id-2");
+    expect(account.props.userIds[0].value).toBe("user-id-1");
+    expect(account.props.userIds[1].value).toBe("user-id-2");
   });
 
   it("should handle empty userIds array when mapping AccountModel to Account entity", () => {

@@ -7,9 +7,12 @@ import {
   PaymentStatusUpdateModel
 } from "../../infrastructure/model/payment-status-update.model";
 import {Timestamp} from "firebase-admin/firestore";
-import {OrderId} from "../../domain/entity/order.entity";
-import {PaymentProcessor} from "../../domain/vo/payment-processor.enum";
+import {
+  PaymentProcessor,
+  PaymentProcessorUnion
+} from "../../domain/vo/payment-processor.enum";
 import {PaymentStatus} from "../../domain/vo/payment-status.enum";
+import {InvoiceId} from "../../domain/entity/invoice.entity";
 
 export class PaymentStatusUpdateMapper implements Mapper<PaymentStatusUpdate, PaymentStatusUpdateModel> {
 
@@ -18,12 +21,12 @@ export class PaymentStatusUpdateMapper implements Mapper<PaymentStatusUpdate, Pa
       id: entity.id.value,
       createdAt: Timestamp.fromDate(entity.createdAt),
       updatedAt: Timestamp.fromDate(entity.updatedAt),
-      orderId: entity.props.invoiceId.value,
+      invoiceId: entity.props.invoiceId.value,
       status: entity.props.status,
       origin: JSON.stringify(entity.props.origin),
       originTransactionId: entity.props.originTransactionId,
       originTransactionDate: Timestamp.fromDate(entity.props.originTransactionDate),
-      processing: entity.props.processor,
+      processing: entity.props.processor as PaymentProcessorUnion,
       paymentMethod: entity.props.paymentMethod,
       paymentAmount: entity.props.paymentAmount,
       paymentCurrency: entity.props.paymentCurrency,
@@ -38,7 +41,7 @@ export class PaymentStatusUpdateMapper implements Mapper<PaymentStatusUpdate, Pa
       createdAt: model.createdAt.toDate(),
       updatedAt: model.updatedAt.toDate(),
       props: {
-        invoiceId: new OrderId(model.orderId),
+        invoiceId: new InvoiceId(model.invoiceId),
         status: PaymentStatus[model.status],
         origin: JSON.parse(model.origin),
         originTransactionId: model.originTransactionId,

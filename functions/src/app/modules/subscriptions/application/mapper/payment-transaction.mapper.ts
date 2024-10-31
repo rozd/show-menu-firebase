@@ -10,7 +10,10 @@ import {Timestamp} from "firebase-admin/firestore";
 import {UserId} from "../../../users/domain/entity/user.entity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {OrderId} from "../../domain/entity/order.entity";
-import {PaymentProcessor} from "../../domain/vo/payment-processor.enum";
+import {
+  PaymentProcessor,
+  PaymentProcessorUnion
+} from "../../domain/vo/payment-processor.enum";
 import {PaymentStatus} from "../../domain/vo/payment-status.enum";
 
 export class PaymentTransactionMapper implements Mapper<PaymentTransaction, PaymentTransactionModel> {
@@ -24,7 +27,7 @@ export class PaymentTransactionMapper implements Mapper<PaymentTransaction, Paym
       origin: JSON.stringify(entity.props.origin),
       originTransactionId: entity.props.originTransactionId,
       originTransactionDate: Timestamp.fromDate(entity.props.originTransactionDate),
-      processor: entity.props.processor,
+      processor: entity.props.processor as PaymentProcessorUnion,
       paymentAmount: entity.props.paymentAmount,
       paymentCurrency: entity.props.paymentCurrency,
       paymentPageURL: entity.props.paymentPageURL,

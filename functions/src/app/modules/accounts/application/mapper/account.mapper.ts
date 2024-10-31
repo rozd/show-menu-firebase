@@ -2,6 +2,7 @@ import {Mapper} from "../../../../../lib/ddd/mapper/mapper.interface";
 import {Account, AccountId} from "../../domain/entity/account.entity";
 import {AccountModel} from "../../infrastructure/model/account.model";
 import {Timestamp} from "firebase-admin/firestore";
+import {UserId} from "../../../users/domain/entity/user.entity";
 
 export class AccountMapper implements Mapper<Account, AccountModel> {
 
@@ -19,7 +20,7 @@ export class AccountMapper implements Mapper<Account, AccountModel> {
     return new Account({
       id: new AccountId(model.id),
       props: {
-        userIds: model.userIds
+        userIds: model.userIds.map(id => new UserId(id))
       },
       createdAt: model.createdAt.toDate(),
       updatedAt: model.updatedAt.toDate(),

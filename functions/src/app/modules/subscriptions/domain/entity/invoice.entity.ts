@@ -25,16 +25,16 @@ export class Invoice extends Entity<InvoiceProps> {
     return new Invoice({
       id: InvoiceId.create(),
       props: {
-        orderId: order.id.value,
-        accountId: order.accountId.value,
-        customerId: order.customerId.value,
+        orderId: order.id,
+        accountId: order.accountId,
+        customerId: order.customerId,
         issueDate: new Date(),
         status: PaymentStatus.pending,
-        lineItems: order.products.map(p => p.toObject()),
-        discounts: order.discounts.map(d => d.toObject()),
+        lineItems: order.products,
+        discounts: order.discounts,
         orderDate: order.createdAt,
-        shipment: order.shipment.toObject(),
-        customer: order.customer.toObject(),
+        shipment: order.shipment,
+        customer: order.customer,
         paymentInfo: null,
         dueDate: null,
         transactionId: null
@@ -42,20 +42,12 @@ export class Invoice extends Entity<InvoiceProps> {
     });
   }
 
-  private _accountId: AccountId | null = null;
   get accountId(): AccountId {
-    if (!this._accountId) {
-      this._accountId = new AccountId(this._props.accountId);
-    }
-    return this._accountId;
+    return this._props.accountId;
   }
 
-  private _orderId: OrderId | null = null;
   get orderId(): OrderId {
-    if (!this._orderId) {
-      this._orderId = new OrderId(this._props.orderId);
-    }
-    return this._orderId;
+    return this._props.orderId;
   }
 
   // MARK: Status
@@ -98,18 +90,14 @@ export class Invoice extends Entity<InvoiceProps> {
 
   // MARK: Line Items
 
-  private _lineItems: OrderProduct[] | null = null;
   get lineItems(): OrderProduct[] {
-    if (!this._lineItems) {
-      this._lineItems = this._props.lineItems.map(p => new OrderProduct(p));
-    }
-    return this._lineItems;
+    return this._props.lineItems;
   }
 
   // MARK: Amount & Currency
 
   get amount(): number {
-    return this.lineItems
+    return this._props.lineItems
       .reduce((acc, item) => acc + item.totalPrice.amount, 0);
   }
 
@@ -150,8 +138,8 @@ export class Invoice extends Entity<InvoiceProps> {
 
   updateWithPaymentStatusUpdate(update: PaymentStatusUpdate): void {
     this.setStatus(update.status);
-    this._props.transactionId = update.transactionId.value;
-    this._props.paymentInfo = update.paymentInfo?.toObject() ?? null;
+    this._props.transactionId = update.transactionId;
+    this._props.paymentInfo = update.paymentInfo;
   }
 
   // MARK: Cancel
