@@ -72,27 +72,9 @@ import {
   FirestoreOrderRepository
 } from "../modules/subscriptions/infrastructure/repository/impl/firestore.order.repository";
 import {
-  CheckoutSessionMapper
-} from "../modules/subscriptions/application/mapper/checkout-session.mapper";
-import {
-  FirestoreCheckoutSessionRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.checkout-session.repository";
-import {
-  PurchaseSubscriptionUseCase
-} from "../modules/subscriptions/domain/usecase/purchase-subscription.usecase";
-import {
   OrderService
 } from "../modules/subscriptions/infrastructure/service/order.service";
-import {
-  LiqPayPaymentGateway
-} from "../modules/subscriptions/infrastructure/service/liqpay/liqpay.payment-gateway";
-import {
-  PaymentService
-} from "../modules/subscriptions/infrastructure/service/payment.service";
 import {DomainEventType} from "./events/domain-event-type";
-import {
-  PaymentStatusUpdateUseCase
-} from "../modules/subscriptions/domain/usecase/payment-status-update.usecase";
 import {
   FirestoreInvoiceRepository
 } from "../modules/subscriptions/infrastructure/repository/impl/firestore.invoice.repository";
@@ -102,18 +84,6 @@ import {
 import {
   InvoiceService
 } from "../modules/subscriptions/infrastructure/service/invoice.service";
-import {
-  FirestorePaymentTransactionRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-transaction.repository";
-import {
-  PaymentTransactionMapper
-} from "../modules/subscriptions/application/mapper/payment-transaction.mapper";
-import {
-  PaymentStatusUpdateMapper
-} from "../modules/subscriptions/application/mapper/payment-status-update.mapper";
-import {
-  FirestorePaymentStatusUpdateRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-status-update.repository";
 import {Mapper} from "../../lib/ddd/mapper/mapper.interface";
 import {Account} from "../modules/accounts/domain/entity/account.entity";
 import {
@@ -138,39 +108,12 @@ import {
   PlanRepository
 } from "../modules/plans/infrastructure/repository/plan.repository";
 import {
-  CheckoutSessionModel
-} from "../modules/subscriptions/infrastructure/model/checkout-session.model";
-import {
-  CheckoutSession
-} from "../modules/subscriptions/domain/entity/checkout-session.enitity";
-import {
-  CheckoutSessionRepository
-} from "../modules/subscriptions/infrastructure/repository/checkout-session.repository";
-import {
   InvoiceModel
 } from "../modules/subscriptions/infrastructure/model/invoice.model";
 import {Invoice} from "../modules/subscriptions/domain/entity/invoice.entity";
 import {
   InvoiceRepository
 } from "../modules/subscriptions/infrastructure/repository/invoice.repository";
-import {
-  PaymentTransactionModel
-} from "../modules/subscriptions/infrastructure/model/payment-transaction.model";
-import {
-  PaymentTransaction
-} from "../modules/subscriptions/domain/entity/payment-transaction.entity";
-import {
-  PaymentTransactionRepository
-} from "../modules/subscriptions/infrastructure/repository/payment-transaction.repository";
-import {
-  PaymentStatusUpdateModel
-} from "../modules/subscriptions/infrastructure/model/payment-status-update.model";
-import {
-  PaymentStatusUpdate
-} from "../modules/subscriptions/domain/entity/payment-status-update.entity";
-import {
-  PaymentStatusUpdateRepository
-} from "../modules/subscriptions/infrastructure/repository/payment-status-update.repository";
 import {
   OrderModel
 } from "../modules/subscriptions/infrastructure/model/order.model";
@@ -179,26 +122,17 @@ import {
   OrderRepository
 } from "../modules/subscriptions/infrastructure/repository/order.repository";
 import {
-  PaymentGateway
-} from "../modules/subscriptions/infrastructure/service/payment-gateway";
-import {
   accountMapper,
   broker,
-  checkoutSessionMapper,
   dispatcher,
   featureMapper,
   infrastructureDispatcher,
   invoiceMapper,
   orderMapper,
-  paymentStatusUpdateMapper,
-  paymentTransactionMapper,
   planMapper,
   subscriptionMapper,
   unitOfWorkFactory
 } from "./context.static";
-import {
-  CancelPurchaseUseCase
-} from "../modules/subscriptions/domain/usecase/cancel-purchase.usecase";
 import {
   ActivateSubscriptionUseCase
 } from "../modules/subscriptions/domain/usecase/activate-subscription.usecase";
@@ -243,23 +177,29 @@ import {
   UserRoleRepository
 } from "../modules/users/infrastructure/repository/user-role.repository";
 import {
-  CheckoutSessionService
-} from "../modules/subscriptions/infrastructure/service/checkout-session.service";
-import {
-  PaymentTransactionService
-} from "../modules/subscriptions/infrastructure/service/payment-transaction.service";
-import {
-  PaymentStatusUpdateService
-} from "../modules/subscriptions/infrastructure/service/payment-status-update.service";
-import {
   RegisterUserUseCase
 } from "../modules/users/domain/usecase/register-user.usecase";
 import {
   CheckExpiredSubscriptionsUseCase
 } from "../modules/subscriptions/domain/usecase/check-expired-subscriptions.usecase";
 import {DomainEventRegistry} from "../../lib/ddd/events/domain-event-registry";
+import {FirestoreLiqPayClient} from "firestore-liqpay-node-client";
+import {
+  CancelPurchaseUseCase
+} from "../modules/purchases/domain/usecase/cancel-purchase.usecase";
+import {
+  PurchaseSubscriptionUseCase
+} from "../modules/purchases/domain/usecase/purchase-subscription.usecase";
+import {
+  PaymentGateway
+} from "../modules/purchases/infrastructure/service/payment-gateway";
+import {
+  LiqPayPaymentGateway
+} from "../modules/purchases/infrastructure/service/liqpay/liqpay.payment-gateway";
 
 export interface Container {
+  firestoreLiqPayClient: FirestoreLiqPayClient;
+
   dispatcher: DomainEventDispatcher<DomainEventType>;
   infrastructureDispatcher: InfrastructureEventDispatcher;
   broker: EventBroker;
@@ -294,30 +234,16 @@ export interface Container {
   addPlanFeatureUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => AddPlanFeatureUseCase;
   removePlanFeatureUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RemovePlanFeatureUseCase;
 
-  checkoutSessionMapper: Mapper<CheckoutSession, CheckoutSessionModel>;
-  checkoutSessionRepository: CheckoutSessionRepository;
-
   invoiceMapper: Mapper<Invoice, InvoiceModel>;
   invoiceRepository: InvoiceRepository;
   invoiceServiceFactory: (transaction: any) => InvoiceService;
 
-  paymentTransactionMapper: Mapper<PaymentTransaction, PaymentTransactionModel>;
-  paymentTransactionRepository: PaymentTransactionRepository;
-
-  paymentStatusUpdateMapper: Mapper<PaymentStatusUpdate, PaymentStatusUpdateModel>;
-  paymentStatusUpdateRepository: PaymentStatusUpdateRepository;
-
   orderMapper: Mapper<Order, OrderModel>;
   orderRepository: OrderRepository;
   orderServiceFactory: (transaction: any) => OrderService;
-  checkoutSessionServiceFactory: (transaction: any) => CheckoutSessionService;
-  paymentTransactionServiceFactory: (transaction: any) => PaymentTransactionService;
-  paymentStatusUpdateServiceFactory: (transaction: any) => PaymentStatusUpdateService;
 
   paymentGateway: PaymentGateway;
-  paymentService: PaymentService;
   purchaseSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => PurchaseSubscriptionUseCase;
-  paymentStatusUpdateUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => PaymentStatusUpdateUseCase;
   cancelPurchaseUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CancelPurchaseUseCase;
 
   subscriptionMapper: Mapper<Subscription, SubscriptionModel>;
@@ -338,10 +264,7 @@ let statical: Partial<Container> = {
   accountMapper: accountMapper,
   featureMapper: featureMapper,
   planMapper: planMapper,
-  checkoutSessionMapper: checkoutSessionMapper,
   invoiceMapper: invoiceMapper,
-  paymentTransactionMapper: paymentTransactionMapper,
-  paymentStatusUpdateMapper: paymentStatusUpdateMapper,
   orderMapper: orderMapper,
   subscriptionMapper: subscriptionMapper,
 };
@@ -355,6 +278,12 @@ export function reset() {
 }
 
 export default function (): Container {
+
+  // LiqPay
+
+  const firestoreLiqPayClient = overridden.firestoreLiqPayClient || statical.firestoreLiqPayClient || new FirestoreLiqPayClient({payments: {invoicesCollection: "invoices", sessionsCollection: "accounts/{accountId}/checkout-sessions"}});
+
+  // Core
 
   const dispatcher = overridden.dispatcher || statical.dispatcher || new EventEmitter2EventDispatcher();
   const infrastructureDispatcher = overridden.infrastructureDispatcher || statical.infrastructureDispatcher || new InfrastructureEventDispatcher();
@@ -390,19 +319,9 @@ export default function (): Container {
   const addPlanFeatureUseCaseFactory = overridden.addPlanFeatureUseCaseFactory || statical.addPlanFeatureUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new AddPlanFeatureUseCase(planServiceFactory(transaction), registry));
   const removePlanFeatureUseCaseFactory = overridden.removePlanFeatureUseCaseFactory || statical.removePlanFeatureUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RemovePlanFeatureUseCase(planServiceFactory(transaction), registry));
 
-  const checkoutSessionMapper = overridden.checkoutSessionMapper || statical.checkoutSessionMapper || new CheckoutSessionMapper();
-
-  const checkoutSessionRepository = overridden.checkoutSessionRepository || statical.checkoutSessionRepository || new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
-
   const invoiceMapper = overridden.invoiceMapper || statical.invoiceMapper || new InvoiceMapper();
   const invoiceRepository = overridden.invoiceRepository || statical.invoiceRepository || new FirestoreInvoiceRepository(invoiceMapper);
   const invoiceServiceFactory = overridden.invoiceServiceFactory || statical.invoiceServiceFactory || ((transaction: any) => new InvoiceService(invoiceRepository, transaction));
-
-  const paymentTransactionMapper = overridden.paymentTransactionMapper || statical.paymentTransactionMapper || new PaymentTransactionMapper();
-  const paymentTransactionRepository = overridden.paymentTransactionRepository || statical.paymentTransactionRepository || new FirestorePaymentTransactionRepository(paymentTransactionMapper);
-
-  const paymentStatusUpdateMapper = overridden.paymentStatusUpdateMapper || statical.paymentStatusUpdateMapper || new PaymentStatusUpdateMapper();
-  const paymentStatusUpdateRepository = overridden.paymentStatusUpdateRepository || statical.paymentStatusUpdateRepository || new FirestorePaymentStatusUpdateRepository(paymentStatusUpdateMapper);
 
   // Order
 
@@ -410,18 +329,12 @@ export default function (): Container {
   const orderRepository = overridden.orderRepository || statical.orderRepository || new FirestoreOrderRepository(orderMapper);
   const orderServiceFactory = overridden.orderServiceFactory || statical.orderServiceFactory || ((transaction: any) => new OrderService(orderRepository, transaction));
 
-  const checkoutSessionServiceFactory = overridden.checkoutSessionServiceFactory || statical.checkoutSessionServiceFactory || ((transaction: any) => new CheckoutSessionService(checkoutSessionRepository, transaction));
-  const paymentTransactionServiceFactory = overridden.paymentTransactionServiceFactory || statical.paymentTransactionServiceFactory || ((transaction: any) => new PaymentTransactionService(paymentTransactionRepository, transaction));
-  const paymentStatusUpdateServiceFactory = overridden.paymentStatusUpdateServiceFactory || statical.paymentStatusUpdateServiceFactory || ((transaction: any) => new PaymentStatusUpdateService(paymentStatusUpdateRepository, transaction));
-
   // Payment Gateway
 
-  const paymentGateway = overridden.paymentGateway || statical.paymentGateway || new LiqPayPaymentGateway();
-  const paymentService = overridden.paymentService || statical.paymentService || new PaymentService(paymentGateway);
+  const paymentGateway = overridden.paymentGateway || statical.paymentGateway || new LiqPayPaymentGateway(firestoreLiqPayClient, invoiceMapper);
 
-  const purchaseSubscriptionUseCaseFactory = overridden.purchaseSubscriptionUseCaseFactory || statical.purchaseSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new PurchaseSubscriptionUseCase(accountServiceFactory(transaction), planServiceFactory(transaction), orderServiceFactory(transaction), checkoutSessionServiceFactory(transaction), invoiceServiceFactory(transaction), paymentService, registry));
-  const paymentStatusUpdateUseCaseFactory = overridden.paymentStatusUpdateUseCaseFactory || statical.paymentStatusUpdateUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new PaymentStatusUpdateUseCase(invoiceServiceFactory(transaction), orderServiceFactory(transaction), checkoutSessionServiceFactory(transaction), paymentTransactionServiceFactory(transaction), paymentStatusUpdateServiceFactory(transaction), paymentService, registry));
-  const cancelPurchaseUseCaseFactory = overridden.cancelPurchaseUseCaseFactory || statical.cancelPurchaseUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CancelPurchaseUseCase(orderServiceFactory(transaction), checkoutSessionServiceFactory(transaction), invoiceServiceFactory(transaction), registry));
+  const purchaseSubscriptionUseCaseFactory = overridden.purchaseSubscriptionUseCaseFactory || statical.purchaseSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new PurchaseSubscriptionUseCase(accountServiceFactory(transaction), planServiceFactory(transaction), orderServiceFactory(transaction), userServiceFactory(transaction), invoiceServiceFactory(transaction), paymentGateway, registry));
+  const cancelPurchaseUseCaseFactory = overridden.cancelPurchaseUseCaseFactory || statical.cancelPurchaseUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CancelPurchaseUseCase(orderServiceFactory(transaction), invoiceServiceFactory(transaction), paymentGateway, registry));
 
   // Subscription
 
@@ -435,6 +348,7 @@ export default function (): Container {
   const checkExpiredSubscriptionsUseCaseFactory = overridden.checkExpiredSubscriptionsUseCaseFactory || statical.checkExpiredSubscriptionsUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CheckExpiredSubscriptionsUseCase(accountServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
 
   return {
+    firestoreLiqPayClient,
     unitOfWorkFactory,
     dispatcher,
     infrastructureDispatcher,
@@ -463,25 +377,14 @@ export default function (): Container {
     deactivatePlanUseCaseFactory: deactivatePlanUseCaseFactory,
     addPlanFeatureUseCaseFactory: addPlanFeatureUseCaseFactory,
     removePlanFeatureUseCaseFactory: removePlanFeatureUseCaseFactory,
-    checkoutSessionMapper,
-    checkoutSessionRepository,
     invoiceMapper,
     invoiceRepository,
     invoiceServiceFactory: invoiceServiceFactory,
-    paymentTransactionMapper,
-    paymentTransactionRepository,
-    paymentStatusUpdateMapper,
-    paymentStatusUpdateRepository,
     orderMapper,
     orderRepository,
     orderServiceFactory: orderServiceFactory,
     paymentGateway,
-    paymentService: paymentService,
-    checkoutSessionServiceFactory,
-    paymentTransactionServiceFactory,
-    paymentStatusUpdateServiceFactory,
     purchaseSubscriptionUseCaseFactory: purchaseSubscriptionUseCaseFactory,
-    paymentStatusUpdateUseCaseFactory: paymentStatusUpdateUseCaseFactory,
     cancelPurchaseUseCaseFactory: cancelPurchaseUseCaseFactory,
     subscriptionMapper,
     subscriptionRepository,

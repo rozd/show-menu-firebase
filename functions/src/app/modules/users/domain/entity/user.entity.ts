@@ -21,7 +21,8 @@ export class User extends AggregateRoot<UserProps, DomainEventType> {
       props: {
         email: params.email,
         profile: {
-          avatarURL: null
+          name: null,
+          avatarURL: null,
         },
         roles: [
           UserRole.createAccountOwner(accountId)
@@ -50,7 +51,7 @@ export class User extends AggregateRoot<UserProps, DomainEventType> {
   }
 
   public validate(): void {
-    const accounts = this.roles.find(value => value.id.isOwner)?.context.accountIds
+    const accounts = this.roles.find(role => role.id.isOwner)?.context.accountIds
     if (!accounts || accounts.length === 0) {
       throw new Error("User must have at least one account");
     }

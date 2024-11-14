@@ -17,6 +17,9 @@ export class InvoiceId extends EntityId {
   static create(): InvoiceId {
     return new InvoiceId(`invoice-${randomUUID()}`);
   }
+  static maybeFromString(value?: string): InvoiceId | null {
+    return value ? new InvoiceId(value) : null;
+  }
 }
 
 export class Invoice extends Entity<InvoiceProps> {

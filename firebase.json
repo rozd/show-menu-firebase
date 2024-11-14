@@ -46,5 +46,8 @@
       "enabled": true
     },
     "singleProjectMode": true
+  },
+  "extensions": {
+    "firestore-liqpay-payments": "/Users/max/dev/rozd/liqpay-firebase-extension"
   }
 }

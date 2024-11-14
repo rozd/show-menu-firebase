@@ -1,4 +1,4 @@
-import {PriceDTO} from "../../../subscriptions/application/dto/price.dto";
+import {PriceDTO} from "../../../shared/dto/price.dto";
 import {IsIn, ValidateNested} from "class-validator";
 import {
   SubscriptionDuration,

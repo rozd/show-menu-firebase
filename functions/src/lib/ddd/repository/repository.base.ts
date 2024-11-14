@@ -1,9 +1,11 @@
 import {EntityId} from "../entity/entity";
+import {Enrich} from "../mapper/mapper.interface";
 
 export interface RepositoryBase<
   Entity,
   Context,
   Transaction = any,
+  Enrichment = any,
 > {
 
   ids(context: Context): Promise<EntityId[]>;
@@ -30,10 +32,12 @@ export interface RepositoryBase<
     id: EntityId,
     context: Context,
     transaction: Transaction,
+    enrich?: Enrich<Enrichment>,
   ): Promise<Entity | null>;
 
   fetchAll(
     context: Context,
+    enrich?: Enrich<Enrichment>,
   ): Promise<Entity[]>;
 
   fetchAllPaginated(
@@ -46,6 +50,7 @@ export interface RepositoryBase<
     operator: string,
     value: any,
     context: Context,
+    enrich?: Enrich<Enrichment>,
   ): Promise<Entity[]>;
 
 }

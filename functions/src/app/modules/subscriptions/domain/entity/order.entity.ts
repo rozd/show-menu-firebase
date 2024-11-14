@@ -7,22 +7,11 @@ import {OrderCreatedEvent} from "../event/order-created.event";
 import {OrderProduct} from "../vo/order-product.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
-import {PaymentStatusUpdate} from "./payment-status-update.entity";
-import {
-  OrderPaymentStatusUpdatedEvent
-} from "../event/order-payment-status-updated.event";
-import {
-  PaymentTransaction,
-  PaymentTransactionId
-} from "./payment-transaction.entity";
+import {PaymentTransactionId} from "./payment-transaction.entity";
 import {OrderCompletedEvent} from "../event/order-completed.event";
 import {OrderFailedEvent} from "../event/order-failed.event";
-import {
-  OrderStatus,
-  orderStatusFromPaymentStatus
-} from "../vo/order-status.enum";
+import {OrderStatus} from "../vo/order-status.enum";
 import {OrderCancelledEvent} from "../event/order-cancelled.event";
-import {CheckoutSession} from "./checkout-session.enitity";
 import {OrderDiscount} from "../vo/order-discount.vo";
 import {ShipmentInfo} from "../vo/shipment-info.vo";
 import {CustomerInfo} from "../vo/customer-info.vo";
@@ -173,6 +162,9 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
   get invoiceId(): InvoiceId | null {
     return this.props.invoiceId;
   }
+  set invoiceId(invoiceId: InvoiceId | null) {
+    this._props.invoiceId = invoiceId;
+  }
 
   createInvoice(): Invoice {
     const invoice = Invoice.create(this);
@@ -180,70 +172,14 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return invoice;
   }
 
-  // MARK: Handle Payment Status
+  // MARK: Cancel
 
-  public updateWithPaymentStatusUpdate(
-    status: PaymentStatusUpdate,
-    invoice: Invoice,
-    session: CheckoutSession | null,
-  ): {
-    insert?: PaymentTransaction,
-    update?: PaymentTransaction,
-  } {
-    if (invoice.orderId.value !== this.id.value) {
+  public cancel(invoiceId: InvoiceId): void {
+    if (invoiceId.value !== this.invoiceId?.value) {
       throw new Error("Invoice does not belong to this order");
     }
 
-    invoice.updateWithPaymentStatusUpdate(status);
-
-    session?.updateWithPaymentStatusUpdate(status);
-
-    this._props.updates = [...this._props.updates, status.id];
-    this.addEvent(new OrderPaymentStatusUpdatedEvent({
-      orderId: this.id,
-      update: status,
-    }));
-
-    const transaction = PaymentTransaction.create(
-      this.id,
-      this.accountId,
-      this.customerId,
-      session?.paymentPageURL ?? null,
-      status,
-    );
-
-    const existingTransactionId =
-      this.transactions.find(id => id.value === status.transactionId.value);
-
-    const newStatus = orderStatusFromPaymentStatus(transaction.status);
-    this.updateStatus(newStatus);
-
-    if (existingTransactionId) {
-      return {update: transaction};
-    } else {
-      this._props.transactions = [...this._props.transactions, transaction.id];
-      return {insert: transaction};
-    }
-  }
-
-  // MARK: Cancel Purchase
-
-  public cancelPurchase(
-    session: CheckoutSession,
-    invoices: Invoice[],
-  ): void {
-    if (session.id.value !== this.id.value) {
-      throw new Error("Session does not belong to this order");
-    }
-
     this.updateStatus(OrderStatus.cancelled);
-
-    invoices.forEach(invoice => {
-      if (invoice.orderId.value !== this.id.value) {
-        throw new Error("Invoice does not belong to this order");
-      }
-      invoice.cancel();
-    });
 
     this.addEvent(new OrderCancelledEvent({
       orderId: this.id,

@@ -36,12 +36,6 @@ import {
   liqpaySendSubscriptionSuccess
 } from "../../../steps/liqpay.send-subscription-success.step";
 import {
-  LiqPayPaymentGateway
-} from "../../../../src/app/modules/subscriptions/infrastructure/service/liqpay/liqpay.payment-gateway";
-import {
-  Invoice
-} from "../../../../src/app/modules/subscriptions/domain/entity/invoice.entity";
-import {
   SubscriptionStatus
 } from "../../../../src/app/modules/subscriptions/domain/vo/subscription-status";
 
@@ -56,7 +50,6 @@ describe("Purchase Subscription", () => {
       planRepository: new RepositoryMock<Plan, PlanModel, any>({
         fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
       }),
-      paymentGateway: new LiqPayPaymentGatewayStub(),
     });
 
     user = await testingUserWithEmail("testuser@example.com");
@@ -116,9 +109,3 @@ describe("Purchase Subscription", () => {
     expect(subscription!.expiresAt).not.toBeNull();
   });
 });
-
-class LiqPayPaymentGatewayStub extends LiqPayPaymentGateway {
-  override async pay(invoice: Invoice): Promise<string> {
-    return "https://example.com/payment_page.html";
-  }
-}

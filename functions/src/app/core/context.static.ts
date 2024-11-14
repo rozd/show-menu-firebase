@@ -42,20 +42,8 @@ import {
   FirestoreOrderRepository
 } from "../modules/subscriptions/infrastructure/repository/impl/firestore.order.repository";
 import {
-  CheckoutSessionMapper
-} from "../modules/subscriptions/application/mapper/checkout-session.mapper";
-import {
-  FirestoreCheckoutSessionRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.checkout-session.repository";
-import {
   OrderService
 } from "../modules/subscriptions/infrastructure/service/order.service";
-import {
-  LiqPayPaymentGateway
-} from "../modules/subscriptions/infrastructure/service/liqpay/liqpay.payment-gateway";
-import {
-  PaymentService
-} from "../modules/subscriptions/infrastructure/service/payment.service";
 import {
   FirestoreInvoiceRepository
 } from "../modules/subscriptions/infrastructure/repository/impl/firestore.invoice.repository";
@@ -65,18 +53,6 @@ import {
 import {
   InvoiceService
 } from "../modules/subscriptions/infrastructure/service/invoice.service";
-import {
-  FirestorePaymentTransactionRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-transaction.repository";
-import {
-  PaymentTransactionMapper
-} from "../modules/subscriptions/application/mapper/payment-transaction.mapper";
-import {
-  PaymentStatusUpdateMapper
-} from "../modules/subscriptions/application/mapper/payment-status-update.mapper";
-import {
-  FirestorePaymentStatusUpdateRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.payment-status-update.repository";
 import {
   SubscriptionMapper
 } from "../modules/subscriptions/application/mapper/subscription.mapper";
@@ -127,26 +103,11 @@ export const planMapper = new PlanMapper();
 export const planRepository = new FirestorePlanRepository(planMapper);
 export const planService = (transaction: any) => new PlanService(planRepository, transaction);
 
-// MARK: - CheckoutSession
-
-export const checkoutSessionMapper = new CheckoutSessionMapper();
-export const checkoutSessionRepository = new FirestoreCheckoutSessionRepository(checkoutSessionMapper);
-
 // MARK: - Invoice
 
 export const invoiceMapper = new InvoiceMapper();
 export const invoiceRepository = new FirestoreInvoiceRepository(invoiceMapper);
 export const invoiceService = (transaction: any) => new InvoiceService(invoiceRepository, transaction);
-
-// MARK: - PaymentTransaction
-
-export const paymentTransactionMapper = new PaymentTransactionMapper();
-export const paymentTransactionRepository = new FirestorePaymentTransactionRepository(paymentTransactionMapper);
-
-// MARK: - PaymentStatusUpdate
-
-export const paymentStatusUpdateMapper = new PaymentStatusUpdateMapper();
-export const paymentStatusUpdateRepository = new FirestorePaymentStatusUpdateRepository(paymentStatusUpdateMapper);
 
 // MARK: - Order
 
@@ -157,7 +118,3 @@ export const orderService = (transaction: any) => new OrderService(orderReposito
 // MARK: - Subscription
 
 export const subscriptionMapper = new SubscriptionMapper()
-
-export const paymentGateway = new LiqPayPaymentGateway();
-export const paymentService = new PaymentService(paymentGateway);
-

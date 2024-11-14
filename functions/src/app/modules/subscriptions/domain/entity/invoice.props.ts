@@ -25,4 +25,4 @@ export interface InvoiceProps {
   shipment: ShipmentInfo;
 }
 
-export type CreateInvoiceProps = Omit<InvoiceProps, "status" | "transactionId">;
+export type CreateInvoiceProps = Omit<InvoiceProps, "transactionId">;

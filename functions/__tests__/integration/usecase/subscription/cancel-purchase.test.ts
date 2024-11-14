@@ -30,10 +30,6 @@ import {
 } from "../../../../src/app/modules/plans/infrastructure/model/plan.model";
 import {aSilverMonthPlan} from "../../../utils/data/test.data";
 import {
-  PaymentService
-} from "../../../../src/app/modules/subscriptions/infrastructure/service/payment.service";
-import {PaymentGatewayMock} from "../../../utils/mocks/payment-gateway.mock";
-import {
   OrderStatus
 } from "../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
 import {
@@ -51,11 +47,6 @@ describe("Cancel Purchase", () => {
       planRepository: new RepositoryMock<Plan, PlanModel, any>({
         fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
       }),
-      paymentService: new PaymentService(
-        new PaymentGatewayMock({
-          pay: jest.fn().mockResolvedValue("https://example.com/payment_page.html"),
-        }),
-      )
     })
 
     user = await testingUserWithEmail("testuser@example.com");

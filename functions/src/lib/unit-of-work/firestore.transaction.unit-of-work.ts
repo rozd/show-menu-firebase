@@ -21,15 +21,15 @@ export class FirestoreTransactionUnitOfWork implements FirestoreUnitOfWork<Domai
       registry: DomainEventRegistry<DomainEventType>
     ) => Promise<T>,
   ): Promise<T> {
-    const registry = new DomainEventRegistry<DomainEventType>();
+    const events = new DomainEventRegistry<DomainEventType>();
 
     const db = admin.firestore();
     const result = await db.runTransaction(async (transaction) => {
-      return work(transaction, registry);
+      return await work(transaction, events);
     });
 
     try {
-      await registry.dispatchEvents(this.dispatcher);
+      await events.dispatchEvents(this.dispatcher);
     } catch (e) {
       error("Error dispatching events", e);
     }

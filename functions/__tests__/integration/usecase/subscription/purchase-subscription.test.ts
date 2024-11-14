@@ -1,5 +1,4 @@
 import {RepositoryMock} from "../../../utils/mocks/repository.mock";
-import {PaymentGatewayMock} from "../../../utils/mocks/payment-gateway.mock";
 import {aSilverMonthPlan} from "../../../utils/data/test.data";
 import {
   clearAuth,
@@ -26,20 +25,17 @@ import {
 } from "../../../../src/app/modules/plans/infrastructure/model/plan.model";
 import {override, reset} from "../../../../src/app/core/context";
 import {
-  PaymentService
-} from "../../../../src/app/modules/subscriptions/infrastructure/service/payment.service";
-import {
   iPurchaseSubscription
 } from "../../../steps/i.purchase-subscription.step";
-import {
-  CheckoutSessionStatus
-} from "../../../../src/app/modules/subscriptions/domain/vo/checkout-session-status";
 import {
   OrderStatus
 } from "../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
 import {
   PaymentStatus
 } from "../../../../src/app/modules/subscriptions/domain/vo/payment-status.enum";
+import {
+  CheckoutSessionStatus
+} from "../../../../src/app/modules/purchases/domain/type/checkout-session.type";
 
 describe("Purchase Subscription", () => {
   let user: UserWithIdToken;
@@ -52,11 +48,6 @@ describe("Purchase Subscription", () => {
       planRepository: new RepositoryMock<Plan, PlanModel, any>({
         fetch: jest.fn().mockResolvedValue(aSilverMonthPlan),
       }),
-      paymentService: new PaymentService(
-        new PaymentGatewayMock({
-          pay: jest.fn().mockResolvedValue("https://example.com/payment_page.html"),
-        }),
-      )
     })
 
     user = await testingUserWithEmail("testuser@example.com");
