@@ -93,7 +93,7 @@ export const userRoleMapper = new UserRoleMapper();
 export const userRoleRepository = new FirestoreUserRoleRepository(userRoleMapper);
 export const userService = (transaction: any) => new UserService(userRepository, userRoleRepository, transaction);
 export const userRegisterService = (transaction: any) => new RegisterUserService(userRepository, userRoleRepository, transaction);
-export const adminService = (transaction: any) => new AdminService(transaction);
+export const adminService = (_: any) => new AdminService();
 
 // MARK: - Feature
 
