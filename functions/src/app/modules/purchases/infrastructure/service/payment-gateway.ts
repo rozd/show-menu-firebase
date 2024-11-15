@@ -1,9 +1,11 @@
-import {Invoice} from "../../../subscriptions/domain/entity/invoice.entity";
+import {
+  Invoice,
+  InvoiceId
+} from "../../../subscriptions/domain/entity/invoice.entity";
 import {CheckoutSession} from "../../domain/type/checkout-session.type";
-import {InvoiceProps} from "../../../subscriptions/domain/entity/invoice.props";
 
 export interface PaymentGateway {
-  place(invoice: Invoice): Promise<CheckoutSession>;
+  place(invoice: Invoice): Promise<InvoiceId>;
   cancel(invoice: Invoice, cancellationReason: string): Promise<void>;
   refund(invoice: Invoice): Promise<void>;
 

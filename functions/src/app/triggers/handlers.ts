@@ -68,7 +68,8 @@ export function registerInfrastructureEventHandlers(
     switch (event.type) {
     case "user.created":
       const userCreatedHandler = new UserCreatedHandler(
-        context().registerUserUseCaseFactory
+        context().registerUserUseCaseFactory,
+        context().registerAdminUseCaseFactory,
       )
       return userCreatedHandler.handle(event as UserCreatedInfrastructureEvent);
     case "user.deleted":

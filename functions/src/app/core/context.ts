@@ -196,6 +196,12 @@ import {
 import {
   LiqPayPaymentGateway
 } from "../modules/purchases/infrastructure/service/liqpay/liqpay.payment-gateway";
+import {
+  AdminService
+} from "../modules/users/infrastructure/service/admin.service";
+import {
+  RegisterAdminUseCase
+} from "../modules/users/domain/usecase/register-admin.usecase";
 
 export interface Container {
   firestoreLiqPayClient: FirestoreLiqPayClient;
@@ -216,6 +222,7 @@ export interface Container {
   userRoleRepository: UserRoleRepository;
   userServiceFactory: (transaction: any) => UserService;
   userRegisterServiceFactory: (transaction: any) => RegisterUserService;
+  adminServiceFactory: (transaction: any) => AdminService;
 
   featureMapper: Mapper<Feature, FeatureModel>;
   featureRepository: FeatureRepository;
@@ -251,9 +258,10 @@ export interface Container {
   subscriptionServiceFactory: (transaction: any) => SubscriptionService;
 
   activateSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => ActivateSubscriptionUseCase;
+  checkExpiredSubscriptionsUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CheckExpiredSubscriptionsUseCase;
 
   registerUserUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterUserUseCase;
-  checkExpiredSubscriptionsUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CheckExpiredSubscriptionsUseCase;
+  registerAdminUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterAdminUseCase;
 }
 
 let statical: Partial<Container> = {
@@ -301,6 +309,7 @@ export default function (): Container {
   const userRoleRepository = overridden.userRoleRepository || statical.userRoleRepository || new FirestoreUserRoleRepository(userRoleMapper);
   const userServiceFactory = overridden.userServiceFactory || statical.userServiceFactory || ((transaction: any) => new UserService(userRepository, userRoleRepository, transaction));
   const userRegisterServiceFactory = overridden.userRegisterServiceFactory || statical.userRegisterServiceFactory || ((transaction: any) => new RegisterUserService(userRepository, userRoleRepository, transaction));
+  const adminServiceFactory = overridden.adminServiceFactory || statical.adminServiceFactory || ((transaction: any) => new AdminService(transaction));
 
   const featureMapper = overridden.featureMapper || statical.featureMapper || new FeatureMapper();
   const featureRepository = overridden.featureRepository || statical.featureRepository || new FirestoreFeatureRepository(featureMapper);
@@ -344,8 +353,12 @@ export default function (): Container {
 
   const activateSubscriptionUseCaseFactory = overridden.activateSubscriptionUseCaseFactory || statical.activateSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new ActivateSubscriptionUseCase(orderServiceFactory(transaction), subscriptionServiceFactory(transaction), planServiceFactory(transaction), registry));
 
-  const registerUserUseCaseFactory = overridden.registerUserUseCaseFactory || statical.registerUserUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RegisterUserUseCase(userRegisterServiceFactory(transaction), accountServiceFactory(transaction), registry));
   const checkExpiredSubscriptionsUseCaseFactory = overridden.checkExpiredSubscriptionsUseCaseFactory || statical.checkExpiredSubscriptionsUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CheckExpiredSubscriptionsUseCase(accountServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
+
+  // User
+
+  const registerUserUseCaseFactory = overridden.registerUserUseCaseFactory || statical.registerUserUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RegisterUserUseCase(userRegisterServiceFactory(transaction), accountServiceFactory(transaction), registry));
+  const registerAdminUseCaseFactory = overridden.registerAdminUseCaseFactory || statical.registerAdminUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RegisterAdminUseCase(adminServiceFactory(transaction), registry));
 
   return {
     firestoreLiqPayClient,
@@ -362,6 +375,7 @@ export default function (): Container {
     userRoleRepository,
     userServiceFactory: userServiceFactory,
     userRegisterServiceFactory: userRegisterServiceFactory,
+    adminServiceFactory: adminServiceFactory,
     featureMapper,
     featureRepository,
     featureServiceFactory: featureServiceFactory,
@@ -390,7 +404,8 @@ export default function (): Container {
     subscriptionRepository,
     subscriptionServiceFactory: subscriptionServiceFactory,
     activateSubscriptionUseCaseFactory: activateSubscriptionUseCaseFactory,
-    registerUserUseCaseFactory: registerUserUseCaseFactory,
     checkExpiredSubscriptionsUseCaseFactory: checkExpiredSubscriptionsUseCaseFactory,
+    registerUserUseCaseFactory: registerUserUseCaseFactory,
+    registerAdminUseCaseFactory: registerAdminUseCaseFactory,
   };
 }

@@ -70,6 +70,9 @@ import {
   UserRoleMapper
 } from "../modules/users/appllication/mapper/user-role.mapper";
 import {DomainEventType} from "./events/domain-event-type";
+import {
+  AdminService
+} from "../modules/users/infrastructure/service/admin.service";
 
 export const dispatcher = new EventEmitter2EventDispatcher();
 
@@ -90,6 +93,7 @@ export const userRoleMapper = new UserRoleMapper();
 export const userRoleRepository = new FirestoreUserRoleRepository(userRoleMapper);
 export const userService = (transaction: any) => new UserService(userRepository, userRoleRepository, transaction);
 export const userRegisterService = (transaction: any) => new RegisterUserService(userRepository, userRoleRepository, transaction);
+export const adminService = (transaction: any) => new AdminService(transaction);
 
 // MARK: - Feature
 

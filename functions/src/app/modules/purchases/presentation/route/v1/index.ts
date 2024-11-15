@@ -17,7 +17,6 @@ const router = Router({
 const controller = new PurchaseController(
   () => new PurchaseSubscriptionCommand(
     context().purchaseSubscriptionUseCaseFactory,
-    context().paymentGateway,
   ),
   () => new CancelPurchaseCommand(
     context().cancelPurchaseUseCaseFactory

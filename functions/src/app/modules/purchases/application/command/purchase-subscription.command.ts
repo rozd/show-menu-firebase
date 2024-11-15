@@ -7,13 +7,11 @@ import {
   toInternalServerErrorExceptionIfUnknown
 } from "../../../../core/exceptions/exceptions";
 import {PurchaseSubscriptionProps} from "../../domain/entity/purchase.props";
-import {PaymentGateway} from "../../infrastructure/service/payment-gateway";
 
 export class PurchaseSubscriptionCommand extends Command {
 
   constructor(
     private readonly useCaseFactory: (transaction: any, registry: any) => PurchaseSubscriptionUseCase,
-    private readonly payments: PaymentGateway,
   ) {
     super();
   }

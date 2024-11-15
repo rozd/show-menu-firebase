@@ -13,9 +13,6 @@ import {
   WhereFilterOp,
   WriteBatch
 } from "firebase-admin/firestore";
-import {
-  UserEnrichment
-} from "../../modules/users/appllication/mapper/user.mapper";
 
 type TransactionOrWriteBatch = Transaction | WriteBatch | undefined;
 
@@ -207,7 +204,7 @@ export abstract class FirestoreRepositoryBase<
     id: EntityId,
     context: Context,
     transaction: TransactionOrWriteBatch,
-    enrich?: Enrich<UserEnrichment>,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT | null> {
     if (transaction instanceof Transaction) {
       return this.fetchInTransaction(id, context, transaction, enrich);
@@ -225,7 +222,7 @@ export abstract class FirestoreRepositoryBase<
     id: EntityId,
     context: Context,
     transaction: Transaction,
-    enrich?: Enrich<UserEnrichment>,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT | null> {
     const db = this.firestore;
     const doc = db.collection(this.collection(context)).doc(id.value);
@@ -240,7 +237,7 @@ export abstract class FirestoreRepositoryBase<
 
   async fetchAll(
     context: Context,
-    enrich?: Enrich<UserEnrichment>,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT[]> {
     const db = this.firestore;
     const snp = await db.collection(this.collection(context)).get();
@@ -258,7 +255,7 @@ export abstract class FirestoreRepositoryBase<
     operator: WhereFilterOp,
     value: any,
     context: Context,
-    enrich?: Enrich<UserEnrichment>,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT[]> {
     value = value instanceof Date ? Timestamp.fromDate(value) : value;
     const db = this.firestore;

@@ -19,7 +19,7 @@ export default function authorize({
     }
 
     try {
-      const user = await admin.auth().getUser(request.user?.uid);
+      const user = await admin.auth().getUser(request.user.uid);
       if (user.customClaims && user.customClaims.admin === true) {
         next();
       } else {

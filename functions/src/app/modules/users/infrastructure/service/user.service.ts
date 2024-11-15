@@ -22,10 +22,8 @@ export class UserService implements CreateUserContract, FetchUserContract {
 
   async fetchUser(userId: UserId): Promise<User | null> {
     const roles = await this.rolesRepository.fetchAll(userId);
-    const user = await this.repository.fetch(userId, null, this.transaction, prop => {
-      if (prop === "roles") {
-        return roles;
-      }
+    const user = await this.repository.fetch(userId, null, this.transaction, _ => {
+      return roles;
     });
     if (!user) {
       return null;

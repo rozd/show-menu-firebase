@@ -1,5 +1,8 @@
 import {PaymentGateway} from "../payment-gateway";
-import {Invoice} from "../../../../subscriptions/domain/entity/invoice.entity";
+import {
+  Invoice,
+  InvoiceId
+} from "../../../../subscriptions/domain/entity/invoice.entity";
 import {CheckoutSession} from "../../../domain/type/checkout-session.type";
 import {FirestoreLiqPayClient} from "firestore-liqpay-node-client";
 import {mapCheckoutSessionFromLiqPayToApplication} from "./liqpay.mapping";
@@ -16,10 +19,10 @@ export class LiqPayPaymentGateway implements PaymentGateway {
   ) {
   }
 
-  place(invoice: Invoice): Promise<CheckoutSession> {
+  place(invoice: Invoice): Promise<InvoiceId> {
     const model = this.mapper.toPersistence(invoice)
     return this.client.payments.placeInvoice(model)
-      .then(mapCheckoutSessionFromLiqPayToApplication)
+      .then(id => new InvoiceId(id))
   }
 
   cancel(invoice: Invoice, cancellationReason: string): Promise<void> {

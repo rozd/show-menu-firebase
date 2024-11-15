@@ -48,6 +48,6 @@
     "singleProjectMode": true
   },
   "extensions": {
-    "firestore-liqpay-payments": "/Users/max/dev/rozd/liqpay-firebase-extension"
+    "firestore-liqpay-payments": "summerhammer/firestore-liqpay-payments@0.1.2"
   }
 }
