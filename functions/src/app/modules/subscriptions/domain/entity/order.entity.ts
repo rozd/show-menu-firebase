@@ -7,7 +7,6 @@ import {OrderCreatedEvent} from "../event/order-created.event";
 import {OrderProduct} from "../vo/order-product.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
-import {PaymentTransactionId} from "./payment-transaction.entity";
 import {OrderCompletedEvent} from "../event/order-completed.event";
 import {OrderFailedEvent} from "../event/order-failed.event";
 import {OrderStatus} from "../vo/order-status.enum";
@@ -38,7 +37,6 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         ...props,
         status: OrderStatus.created,
         transactions: [],
-        updates: [],
         invoiceId: null,
       }
     });
@@ -74,10 +72,6 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return this.props.discounts;
   }
 
-  get transactions(): PaymentTransactionId[] {
-    return this.props.transactions;
-  }
-
   get userData(): Record<string, any> | null {
     return this.props.userData;
   }
@@ -96,7 +90,7 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         action: () => this.addEvent(new OrderCompletedEvent({
           orderId: this.id,
           accountId: this.accountId,
-          transactionId: this.transactions[0],
+          invoiceId: this.invoiceId!!,
         }))
       },
       {
@@ -105,7 +99,7 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         action: () => this.addEvent(new OrderFailedEvent({
           orderId: this.id,
           accountId: this.accountId,
-          transactionId: this.transactions[0],
+          invoiceId: this.invoiceId!!,
         })),
       },
       {
@@ -122,7 +116,7 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         action: () => this.addEvent(new OrderCompletedEvent({
           orderId: this.id,
           accountId: this.accountId,
-          transactionId: this.transactions[0],
+          invoiceId: this.invoiceId!!,
         }))
       },
       {
@@ -131,7 +125,7 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
         action: () => this.addEvent(new OrderFailedEvent({
           orderId: this.id,
           accountId: this.accountId,
-          transactionId: this.transactions[0],
+          invoiceId: this.invoiceId!!,
         })),
       },
       {

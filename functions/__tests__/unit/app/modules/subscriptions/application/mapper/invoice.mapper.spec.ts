@@ -28,17 +28,11 @@ import {
   OrderId
 } from "../../../../../../../src/app/modules/subscriptions/domain/entity/order.entity";
 import {
-  PaymentTransactionId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/payment-transaction.entity";
-import {
   CustomerInfo
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/customer-info.vo";
 import {
   OrderProduct
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-product.vo";
-import {
-  PaymentInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/payment-info.vo";
 
 describe("InvoiceMapper", () => {
   const invoiceMapper = new InvoiceMapper();
@@ -52,7 +46,7 @@ describe("InvoiceMapper", () => {
         orderId: new OrderId("order-id"),
         accountId: new AccountId("account-id"),
         customerId: new UserId("customer-id"),
-        transactionId: new PaymentTransactionId("transaction-id"),
+        transactionId: "transaction-id",
         status: PaymentStatus.paid,
         issueDate: new Date("2023-01-03T00:00:00.000Z"),
         dueDate: new Date("2023-01-04T00:00:00.000Z"),
@@ -62,13 +56,6 @@ describe("InvoiceMapper", () => {
           address: null,
           email: null,
           phone: null,
-        }),
-        paymentInfo: new PaymentInfo({
-          date: new Date("2023-01-06T00:00:00.000Z"),
-          currency: "USD",
-          amount: 100,
-          method: "credit-card",
-          transactionId: "transaction-id",
         }),
         shipment: new ShipmentInfo({
           method: ShippingMethod.electronic,
@@ -212,13 +199,6 @@ describe("InvoiceMapper", () => {
         phone: null,
       })
     );
-    expect(invoice.props.paymentInfo).toEqual(new PaymentInfo({
-      date: new Date("2023-01-06T00:00:00.000Z"),
-      transactionId: "transaction-id",
-      currency: "USD",
-      amount: 100,
-      method: "credit-card",
-    }));
     expect(invoice.props.shipment.method).toBe(ShippingMethod.electronic);
     expect(invoice.props.shipment.address).toBe("address");
     expect(invoice.props.lineItems).toEqual([
@@ -250,7 +230,7 @@ describe("InvoiceMapper", () => {
         orderId: new OrderId("order-id"),
         accountId: new AccountId("account-id"),
         customerId: new UserId("customer-id"),
-        transactionId: new PaymentTransactionId("transaction-id"),
+        transactionId: "transaction-id",
         status: PaymentStatus.paid,
         issueDate: new Date("2023-01-03T00:00:00.000Z"),
         dueDate: new Date("2023-01-04T00:00:00.000Z"),
@@ -290,52 +270,5 @@ describe("InvoiceMapper", () => {
     const invoiceModel = invoiceMapper.toPersistence(invoice);
 
     expect(invoiceModel.paymentInfo).toBeNull();
-  });
-
-  it("should handle null paymentInfo when mapping InvoiceModel to Invoice entity", () => {
-    const invoiceModel: InvoiceModel = {
-      id: "invoice-id",
-      createdAt: Timestamp.fromDate(new Date("2023-01-01T00:00:00.000Z")),
-      updatedAt: Timestamp.fromDate(new Date("2023-01-02T00:00:00.000Z")),
-      orderId: "order-id",
-      accountId: "account-id",
-      customerId: "customer-id",
-      transactionId: "transaction-id",
-      status: "paid",
-      issueDate: Timestamp.fromDate(new Date("2023-01-03T00:00:00.000Z")),
-      dueDate: Timestamp.fromDate(new Date("2023-01-04T00:00:00.000Z")),
-      orderDate: Timestamp.fromDate(new Date("2023-01-05T00:00:00.000Z")),
-      customer: {
-        name: "customer",
-        address: null,
-        email: null,
-        phone: null,
-      },
-      paymentInfo: null,
-      shipmentMethod: "electronic",
-      shipmentAddress: "address",
-      lineItems: [
-        {
-          sku: "sku-123",
-          productId: "product-id",
-          quantity: 1,
-          productName: {en: "product"},
-          productPrice: {
-            amount: 100,
-            currency: {
-              name: "USD",
-              base: null,
-              digits: null,
-              symbol: null,
-            }
-          }
-        }
-      ],
-      discounts: [],
-    };
-
-    const invoice = invoiceMapper.toDomain(invoiceModel);
-
-    expect(invoice.props.paymentInfo).toBeNull();
   });
 });

@@ -15,7 +15,5 @@ export interface OrderModel extends ModelBase, ObjectLiteral {
   customer: CustomerInfoProps;
   status: OrderStatusUnion;
   userInfo: Record<string, any> | null;
-  transactions: string[];
-  paymentStatuses: string[];
   invoiceId: string | null;
 }

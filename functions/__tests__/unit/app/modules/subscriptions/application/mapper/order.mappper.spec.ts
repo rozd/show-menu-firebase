@@ -27,9 +27,6 @@ import {
   OrderStatus
 } from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
 import {
-  PaymentTransactionId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/payment-transaction.entity";
-import {
   InvoiceId
 } from "../../../../../../../src/app/modules/subscriptions/domain/entity/invoice.entity";
 import {Timestamp} from "firebase-admin/firestore";
@@ -64,8 +61,6 @@ describe("OrderMapper", () => {
         customer: new CustomerInfo({ name: "customer", email: "customer@example.com", phone: "+1234", address: "address" }),
         status: OrderStatus.created,
         userData: null,
-        transactions: [new PaymentTransactionId("transaction-id")],
-        updates: [new PaymentTransactionId("update-id")],
         invoiceId: new InvoiceId("invoice-id")
       }
     });
@@ -93,7 +88,6 @@ describe("OrderMapper", () => {
       customer: { name: "customer", email: "customer@example.com", phone: "+1234", address: "address" },
       status: "created",
       userInfo: null,
-      transactions: ["transaction-id"],
       paymentStatuses: ["update-id"],
       invoiceId: "invoice-id"
     });
@@ -152,8 +146,6 @@ describe("OrderMapper", () => {
     expect(order.props.customer.email).toBe("customer@example.com");
     expect(order.props.status).toBe(OrderStatus.created);
     expect(order.props.userData).toEqual({});
-    expect(order.props.transactions[0].value).toBe("transaction-id");
-    expect(order.props.updates[0].value).toBe("update-id");
     expect(order.props.invoiceId?.value).toBe("invoice-id");
   });
 
@@ -178,8 +170,6 @@ describe("OrderMapper", () => {
         customer: new CustomerInfo({ name: "customer", email: "customer@example.com", phone: "+1234", address: "address" }),
         status: OrderStatus.created,
         userData: {},
-        transactions: [new PaymentTransactionId("transaction-id")],
-        updates: [new PaymentTransactionId("update-id")],
         invoiceId: null
       }
     });

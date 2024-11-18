@@ -8,7 +8,6 @@ import {SubscriptionInfo} from "../vo/subscription-info.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
 import {error} from "firebase-functions/logger";
-import {PaymentStatusUpdate} from "./payment-status-update.entity";
 import {PaymentStatus} from "../vo/payment-status.enum";
 import {Currency} from "../vo/currency.vo";
 import {OrderProduct} from "../vo/order-product.vo";
@@ -38,7 +37,6 @@ export class Invoice extends Entity<InvoiceProps> {
         orderDate: order.createdAt,
         shipment: order.shipment,
         customer: order.customer,
-        paymentInfo: null,
         dueDate: null,
         transactionId: null
       }
@@ -135,20 +133,6 @@ export class Invoice extends Entity<InvoiceProps> {
       });
     }
     return null;
-  }
-
-  // MARK: Update from Payment Status
-
-  updateWithPaymentStatusUpdate(update: PaymentStatusUpdate): void {
-    this.setStatus(update.status);
-    this._props.transactionId = update.transactionId;
-    this._props.paymentInfo = update.paymentInfo;
-  }
-
-  // MARK: Cancel
-
-  cancel() {
-    this.setStatus(PaymentStatus.cancelled);
   }
 
   // MARK: Validation
