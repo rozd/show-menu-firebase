@@ -5,7 +5,7 @@ import {
 } from "../../../domain/type/checkout-session.type";
 import {
   InvoiceId
-} from "../../../../subscriptions/domain/entity/invoice.entity";
+} from "../../../domain/entity/invoice.entity";
 
 export function mapCheckoutSessionFromLiqPayToApplication(
   session: liqpay.CheckoutSession,

@@ -4,7 +4,7 @@ import {randomUUID} from "crypto";
 import {Order, OrderId} from "./order.entity";
 import {PaymentAction} from "../vo/payment-action.enum";
 import {PlanOrderProduct} from "../vo/plan-order-product.vo";
-import {SubscriptionInfo} from "../vo/subscription-info.vo";
+import {SubscriptionInfo} from "../../../subscriptions/domain/vo/subscription-info.vo";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {FiniteStateMachine} from "../../../../../lib/fsm/finite-state-machine";
 import {error} from "firebase-functions/logger";

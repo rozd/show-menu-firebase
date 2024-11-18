@@ -1,7 +1,7 @@
-import {FetchOrderContract} from "../repository/order.contracts";
+import {FetchOrderContract} from "../../../purchases/domain/repository/order.contracts";
 import {SaveSubscriptionContract} from "../repository/subscription.contracts";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {OrderId} from "../entity/order.entity";
+import {OrderId} from "../../../purchases/domain/entity/order.entity";
 import {Subscription} from "../entity/subscription.entity";
 import {
   FetchPlanContract
@@ -10,8 +10,8 @@ import {
   ConflictException,
   NotFoundException
 } from "../../../../../lib/exceptions";
-import {OrderStatus} from "../vo/order-status.enum";
-import {PlanOrderProduct} from "../vo/plan-order-product.vo";
+import {OrderStatus} from "../../../purchases/domain/vo/order-status.enum";
+import {PlanOrderProduct} from "../../../purchases/domain/vo/plan-order-product.vo";
 import {addDuration} from "../vo/subscription-duration.enum";
 import {
   DomainEventRegistry

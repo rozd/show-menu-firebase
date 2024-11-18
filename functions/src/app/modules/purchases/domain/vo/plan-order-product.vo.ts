@@ -1,5 +1,5 @@
 import {OrderProduct, OrderProductProps} from "./order-product.vo";
-import {SubscriptionDuration} from "./subscription-duration.enum";
+import {SubscriptionDuration} from "../../../subscriptions/domain/vo/subscription-duration.enum";
 import {Plan} from "../../../plans/domain/entity/plan.entity";
 import {PlanPrice} from "../../../plans/domain/vo/plan-price.vo";
 

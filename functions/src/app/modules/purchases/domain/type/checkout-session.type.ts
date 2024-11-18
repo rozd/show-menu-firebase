@@ -1,4 +1,4 @@
-import {InvoiceId} from "../../../subscriptions/domain/entity/invoice.entity";
+import {InvoiceId} from "../entity/invoice.entity";
 
 export enum CheckoutSessionStatus {
   pending = "pending",

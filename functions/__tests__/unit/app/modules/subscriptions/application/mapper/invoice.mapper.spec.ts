@@ -1,23 +1,23 @@
 import {
   InvoiceMapper
-} from "../../../../../../../src/app/modules/subscriptions/application/mapper/invoice.mapper";
+} from "../../../../../../../src/app/modules/purchases/application/mapper/invoice.mapper";
 import {
   Invoice,
   InvoiceId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/invoice.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/invoice.entity";
 import {
   PaymentStatus
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/payment-status.enum";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/payment-status.enum";
 import {
   ShipmentInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/shipment-info.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/shipment-info.vo";
 import {
   ShippingMethod
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/shipping-method.enum";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/shipping-method.enum";
 import {Timestamp} from "firebase-admin/firestore";
 import {
   InvoiceModel
-} from "../../../../../../../src/app/modules/subscriptions/infrastructure/model/invoice.model";
+} from "../../../../../../../src/app/modules/purchases/infrastructure/model/invoice.model";
 import {
   UserId
 } from "../../../../../../../src/app/modules/users/domain/entity/user.entity";
@@ -26,13 +26,13 @@ import {
 } from "../../../../../../../src/app/modules/accounts/domain/entity/account.entity";
 import {
   OrderId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/order.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/order.entity";
 import {
   CustomerInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/customer-info.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/customer-info.vo";
 import {
   OrderProduct
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-product.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/order-product.vo";
 
 describe("InvoiceMapper", () => {
   const invoiceMapper = new InvoiceMapper();

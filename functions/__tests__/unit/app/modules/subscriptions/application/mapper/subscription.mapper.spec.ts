@@ -17,7 +17,7 @@ import {
 } from "../../../../../../../src/app/modules/accounts/domain/entity/account.entity";
 import {
   OrderId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/order.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/order.entity";
 import {
   PlanId
 } from "../../../../../../../src/app/modules/plans/domain/entity/plan.entity";

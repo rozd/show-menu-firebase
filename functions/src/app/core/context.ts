@@ -67,23 +67,23 @@ import {
 } from "../modules/accounts/application/mapper/account.mapper";
 import {
   OrderMapper
-} from "../modules/subscriptions/application/mapper/order.mapper";
+} from "../modules/purchases/application/mapper/order.mapper";
 import {
   FirestoreOrderRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.order.repository";
+} from "../modules/purchases/infrastructure/repository/impl/firestore.order.repository";
 import {
   OrderService
-} from "../modules/subscriptions/infrastructure/service/order.service";
+} from "../modules/purchases/infrastructure/service/order.service";
 import {DomainEventType} from "./events/domain-event-type";
 import {
   FirestoreInvoiceRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.invoice.repository";
+} from "../modules/purchases/infrastructure/repository/impl/firestore.invoice.repository";
 import {
   InvoiceMapper
-} from "../modules/subscriptions/application/mapper/invoice.mapper";
+} from "../modules/purchases/application/mapper/invoice.mapper";
 import {
   InvoiceService
-} from "../modules/subscriptions/infrastructure/service/invoice.service";
+} from "../modules/purchases/infrastructure/service/invoice.service";
 import {Mapper} from "../../lib/ddd/mapper/mapper.interface";
 import {Account} from "../modules/accounts/domain/entity/account.entity";
 import {
@@ -109,18 +109,18 @@ import {
 } from "../modules/plans/infrastructure/repository/plan.repository";
 import {
   InvoiceModel
-} from "../modules/subscriptions/infrastructure/model/invoice.model";
-import {Invoice} from "../modules/subscriptions/domain/entity/invoice.entity";
+} from "../modules/purchases/infrastructure/model/invoice.model";
+import {Invoice} from "../modules/purchases/domain/entity/invoice.entity";
 import {
   InvoiceRepository
-} from "../modules/subscriptions/infrastructure/repository/invoice.repository";
+} from "../modules/purchases/infrastructure/repository/invoice.repository";
 import {
   OrderModel
-} from "../modules/subscriptions/infrastructure/model/order.model";
-import {Order} from "../modules/subscriptions/domain/entity/order.entity";
+} from "../modules/purchases/infrastructure/model/order.model";
+import {Order} from "../modules/purchases/domain/entity/order.entity";
 import {
   OrderRepository
-} from "../modules/subscriptions/infrastructure/repository/order.repository";
+} from "../modules/purchases/infrastructure/repository/order.repository";
 import {
   accountMapper,
   broker,

@@ -31,10 +31,10 @@ import {
 import {aSilverMonthPlan} from "../../../utils/data/test.data";
 import {
   OrderStatus
-} from "../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
+} from "../../../../src/app/modules/purchases/domain/vo/order-status.enum";
 import {
   PaymentStatus
-} from "../../../../src/app/modules/subscriptions/domain/vo/payment-status.enum";
+} from "../../../../src/app/modules/purchases/domain/vo/payment-status.enum";
 
 describe("Cancel Purchase", () => {
   let user: UserWithIdToken;

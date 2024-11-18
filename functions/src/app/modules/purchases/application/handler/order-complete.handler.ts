@@ -3,7 +3,7 @@ import {
 } from "../../../../../lib/ddd/events/domain-event-handler.contract";
 import {
   ActivateSubscriptionUseCase
-} from "../../domain/usecase/activate-subscription.usecase";
+} from "../../../subscriptions/domain/usecase/activate-subscription.usecase";
 import {error, log} from "firebase-functions/logger";
 import {OrderCompletedEvent} from "../../domain/event/order-completed.event";
 import {Handler} from "../../../../../lib/ddd/commands/handler.base";

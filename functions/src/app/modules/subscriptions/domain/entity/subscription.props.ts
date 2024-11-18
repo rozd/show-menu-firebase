@@ -1,7 +1,7 @@
 import {PlanId} from "../../../plans/domain/entity/plan.entity";
 import {SubscriptionStatus} from "../vo/subscription-status";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {OrderId} from "./order.entity";
+import {OrderId} from "../../../purchases/domain/entity/order.entity";
 
 export interface SubscriptionProps {
   planId: PlanId;

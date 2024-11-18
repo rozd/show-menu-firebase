@@ -29,10 +29,10 @@ import {
 } from "../../../steps/i.purchase-subscription.step";
 import {
   OrderStatus
-} from "../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
+} from "../../../../src/app/modules/purchases/domain/vo/order-status.enum";
 import {
   PaymentStatus
-} from "../../../../src/app/modules/subscriptions/domain/vo/payment-status.enum";
+} from "../../../../src/app/modules/purchases/domain/vo/payment-status.enum";
 import {
   CheckoutSessionStatus
 } from "../../../../src/app/modules/purchases/domain/type/checkout-session.type";

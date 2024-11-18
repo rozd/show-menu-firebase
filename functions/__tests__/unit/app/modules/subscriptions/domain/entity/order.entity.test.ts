@@ -1,6 +1,6 @@
 import {
   CreateOrderProps
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/order.props";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/order.props";
 import {
   AccountId
 } from "../../../../../../../src/app/modules/accounts/domain/entity/account.entity";
@@ -9,28 +9,28 @@ import {
 } from "../../../../../../../src/app/modules/users/domain/entity/user.entity";
 import {
   ShipmentInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/shipment-info.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/shipment-info.vo";
 import {
   ShippingMethod
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/shipping-method.enum";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/shipping-method.enum";
 import {
   CustomerInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/customer-info.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/customer-info.vo";
 import {
   OrderProduct
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-product.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/order-product.vo";
 import {
   Price
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/price.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/price.vo";
 import {
   Order
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/order.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/order.entity";
 import {
   OrderStatus
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/order-status.enum";
 import {
   Currency
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/currency.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/currency.vo";
 
 describe("Order", () => {
 

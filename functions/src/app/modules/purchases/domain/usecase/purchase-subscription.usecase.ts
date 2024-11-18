@@ -3,15 +3,15 @@ import {
   ConflictException,
   NotFoundException
 } from "../../../../../lib/exceptions";
-import {Order} from "../../../subscriptions/domain/entity/order.entity";
+import {Order} from "../entity/order.entity";
 import {
   PlanOrderProduct
-} from "../../../subscriptions/domain/vo/plan-order-product.vo";
-import {ShipmentInfo} from "../../../subscriptions/domain/vo/shipment-info.vo";
+} from "../vo/plan-order-product.vo";
+import {ShipmentInfo} from "../vo/shipment-info.vo";
 import {
   ShippingMethod
-} from "../../../subscriptions/domain/vo/shipping-method.enum";
-import {CustomerInfo} from "../../../subscriptions/domain/vo/customer-info.vo";
+} from "../vo/shipping-method.enum";
+import {CustomerInfo} from "../vo/customer-info.vo";
 import {
   FetchAccountContract
 } from "../../../accounts/domain/repository/account.contracts";
@@ -20,9 +20,9 @@ import {
 } from "../../../plans/domain/repository/plans.contracts";
 import {
   SaveOrderContract
-} from "../../../subscriptions/domain/repository/order.contracts";
+} from "../repository/order.contracts";
 import {PaymentGateway} from "../../infrastructure/service/payment-gateway";
-import {Invoice} from "../../../subscriptions/domain/entity/invoice.entity";
+import {Invoice} from "../entity/invoice.entity";
 import {
   DomainEventRegistry
 } from "../../../../../lib/ddd/events/domain-event-registry";
@@ -32,7 +32,7 @@ import {
 } from "../../../users/domain/repository/user.contracts";
 import {
   SaveInvoiceContract
-} from "../../../subscriptions/domain/repository/invoice.contracts";
+} from "../repository/invoice.contracts";
 
 export class PurchaseSubscriptionUseCase {
   constructor(

@@ -1,5 +1,5 @@
 import {IsNumber, IsPositive, IsString, MinLength} from "class-validator";
-import {PriceProps} from "../../subscriptions/domain/vo/price.vo";
+import {PriceProps} from "../../purchases/domain/vo/price.vo";
 
 export class PriceDTO {
   @IsString()

@@ -2,14 +2,14 @@ import {PaymentGateway} from "../payment-gateway";
 import {
   Invoice,
   InvoiceId
-} from "../../../../subscriptions/domain/entity/invoice.entity";
+} from "../../../domain/entity/invoice.entity";
 import {CheckoutSession} from "../../../domain/type/checkout-session.type";
 import {FirestoreLiqPayClient} from "firestore-liqpay-node-client";
 import {mapCheckoutSessionFromLiqPayToApplication} from "./liqpay.mapping";
 import {Mapper} from "../../../../../../lib/ddd/mapper/mapper.interface";
 import {
   InvoiceModel
-} from "../../../../subscriptions/infrastructure/model/invoice.model";
+} from "../../model/invoice.model";
 
 export class LiqPayPaymentGateway implements PaymentGateway {
 

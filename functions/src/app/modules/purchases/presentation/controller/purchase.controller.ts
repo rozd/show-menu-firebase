@@ -4,7 +4,7 @@ import {woopsify} from "../../../../core/exceptions/woopsify";
 import {
   CancelPurchaseCommand
 } from "../../application/command/cancel-purchase.command";
-import {InvoiceId} from "../../../subscriptions/domain/entity/invoice.entity";
+import {InvoiceId} from "../../domain/entity/invoice.entity";
 import {log} from "firebase-functions/logger";
 import {UserId} from "../../../users/domain/entity/user.entity";
 import {

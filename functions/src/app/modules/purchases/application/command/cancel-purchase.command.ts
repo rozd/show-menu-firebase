@@ -4,7 +4,7 @@ import {
   toInternalServerErrorExceptionIfUnknown
 } from "../../../../core/exceptions/exceptions";
 import {Command} from "../../../../../lib/ddd/commands/command.base";
-import {InvoiceId} from "../../../subscriptions/domain/entity/invoice.entity";
+import {InvoiceId} from "../../domain/entity/invoice.entity";
 import {
   CancelPurchaseUseCase
 } from "../../domain/usecase/cancel-purchase.usecase";

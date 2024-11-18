@@ -7,7 +7,7 @@ import {SubscriptionModel} from "../../infrastructure/model/subscription.model";
 import {Timestamp} from "firebase-admin/firestore";
 import {SubscriptionStatus} from "../../domain/vo/subscription-status";
 import {PlanId} from "../../../plans/domain/entity/plan.entity";
-import {OrderId} from "../../domain/entity/order.entity";
+import {OrderId} from "../../../purchases/domain/entity/order.entity";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 
 export class SubscriptionMapper implements Mapper<Subscription, SubscriptionModel> {

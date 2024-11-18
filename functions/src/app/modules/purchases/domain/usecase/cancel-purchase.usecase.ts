@@ -1,14 +1,14 @@
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {InvoiceId} from "../../../subscriptions/domain/entity/invoice.entity";
+import {InvoiceId} from "../entity/invoice.entity";
 import {
   FetchOrderContract,
   UpdateOrderContract
-} from "../../../subscriptions/domain/repository/order.contracts";
+} from "../repository/order.contracts";
 import {PaymentGateway} from "../../infrastructure/service/payment-gateway";
 import {NotFoundException} from "../../../../../lib/exceptions";
 import {
   FetchInvoiceContract
-} from "../../../subscriptions/domain/repository/invoice.contracts";
+} from "../repository/invoice.contracts";
 import {
   DomainEventRegistry
 } from "../../../../../lib/ddd/events/domain-event-registry";

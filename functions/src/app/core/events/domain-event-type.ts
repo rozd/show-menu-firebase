@@ -7,7 +7,7 @@ import {
 } from "../../modules/plans/domain/event/feature.event-type";
 import {
   OrderEventType
-} from "../../modules/subscriptions/domain/event/order.event-type";
+} from "../../modules/purchases/domain/event/order.event-type";
 
 export type DomainEventType =
   "user.registered" | "user.delete" |

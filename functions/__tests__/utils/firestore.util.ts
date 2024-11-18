@@ -1,10 +1,10 @@
 import {admin} from "./app.util";
 import {
   OrderModel
-} from "../../src/app/modules/subscriptions/infrastructure/model/order.model";
+} from "../../src/app/modules/purchases/infrastructure/model/order.model";
 import {
   InvoiceModel
-} from "../../src/app/modules/subscriptions/infrastructure/model/invoice.model";
+} from "../../src/app/modules/purchases/infrastructure/model/invoice.model";
 import {
   SubscriptionStatus
 } from "../../src/app/modules/subscriptions/domain/vo/subscription-status";

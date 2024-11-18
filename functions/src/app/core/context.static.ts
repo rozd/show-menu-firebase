@@ -37,22 +37,22 @@ import {
 } from "../modules/accounts/application/mapper/account.mapper";
 import {
   OrderMapper
-} from "../modules/subscriptions/application/mapper/order.mapper";
+} from "../modules/purchases/application/mapper/order.mapper";
 import {
   FirestoreOrderRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.order.repository";
+} from "../modules/purchases/infrastructure/repository/impl/firestore.order.repository";
 import {
   OrderService
-} from "../modules/subscriptions/infrastructure/service/order.service";
+} from "../modules/purchases/infrastructure/service/order.service";
 import {
   FirestoreInvoiceRepository
-} from "../modules/subscriptions/infrastructure/repository/impl/firestore.invoice.repository";
+} from "../modules/purchases/infrastructure/repository/impl/firestore.invoice.repository";
 import {
   InvoiceMapper
-} from "../modules/subscriptions/application/mapper/invoice.mapper";
+} from "../modules/purchases/application/mapper/invoice.mapper";
 import {
   InvoiceService
-} from "../modules/subscriptions/infrastructure/service/invoice.service";
+} from "../modules/purchases/infrastructure/service/invoice.service";
 import {
   SubscriptionMapper
 } from "../modules/subscriptions/application/mapper/subscription.mapper";

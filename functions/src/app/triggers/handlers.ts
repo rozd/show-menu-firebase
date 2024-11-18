@@ -28,10 +28,10 @@ import context from "../core/context";
 import {
   OrderCompletedEvent,
   OrderCompletedEventPayload
-} from "../modules/subscriptions/domain/event/order-completed.event";
+} from "../modules/purchases/domain/event/order-completed.event";
 import {
   OrderCompleteHandler
-} from "../modules/subscriptions/application/handler/order-complete.handler";
+} from "../modules/purchases/application/handler/order-complete.handler";
 import {
   CheckExpiredSubscriptionsHandler
 } from "../modules/subscriptions/application/handler/check-expired-subscriptions.handler";

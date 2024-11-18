@@ -1,7 +1,7 @@
 import {
   Invoice,
   InvoiceId
-} from "../../../subscriptions/domain/entity/invoice.entity";
+} from "../../domain/entity/invoice.entity";
 import {CheckoutSession} from "../../domain/type/checkout-session.type";
 
 export interface PaymentGateway {
