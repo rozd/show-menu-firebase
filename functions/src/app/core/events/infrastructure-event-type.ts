@@ -1,5 +1,6 @@
 export type InfrastructureEventType =
   "user.created" | "user.deleted" |
-  "payment-status.updated" |
+  "payment-status.added" |
+  "checkout-session.updated" |
   "subscription.check-expired";
 

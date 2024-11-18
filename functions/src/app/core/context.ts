@@ -202,6 +202,18 @@ import {
 import {
   RegisterAdminUseCase
 } from "../modules/users/domain/usecase/register-admin.usecase";
+import {
+  UpdateOrderWithCheckoutSessionUseCase
+} from "../modules/purchases/domain/usecase/update-order-with-checkout-session.usecase";
+import {
+  UpdateInvoiceWithPaymentStatusUseCase
+} from "../modules/purchases/domain/usecase/update-invoice-with-payment-status.usecase";
+import {
+  SuspendSubscriptionUseCase
+} from "../modules/subscriptions/domain/usecase/suspend-subscription.usecase";
+import {
+  CancelSubscriptionUseCase
+} from "../modules/subscriptions/domain/usecase/cancel-subscription.usecase";
 
 export interface Container {
   firestoreLiqPayClient: FirestoreLiqPayClient;
@@ -252,12 +264,16 @@ export interface Container {
   paymentGateway: PaymentGateway;
   purchaseSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => PurchaseSubscriptionUseCase;
   cancelPurchaseUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CancelPurchaseUseCase;
+  updateOrderWithCheckoutSessionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => UpdateOrderWithCheckoutSessionUseCase;
+  updateInvoiceWithPaymentStatusUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => UpdateInvoiceWithPaymentStatusUseCase;
 
   subscriptionMapper: Mapper<Subscription, SubscriptionModel>;
   subscriptionRepository: SubscriptionRepository;
   subscriptionServiceFactory: (transaction: any) => SubscriptionService;
 
   activateSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => ActivateSubscriptionUseCase;
+  suspendSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => SuspendSubscriptionUseCase;
+  cancelSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CancelSubscriptionUseCase;
   checkExpiredSubscriptionsUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CheckExpiredSubscriptionsUseCase;
 
   registerUserUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterUserUseCase;
@@ -344,6 +360,8 @@ export default function (): Container {
 
   const purchaseSubscriptionUseCaseFactory = overridden.purchaseSubscriptionUseCaseFactory || statical.purchaseSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new PurchaseSubscriptionUseCase(accountServiceFactory(transaction), planServiceFactory(transaction), orderServiceFactory(transaction), userServiceFactory(transaction), invoiceServiceFactory(transaction), paymentGateway, registry));
   const cancelPurchaseUseCaseFactory = overridden.cancelPurchaseUseCaseFactory || statical.cancelPurchaseUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CancelPurchaseUseCase(orderServiceFactory(transaction), invoiceServiceFactory(transaction), paymentGateway, registry));
+  const updateOrderWithCheckoutSessionUseCaseFactory = overridden.updateOrderWithCheckoutSessionUseCaseFactory || statical.updateOrderWithCheckoutSessionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new UpdateOrderWithCheckoutSessionUseCase(orderServiceFactory(transaction), invoiceServiceFactory(transaction), registry));
+  const updateInvoiceWithPaymentStatusUseCaseFactory = overridden.updateInvoiceWithPaymentStatusUseCaseFactory || statical.updateInvoiceWithPaymentStatusUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new UpdateInvoiceWithPaymentStatusUseCase(invoiceServiceFactory(transaction), registry));
 
   // Subscription
 
@@ -351,8 +369,9 @@ export default function (): Container {
   const subscriptionRepository = overridden.subscriptionRepository || statical.subscriptionRepository || new FirestoreSubscriptionRepository(subscriptionMapper);
   const subscriptionServiceFactory = overridden.subscriptionServiceFactory || statical.subscriptionServiceFactory || ((transaction: any) => new SubscriptionService(subscriptionRepository, transaction));
 
-  const activateSubscriptionUseCaseFactory = overridden.activateSubscriptionUseCaseFactory || statical.activateSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new ActivateSubscriptionUseCase(orderServiceFactory(transaction), subscriptionServiceFactory(transaction), planServiceFactory(transaction), registry));
-
+  const activateSubscriptionUseCaseFactory = overridden.activateSubscriptionUseCaseFactory || statical.activateSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new ActivateSubscriptionUseCase(invoiceServiceFactory(transaction), orderServiceFactory(transaction), subscriptionServiceFactory(transaction), planServiceFactory(transaction), registry));
+  const suspendSubscriptionUseCaseFactory = overridden.suspendSubscriptionUseCaseFactory || statical.suspendSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new SuspendSubscriptionUseCase(invoiceServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
+  const cancelSubscriptionUseCaseFactory = overridden.cancelSubscriptionUseCaseFactory || statical.cancelSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CancelSubscriptionUseCase(invoiceServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
   const checkExpiredSubscriptionsUseCaseFactory = overridden.checkExpiredSubscriptionsUseCaseFactory || statical.checkExpiredSubscriptionsUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CheckExpiredSubscriptionsUseCase(accountServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
 
   // User
@@ -400,10 +419,14 @@ export default function (): Container {
     paymentGateway,
     purchaseSubscriptionUseCaseFactory: purchaseSubscriptionUseCaseFactory,
     cancelPurchaseUseCaseFactory: cancelPurchaseUseCaseFactory,
+    updateOrderWithCheckoutSessionUseCaseFactory: updateOrderWithCheckoutSessionUseCaseFactory,
+    updateInvoiceWithPaymentStatusUseCaseFactory: updateInvoiceWithPaymentStatusUseCaseFactory,
     subscriptionMapper,
     subscriptionRepository,
     subscriptionServiceFactory: subscriptionServiceFactory,
     activateSubscriptionUseCaseFactory: activateSubscriptionUseCaseFactory,
+    suspendSubscriptionUseCaseFactory: suspendSubscriptionUseCaseFactory,
+    cancelSubscriptionUseCaseFactory: cancelSubscriptionUseCaseFactory,
     checkExpiredSubscriptionsUseCaseFactory: checkExpiredSubscriptionsUseCaseFactory,
     registerUserUseCaseFactory: registerUserUseCaseFactory,
     registerAdminUseCaseFactory: registerAdminUseCaseFactory,

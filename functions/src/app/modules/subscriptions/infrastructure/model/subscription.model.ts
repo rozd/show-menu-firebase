@@ -10,4 +10,7 @@ export interface SubscriptionModel extends ModelBase, ObjectLiteral {
   status: SubscriptionStatusUnion;
   startedAt: Timestamp;
   expiresAt: Timestamp;
+
+  suspensionReason: string | null;
+  cancellationReason: string | null;
 }

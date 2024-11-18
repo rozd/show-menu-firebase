@@ -77,7 +77,7 @@ export class Invoice extends Entity<InvoiceProps> {
       },
     ]);
 
-  private setStatus(status: PaymentStatus): void {
+  setStatus(status: PaymentStatus): void {
     if (this.status === status) {
       return;
     }

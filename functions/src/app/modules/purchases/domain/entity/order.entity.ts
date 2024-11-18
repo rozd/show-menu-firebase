@@ -36,7 +36,6 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
       props: {
         ...props,
         status: OrderStatus.created,
-        transactions: [],
         invoiceId: null,
       }
     });
@@ -166,6 +165,26 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     return invoice;
   }
 
+  // MARK: Complete
+
+  public complete(invoiceId: InvoiceId): void {
+    if (invoiceId.value !== this.invoiceId?.value) {
+      throw new Error("Invoice does not belong to this order");
+    }
+
+    this.updateStatus(OrderStatus.completed);
+  }
+
+  // MARK: Fail
+
+  public fail(invoiceId: InvoiceId): void {
+    if (invoiceId.value !== this.invoiceId?.value) {
+      throw new Error("Invoice does not belong to this order");
+    }
+
+    this.updateStatus(OrderStatus.failed);
+  }
+
   // MARK: Cancel
 
   public cancel(invoiceId: InvoiceId): void {
@@ -174,11 +193,12 @@ export class Order extends AggregateRoot<OrderProps, OrderEventType> {
     }
 
     this.updateStatus(OrderStatus.cancelled);
+  }
 
-    this.addEvent(new OrderCancelledEvent({
-      orderId: this.id,
-      accountId: this.accountId,
-    }));
+  // MARK: Refund
+
+  public refund(): void {
+    throw new Error("Not implemented");
   }
 
   // MARK: Validation

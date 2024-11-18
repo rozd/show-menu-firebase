@@ -4,14 +4,21 @@ import {
 } from "../../domain/entity/subscription.entity";
 import {
   FetchSubscriptionContract,
+  FindSubscriptionByOrderIdContract,
   FindSubscriptionsWithExpirationTimeBeforeContract,
   SaveSubscriptionContract,
   UpdateSubscriptionsContract
 } from "../../domain/repository/subscription.contracts";
 import {AccountId} from "../../../accounts/domain/entity/account.entity";
 import {SubscriptionRepository} from "../repository/subscription.repository";
+import {OrderId} from "../../../purchases/domain/entity/order.entity";
 
-export class SubscriptionService implements SaveSubscriptionContract, FetchSubscriptionContract, FindSubscriptionsWithExpirationTimeBeforeContract, UpdateSubscriptionsContract {
+export class SubscriptionService implements
+  SaveSubscriptionContract,
+  FetchSubscriptionContract,
+  FindSubscriptionByOrderIdContract,
+  FindSubscriptionsWithExpirationTimeBeforeContract,
+  UpdateSubscriptionsContract {
 
   constructor(
     private readonly repository: SubscriptionRepository,
@@ -27,6 +34,14 @@ export class SubscriptionService implements SaveSubscriptionContract, FetchSubsc
       subscription.accountId,
       this.transaction,
     );
+  }
+
+  async findSubscriptionByOrderId(
+    accountId: AccountId,
+    orderId: OrderId,
+  ): Promise<Subscription | null> {
+    const result = await this.repository.findByField("orderId", "==", orderId.value, accountId);
+    return result.length ? result[0] : null;
   }
 
   async fetchSubscription(
@@ -67,4 +82,5 @@ export class SubscriptionService implements SaveSubscriptionContract, FetchSubsc
       );
     }
   }
+
 }

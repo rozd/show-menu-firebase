@@ -10,6 +10,9 @@ export interface SubscriptionProps {
   status: SubscriptionStatus;
   startedAt: Date;
   expiresAt: Date;
+
+  suspensionReason: string | null;
+  cancellationReason: string | null;
 }
 
-export type CreateSubscriptionProps = Omit<SubscriptionProps, "status">;
+export type CreateSubscriptionProps = Omit<SubscriptionProps, "status" | "suspensionReason" | "cancellationReason">;

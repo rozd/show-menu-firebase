@@ -23,6 +23,8 @@ export class SubscriptionMapper implements Mapper<Subscription, SubscriptionMode
       status: entity.props.status,
       startedAt: Timestamp.fromDate(entity.props.startedAt),
       expiresAt: Timestamp.fromDate(entity.props.expiresAt),
+      suspensionReason: entity.props.suspensionReason,
+      cancellationReason: entity.props.cancellationReason
     };
   }
 
@@ -38,6 +40,8 @@ export class SubscriptionMapper implements Mapper<Subscription, SubscriptionMode
         status: SubscriptionStatus[model.status],
         startedAt: model.startedAt.toDate(),
         expiresAt: model.expiresAt.toDate(),
+        suspensionReason: model.suspensionReason,
+        cancellationReason: model.cancellationReason
       },
     });
   }
