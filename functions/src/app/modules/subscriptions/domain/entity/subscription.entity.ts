@@ -15,6 +15,13 @@ import {
 } from "../event/subscription-cancelled.event";
 import {subDays} from "date-fns";
 import {SubscriptionExpiringEvent} from "../event/subscription-expiring.event";
+import {
+  addDuration,
+  SubscriptionDuration
+} from "../vo/subscription-duration.enum";
+import {
+  SubscriptionSuspendedEvent
+} from "../event/subscription-suspended.event";
 
 export class SubscriptionId extends EntityId {
   static create(): SubscriptionId {
@@ -30,6 +37,8 @@ export class Subscription extends AggregateRoot<SubscriptionProps, SubscriptionE
       props: {
         ...props,
         status: SubscriptionStatus.active,
+        suspensionReason: null,
+        cancellationReason: null,
       },
     });
     sub.addEvent(new SubscriptionActivatedEvent({subscriptionId: sub.id}));
@@ -63,6 +72,27 @@ export class Subscription extends AggregateRoot<SubscriptionProps, SubscriptionE
     },
     {
       source: SubscriptionStatus.active,
+      target: SubscriptionStatus.suspended,
+      action: () => this.addEvent(new SubscriptionSuspendedEvent({
+        subscriptionId: this.id,
+      }))
+    },
+    {
+      source: SubscriptionStatus.suspended,
+      target: SubscriptionStatus.active,
+      action: () => this.addEvent(new SubscriptionActivatedEvent({
+        subscriptionId: this.id,
+      }))
+    },
+    {
+      source: SubscriptionStatus.active,
+      target: SubscriptionStatus.cancelled,
+      action: () => this.addEvent(new SubscriptionCancelledEvent({
+        subscriptionId: this.id,
+      }))
+    },
+    {
+      source: SubscriptionStatus.suspended,
       target: SubscriptionStatus.cancelled,
       action: () => this.addEvent(new SubscriptionCancelledEvent({
         subscriptionId: this.id,
@@ -80,6 +110,30 @@ export class Subscription extends AggregateRoot<SubscriptionProps, SubscriptionE
     } catch (e) {
 
     }
+  }
+
+  // MARK: Activation
+
+  activate(duration: SubscriptionDuration): void {
+    this.updateStatus(SubscriptionStatus.active);
+    this.props.expiresAt = addDuration(new Date(), duration);
+    this.props.suspensionReason = null;
+    this.props.cancellationReason = null;
+  }
+
+  // MARK: Suspension
+
+  suspend(reason: string) {
+    this.updateStatus(SubscriptionStatus.suspended);
+    this.props.suspensionReason = reason;
+  }
+
+  // MARK: Cancellation
+
+  cancel(reason: string) {
+    this.updateStatus(SubscriptionStatus.cancelled);
+    this.props.cancellationReason = reason;
+
   }
 
   // MARK: Expiration

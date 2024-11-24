@@ -2,13 +2,13 @@ import * as request from "supertest";
 import app from "../../src/app";
 import {
   PurchaseSubscriptionRequest
-} from "../../src/app/modules/subscriptions/application/dto/purchase-subscription.request.dto";
+} from "../../src/app/modules/purchases/application/dto/purchase-subscription.request.dto";
 import {
   PlanPriceDTO
 } from "../../src/app/modules/plans/application/dto/plan-price.dto";
 import {
   PriceDTO
-} from "../../src/app/modules/subscriptions/application/dto/price.dto";
+} from "../../src/app/modules/shared/dto/price.dto";
 import {UserWithIdToken} from "../utils/users.testing-util";
 import {getAccountWhereUserIsOwner} from "../utils/firestore.util";
 

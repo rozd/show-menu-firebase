@@ -1,13 +1,12 @@
 import {Router} from "express";
 
 import subscriptions from "../../../../subscriptions/presentation/route/v1";
-import sessions
-  from "../../../../orders/presentation/route/v1/checkout-session.route";
+import purchases from "../../../../purchases/presentation/route/v1";
 
 const router = Router();
 
 router.use("/:accountId/subscriptions", subscriptions);
 
-router.use("/:accountId/checkout-sessions", sessions);
+router.use("/:accountId/purchases", purchases);
 
 export default router;

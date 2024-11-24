@@ -1,40 +1,45 @@
-import {FetchOrderContract} from "../repository/order.contracts";
-import {SaveSubscriptionContract} from "../repository/subscription.contracts";
-import {AccountId} from "../../../accounts/domain/entity/account.entity";
-import {OrderId} from "../entity/order.entity";
+import {
+  FetchOrderContract
+} from "../../../purchases/domain/repository/order.contracts";
+import {
+  FindSubscriptionByOrderIdContract,
+  SaveSubscriptionContract
+} from "../repository/subscription.contracts";
 import {Subscription} from "../entity/subscription.entity";
 import {
   FetchPlanContract
 } from "../../../plans/domain/repository/plans.contracts";
+import {NotFoundException} from "../../../../../lib/exceptions";
 import {
-  ConflictException,
-  NotFoundException
-} from "../../../../../lib/exceptions";
-import {OrderStatus} from "../vo/order-status.enum";
-import {PlanOrderProduct} from "../vo/plan-order-product.vo";
+  PlanOrderProduct
+} from "../../../purchases/domain/vo/plan-order-product.vo";
 import {addDuration} from "../vo/subscription-duration.enum";
 import {
   DomainEventRegistry
 } from "../../../../../lib/ddd/events/domain-event-registry";
+import {InvoiceId} from "../../../purchases/domain/entity/invoice.entity";
+import {
+  FetchInvoiceContract
+} from "../../../purchases/domain/repository/invoice.contracts";
 
 export class ActivateSubscriptionUseCase {
   constructor(
+    private readonly invoices: FetchInvoiceContract,
     private readonly orders: FetchOrderContract,
-    private readonly subscriptions: SaveSubscriptionContract,
+    private readonly subscriptions: FindSubscriptionByOrderIdContract & SaveSubscriptionContract,
     private readonly plans: FetchPlanContract,
     private readonly registry: DomainEventRegistry<any>
   ) {}
 
-  async execute(
-    accountId: AccountId,
-    orderId: OrderId,
-  ): Promise<void> {
-    const order = await this.orders.fetchOrder(accountId, orderId);
+  async execute(invoiceId: InvoiceId): Promise<void> {
+    const invoice = await this.invoices.fetchInvoice(invoiceId);
+    if (!invoice) {
+      throw new NotFoundException("Invoice not found");
+    }
+
+    const order = await this.orders.fetchOrder(invoice.accountId, invoice.orderId);
     if (!order) {
       throw new NotFoundException("Order not found");
-    }
-    if (order.status !== OrderStatus.completed) {
-      throw new ConflictException("Order is not completed");
     }
 
     const product = order.products[0] as PlanOrderProduct;
@@ -49,13 +54,18 @@ export class ActivateSubscriptionUseCase {
 
     const now = new Date();
 
-    const subscription = Subscription.create({
-      accountId: accountId,
-      orderId: orderId,
+    const subscription = await this.subscriptions.findSubscriptionByOrderId(
+      invoice.accountId,
+      invoice.orderId,
+    ) ?? Subscription.create({
+      accountId: invoice.accountId,
+      orderId: invoice.orderId,
       planId: plan.id,
       startedAt: now,
       expiresAt: addDuration(now, product.duration),
-    });
+    })
+
+    subscription.activate(product.duration);
 
     await this.subscriptions.saveSubscription(subscription);
     this.registry.registerEvents(subscription.retrieveEvents());

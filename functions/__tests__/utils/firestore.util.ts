@@ -1,22 +1,17 @@
 import {admin} from "./app.util";
 import {
-  CheckoutSessionModel
-} from "../../src/app/modules/subscriptions/infrastructure/model/checkout-session.model";
-import {
   OrderModel
-} from "../../src/app/modules/subscriptions/infrastructure/model/order.model";
+} from "../../src/app/modules/purchases/infrastructure/model/order.model";
 import {
   InvoiceModel
-} from "../../src/app/modules/subscriptions/infrastructure/model/invoice.model";
-import {
-  PaymentTransactionModel
-} from "../../src/app/modules/subscriptions/infrastructure/model/payment-transaction.model";
+} from "../../src/app/modules/purchases/infrastructure/model/invoice.model";
 import {
   SubscriptionStatus
 } from "../../src/app/modules/subscriptions/domain/vo/subscription-status";
 import {
   SubscriptionModel
 } from "../../src/app/modules/subscriptions/infrastructure/model/subscription.model";
+import {CheckoutSession} from "firestore-liqpay-node-client";
 
 // MARK: - Account
 
@@ -42,15 +37,15 @@ export async function hasPendingCheckoutSessionForAccount(accountId: string): Pr
   return !snp.empty;
 }
 
-export async function getPendingCheckoutSessionForAccount(accountId: string): Promise<CheckoutSessionModel> {
+export async function getPendingCheckoutSessionForAccount(accountId: string): Promise<CheckoutSession> {
   const snp = await admin.firestore()
     .collection(`accounts/${accountId}/checkout-sessions`)
     .where("status", "==", "pending")
     .get();
-  return snp.docs[0].data() as CheckoutSessionModel;
+  return snp.docs[0].data() as CheckoutSession;
 }
 
-export async function getCheckoutSessionWithPaymentPageURL(accountId: string, paymentPageURL: string): Promise<CheckoutSessionModel | null> {
+export async function getCheckoutSessionWithPaymentPageURL(accountId: string, paymentPageURL: string): Promise<CheckoutSession | null> {
   const snp = await admin.firestore()
     .collection(`accounts/${accountId}/checkout-sessions`)
     .where("paymentPageURL", "==", paymentPageURL)
@@ -58,7 +53,7 @@ export async function getCheckoutSessionWithPaymentPageURL(accountId: string, pa
   if (snp.empty) {
     return null;
   }
-  return snp.docs[0].data() as CheckoutSessionModel;
+  return snp.docs[0].data() as CheckoutSession;
 }
 
 // MARK: - Order
@@ -93,7 +88,7 @@ export async function getPaymentTransaction(accountId: string, orderId:string, t
   const snp = await admin.firestore()
     .doc(`accounts/${accountId}/orders/${orderId}/transactions/${transactionId}`)
     .get();
-  return snp.data() as PaymentTransactionModel;
+  return snp.data();
 }
 
 // MARK: - Payment Status Updates

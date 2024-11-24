@@ -3,10 +3,8 @@ import app from "../../src/app";
 import {
   liqpaySubscriptionSuccessCallbackDataWith
 } from "../utils/data/payment-gateway.response";
-import {
-  LiqpayCrypto
-} from "../../src/app/modules/subscriptions/infrastructure/service/liqpay/liqpay-crypto";
 import {liqpayPrivateKey} from "../../src/app/core/config";
+import crypto from "node:crypto";
 
 export async function liqpaySendSubscriptionSuccess(
   invoiceId: string,
@@ -25,4 +23,22 @@ export async function liqpaySendSubscriptionSuccess(
       data,
       signature
     });
+}
+
+export class LiqpayCrypto {
+  constructor(
+    private readonly privateKey: string,
+  ) {}
+
+  encode(data: string): string {
+    const string = `${this.privateKey}${data}${this.privateKey}`;
+    const sha1 = crypto.createHash("sha1");
+    sha1.update(string);
+    return sha1.digest("base64");
+  }
+
+  verify(data: string, signature: string): boolean {
+    const encoded = this.encode(data);
+    return encoded === signature;
+  }
 }

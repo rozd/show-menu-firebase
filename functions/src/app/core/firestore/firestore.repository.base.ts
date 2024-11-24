@@ -4,7 +4,7 @@ import {
   PaginatedQueryParams,
   RepositoryBase
 } from "../../../lib/ddd/repository/repository.base";
-import {Mapper} from "../../../lib/ddd/mapper/mapper.interface";
+import {Enrich, Mapper} from "../../../lib/ddd/mapper/mapper.interface";
 import {ObjectLiteral} from "../../../lib/types/object-literal.type";
 import {Entity, EntityId} from "../../../lib/ddd/entity/entity";
 import {
@@ -14,16 +14,17 @@ import {
   WriteBatch
 } from "firebase-admin/firestore";
 
-type TransactionOrWriteBatch = Transaction | WriteBatch;
+type TransactionOrWriteBatch = Transaction | WriteBatch | undefined;
 
 export abstract class FirestoreRepositoryBase<
   EntityT extends Entity<any>,
   Model extends ObjectLiteral,
   Context,
-> implements RepositoryBase<EntityT, Context, TransactionOrWriteBatch> {
+  Enrichment = any,
+> implements RepositoryBase<EntityT, Context, TransactionOrWriteBatch, Enrichment> {
 
   constructor(
-    private readonly mapper: Mapper<EntityT, Model>
+    private readonly mapper: Mapper<EntityT, Model, any, Enrichment>
   ) {}
 
   abstract collection(context: Context): string
@@ -47,8 +48,10 @@ export abstract class FirestoreRepositoryBase<
   ): Promise<void> {
     if (transaction instanceof Transaction) {
       return this.insertInTransaction(entity, context, transaction);
-    } else {
+    } else if (transaction instanceof WriteBatch) {
       return this.insertInBatch(entity, context, transaction);
+    } else {
+      return this.insertOutTransaction(entity, context);
     }
   }
 
@@ -80,6 +83,19 @@ export abstract class FirestoreRepositoryBase<
     }
   }
 
+  async insertOutTransaction(
+    entity: EntityT | EntityT[],
+    context: Context,
+  ): Promise<void> {
+    const entities = Array.isArray(entity) ? entity : [entity];
+    const db = this.firestore;
+    for (let entity of entities) {
+      const model = this.mapper.toPersistence(entity);
+      const doc = db.collection(this.collection(context)).doc(entity.id.value);
+      await doc.set(model);
+    }
+  }
+
   // update
 
   async update(
@@ -89,8 +105,10 @@ export abstract class FirestoreRepositoryBase<
   ): Promise<void> {
     if (transaction instanceof Transaction) {
       return this.updateInTransaction(entity, context, transaction);
-    } else {
+    } else if (transaction instanceof WriteBatch) {
       return this.updateInBatch(entity, context, transaction);
+    } else {
+      return this.updateOutTransaction(entity, context);
     }
   }
 
@@ -122,6 +140,19 @@ export abstract class FirestoreRepositoryBase<
     }
   }
 
+  async updateOutTransaction(
+    entity: EntityT | EntityT[],
+    context: Context,
+  ): Promise<void> {
+    const entities = Array.isArray(entity) ? entity : [entity];
+    const db = this.firestore;
+    for (let entity of entities) {
+      const model = this.mapper.toPersistence(entity);
+      const doc = db.collection(this.collection(context)).doc(entity.id.value);
+      await doc.set(model, { merge: true });
+    }
+  }
+
   // delete
 
   async delete(
@@ -131,8 +162,10 @@ export abstract class FirestoreRepositoryBase<
   ): Promise<void> {
     if (transaction instanceof Transaction) {
       return this.deleteInTransaction(entity, context, transaction);
-    } else {
+    } else if (transaction instanceof WriteBatch) {
       return this.deleteInBatch(entity, context, transaction);
+    } else {
+      return this.deleteOutTransaction(entity, context);
     }
   }
 
@@ -156,15 +189,25 @@ export abstract class FirestoreRepositoryBase<
     transaction.delete(doc);
   }
 
+  async deleteOutTransaction(
+    entity: EntityT,
+    context: Context,
+  ): Promise<void> {
+    const db = this.firestore;
+    const doc = db.collection(this.collection(context)).doc(entity.id.value);
+    await doc.delete();
+  }
+
   // fetch
 
   async fetch(
     id: EntityId,
     context: Context,
     transaction: TransactionOrWriteBatch,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT | null> {
     if (transaction instanceof Transaction) {
-      return this.fetchInTransaction(id, context, transaction);
+      return this.fetchInTransaction(id, context, transaction, enrich);
     }
     const db = this.firestore;
     const doc = db.collection(this.collection(context)).doc(id.value);
@@ -172,13 +215,14 @@ export abstract class FirestoreRepositoryBase<
     if (!snp.exists) {
       return null;
     }
-    return this.mapper.toDomain(snp.data() as Model);
+    return this.mapper.toDomain(snp.data() as Model, enrich);
   }
 
   async fetchInTransaction(
     id: EntityId,
     context: Context,
     transaction: Transaction,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT | null> {
     const db = this.firestore;
     const doc = db.collection(this.collection(context)).doc(id.value);
@@ -186,17 +230,18 @@ export abstract class FirestoreRepositoryBase<
     if (!snp.exists) {
       return null;
     }
-    return this.mapper.toDomain(snp.data() as Model);
+    return this.mapper.toDomain(snp.data() as Model, enrich);
   }
 
   // w/o transaction
 
   async fetchAll(
     context: Context,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT[]> {
     const db = this.firestore;
     const snp = await db.collection(this.collection(context)).get();
-    return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model));
+    return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model, enrich));
   }
 
   async fetchAllPaginated(
@@ -210,6 +255,7 @@ export abstract class FirestoreRepositoryBase<
     operator: WhereFilterOp,
     value: any,
     context: Context,
+    enrich?: Enrich<Enrichment>,
   ): Promise<EntityT[]> {
     value = value instanceof Date ? Timestamp.fromDate(value) : value;
     const db = this.firestore;
@@ -219,7 +265,7 @@ export abstract class FirestoreRepositoryBase<
     if (snp.empty) {
       return [];
     }
-    return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model));
+    return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model, enrich));
   }
 
 }

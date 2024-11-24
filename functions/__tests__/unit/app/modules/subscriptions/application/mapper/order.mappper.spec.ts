@@ -1,10 +1,10 @@
 import {
   Order,
   OrderId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/order.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/order.entity";
 import {
   OrderMapper
-} from "../../../../../../../src/app/modules/subscriptions/application/mapper/order.mapper";
+} from "../../../../../../../src/app/modules/purchases/application/mapper/order.mapper";
 import {
   AccountId
 } from "../../../../../../../src/app/modules/accounts/domain/entity/account.entity";
@@ -13,32 +13,29 @@ import {
 } from "../../../../../../../src/app/modules/users/domain/entity/user.entity";
 import {
   OrderProduct
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-product.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/order-product.vo";
 import {
   OrderDiscount
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-discount.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/order-discount.vo";
 import {
   ShipmentInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/shipment-info.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/shipment-info.vo";
 import {
   CustomerInfo
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/customer-info.vo";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/customer-info.vo";
 import {
   OrderStatus
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/order-status.enum";
-import {
-  PaymentTransactionId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/payment-transaction.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/order-status.enum";
 import {
   InvoiceId
-} from "../../../../../../../src/app/modules/subscriptions/domain/entity/invoice.entity";
+} from "../../../../../../../src/app/modules/purchases/domain/entity/invoice.entity";
 import {Timestamp} from "firebase-admin/firestore";
 import {
   OrderModel
-} from "../../../../../../../src/app/modules/subscriptions/infrastructure/model/order.model";
+} from "../../../../../../../src/app/modules/purchases/infrastructure/model/order.model";
 import {
   ShippingMethod
-} from "../../../../../../../src/app/modules/subscriptions/domain/vo/shipping-method.enum";
+} from "../../../../../../../src/app/modules/purchases/domain/vo/shipping-method.enum";
 
 describe("OrderMapper", () => {
   const orderMapper = new OrderMapper();
@@ -64,8 +61,6 @@ describe("OrderMapper", () => {
         customer: new CustomerInfo({ name: "customer", email: "customer@example.com", phone: "+1234", address: "address" }),
         status: OrderStatus.created,
         userData: null,
-        transactions: [new PaymentTransactionId("transaction-id")],
-        updates: [new PaymentTransactionId("update-id")],
         invoiceId: new InvoiceId("invoice-id")
       }
     });
@@ -93,7 +88,6 @@ describe("OrderMapper", () => {
       customer: { name: "customer", email: "customer@example.com", phone: "+1234", address: "address" },
       status: "created",
       userInfo: null,
-      transactions: ["transaction-id"],
       paymentStatuses: ["update-id"],
       invoiceId: "invoice-id"
     });
@@ -152,8 +146,6 @@ describe("OrderMapper", () => {
     expect(order.props.customer.email).toBe("customer@example.com");
     expect(order.props.status).toBe(OrderStatus.created);
     expect(order.props.userData).toEqual({});
-    expect(order.props.transactions[0].value).toBe("transaction-id");
-    expect(order.props.updates[0].value).toBe("update-id");
     expect(order.props.invoiceId?.value).toBe("invoice-id");
   });
 
@@ -178,8 +170,6 @@ describe("OrderMapper", () => {
         customer: new CustomerInfo({ name: "customer", email: "customer@example.com", phone: "+1234", address: "address" }),
         status: OrderStatus.created,
         userData: {},
-        transactions: [new PaymentTransactionId("transaction-id")],
-        updates: [new PaymentTransactionId("update-id")],
         invoiceId: null
       }
     });
