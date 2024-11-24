@@ -44,6 +44,14 @@ import * as subscriptions
 import {
   PaymentStatusAddedInfrastructureEvent
 } from "../modules/purchases/infrastructure/event/payment-status-added-infrastructure.event";
+import * as users
+  from "../modules/users/appllication/handler/account-created.handler";
+import * as permissions
+  from "../modules/permissions/application/handler/account-created.handler";
+import {
+  AccountCreatedInfrastructureEvent
+} from "../modules/accounts/infrastructure/event/account-created.infrastructure-event";
+
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
@@ -104,6 +112,17 @@ export function registerInfrastructureEventHandlers(
       )
       await purchasesPaymentStatusAddedHandler.handle(event as PaymentStatusAddedInfrastructureEvent);
       await subscriptionsPaymentStatusAddedHandler.handle(event as PaymentStatusAddedInfrastructureEvent);
+      break;
+    case "account.created":
+      const usersAccountCreatedHandler = new users.AccountCreatedHandler(
+        context().registerAccountUseCaseFactory,
+      )
+      const permissionsAccountCreatedHandler = new permissions.AccountCreatedHandler(
+        context().setInitialAccountPermissionsUseCaseFactory,
+      )
+      await usersAccountCreatedHandler.handle(event as AccountCreatedInfrastructureEvent);
+      await permissionsAccountCreatedHandler.handle(event as AccountCreatedInfrastructureEvent);
+      break;
     }
   });
 }

@@ -3,10 +3,7 @@ import {AccountProps} from "./account.props";
 import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {UserId} from "../../../users/domain/entity/user.entity";
-import {AccountUserAddedEvent} from "../event/account-user-added.event";
-import {AccountUserRemovedEvent} from "../event/account-user-removed.event";
 import {randomUUID} from "crypto";
-import {AccountCreatedEvent} from "../event/account-created.event";
 
 export class AccountId extends EntityId {
 
@@ -21,56 +18,24 @@ export class AccountId extends EntityId {
 
 export class Account extends AggregateRoot<AccountProps, DomainEventType> {
 
-  static create(ownerId: UserId) {
-    const account = new Account({
-      id: AccountId.create(),
-      props: {
-        userIds: [ownerId]
-      }
-    });
-    account.addEvent(new AccountCreatedEvent({
-      accountId: account.id.value
-    }));
-    account.addEvent(new AccountUserAddedEvent({
-      userId: ownerId.value,
-      accountId: account.id.value
-    }));
-    return account;
-  }
-
   get id(): AccountId {
     return this._id as AccountId;
   }
 
-  get userIds(): UserId[] {
-    return this.props.userIds;
+  get name(): string {
+    return this.props.name;
   }
 
-  addUser(userId: UserId) {
-    if (this.userIds.some(id => userId.value === id.value)) {
-      return;
-    }
-    this.userIds.push(userId);
-    this.addEvent(new AccountUserAddedEvent({
-      userId: userId.value,
-      accountId: this.id.value
-    }));
-  }
-
-  removeUser(userId: UserId): void {
-    if (this.userIds.none(id => userId.value !== id.value)) {
-      return;
-    }
-    this._props.userIds = this._props.userIds.filter(id => id.value !== userId.value);
-    this.addEvent(new AccountUserRemovedEvent({
-      userId: userId.value,
-      accountId: this.id.value
-    }));
+  get creator(): UserId {
+    return this.props.creator;
   }
 
   public validate(): void {
-    if (this.userIds.length === 0) {
-      throw new Error("Account must have at least one user");
+    if (this.name.length === 0) {
+      throw new Error("Account name is required");
+    }
+    if (!this.creator) {
+      throw new Error("Account creator is required");
     }
   }
 

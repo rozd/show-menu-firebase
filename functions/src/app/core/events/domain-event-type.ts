@@ -10,7 +10,7 @@ import {
 } from "../../modules/purchases/domain/event/order.event-type";
 
 export type DomainEventType =
-  "user.registered" | "user.delete" |
+  "user.registered" | "user.delete" | "user.account.added" | "user.account.removed" |
   "account.created" | "account.user.added" | "account.user.removed" |
   PlanEventType |
   FeatureEventType |

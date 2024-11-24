@@ -11,8 +11,8 @@ export class AccountMapper implements Mapper<Account, AccountModel> {
       id: entity.id.value,
       createdAt: Timestamp.fromDate(entity.createdAt),
       updatedAt: Timestamp.fromDate(entity.updatedAt),
-      accountId: entity.id.value,
-      userIds: entity.userIds.map(id => id.value),
+      name: entity.name,
+      creator: entity.creator.value
     };
   }
 
@@ -20,7 +20,8 @@ export class AccountMapper implements Mapper<Account, AccountModel> {
     return new Account({
       id: new AccountId(model.id),
       props: {
-        userIds: model.userIds.map(id => new UserId(id))
+        name: model.name,
+        creator: new UserId(model.creator),
       },
       createdAt: model.createdAt.toDate(),
       updatedAt: model.updatedAt.toDate(),

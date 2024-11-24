@@ -91,8 +91,8 @@ export const userMapper = new UserMapper();
 export const userRepository = new FirestoreUserRepository(userMapper);
 export const userRoleMapper = new UserRoleMapper();
 export const userRoleRepository = new FirestoreUserRoleRepository(userRoleMapper);
-export const userService = (transaction: any) => new UserService(userRepository, userRoleRepository, transaction);
-export const userRegisterService = (transaction: any) => new RegisterUserService(userRepository, userRoleRepository, transaction);
+export const userService = (transaction: any) => new UserService(userRepository, transaction);
+export const userRegisterService = (transaction: any) => new RegisterUserService(userRepository, transaction);
 export const adminService = (_: any) => new AdminService();
 
 // MARK: - Feature
@@ -122,3 +122,5 @@ export const orderService = (transaction: any) => new OrderService(orderReposito
 // MARK: - Subscription
 
 export const subscriptionMapper = new SubscriptionMapper()
+
+// TODO: remove services and repositories

@@ -13,6 +13,7 @@ export class UserMapper implements Mapper<User, UserModel, any, UserEnrichment> 
       email: entity.email,
       name: entity.profile.name,
       avatarURL: entity.profile.avatarURL,
+      accounts: entity.accounts.map(id => id.value),
       createdAt: Timestamp.fromDate(entity.createdAt),
       updatedAt: Timestamp.fromDate(entity.updatedAt),
     };
@@ -29,7 +30,7 @@ export class UserMapper implements Mapper<User, UserModel, any, UserEnrichment> 
           avatarURL: model.avatarURL
         },
         email: model.email,
-        roles: enrich("roles"),
+        accounts: model.accounts.map(id => new UserId(id))
       }
     });
   }

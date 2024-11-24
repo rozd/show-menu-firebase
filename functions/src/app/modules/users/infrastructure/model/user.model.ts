@@ -5,4 +5,5 @@ export interface UserModel extends ModelBase, ObjectLiteral {
   email: string | null;
   name: string | null;
   avatarURL: string | null;
+  accounts: string[];
 }

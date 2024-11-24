@@ -1,7 +1,5 @@
-import {AggregateRoot} from "../../../../../lib/ddd/entity/aggregate-root";
 import {LocalizedString} from "../../../shared/vo/localized-string.vo";
-import {DomainEventType} from "../../../../core/events/domain-event-type";
-import {EntityId} from "../../../../../lib/ddd/entity/entity";
+import {Entity, EntityId} from "../../../../../lib/ddd/entity/entity";
 import {Permission} from "./permission.entity";
 
 export enum RoleType {
@@ -38,7 +36,7 @@ export class RoleId extends EntityId {
   }
 }
 
-export class Role extends AggregateRoot<RoleProps, DomainEventType> {
+export class Role extends Entity<RoleProps> {
   get name(): LocalizedString {
     return this._props.name;
   }
