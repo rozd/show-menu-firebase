@@ -1,10 +1,7 @@
-import {CreateUserDTO} from "../dto/create-user.dto";
 import {User} from "../../domain/entity/user.entity";
+import {
+  RepositoryBase
+} from "../../../../../lib/ddd/repository/repository.base";
+import {UserEnrichment} from "../../appllication/mapper/user.mapper";
 
-export interface UserRepository {
-  createUser: (user: CreateUserDTO) => Promise<void>;
-  createInTransaction(
-    user: User,
-    transaction: any,
-  ): Promise<void>
-}
+export type UserRepository = RepositoryBase<User, null, any, UserEnrichment>

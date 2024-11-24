@@ -4,11 +4,21 @@ import {DomainEventType} from "../../../../core/events/domain-event-type";
 import {EntityId} from "../../../../../lib/ddd/entity/entity";
 import {Permission} from "./permission.entity";
 
-export type RoleType = "owner" | "admin" | "manager" | "staff";
+export enum RoleType {
+  owner = "owner",
+  admin = "admin",
+  manager = "manager",
+  staff = "staff",
+}
+export type RoleTypeUnion = keyof typeof RoleType;
 
 export class RoleId extends EntityId {
   constructor(type: RoleType) {
     super(type);
+  }
+
+  override get value(): RoleType {
+    return super.value as RoleType;
   }
 
   get isOwner(): boolean {

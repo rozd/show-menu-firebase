@@ -3,7 +3,6 @@ import {
 } from "../../lib/ddd/events/domain-event-dispatcher.contract";
 import {DomainEventType} from "../core/events/domain-event-type";
 
-import * as context from "../core/context";
 import {
   InfrastructureEventBroker
 } from "../../lib/ddd/events/infrastructure-event-broker.contract";
@@ -25,13 +24,37 @@ import {
 import {
   UserCreatedInfrastructureEvent
 } from "../modules/users/infrastructure/event/user-created.infrastructure-event";
+import context from "../core/context";
 import {
-  RegisterUserUseCase
-} from "../modules/users/domain/usecase/register-user-use.case";
+  CheckExpiredSubscriptionsHandler
+} from "../modules/subscriptions/application/handler/check-expired-subscriptions.handler";
+import {
+  CheckExpiredSubscriptionsInfrastructureEvent
+} from "../modules/subscriptions/infrastructure/event/check-expired-subscriptions.infrastructure-event";
+import {
+  CheckoutSessionUpdatedHandler
+} from "../modules/purchases/application/handler/checkout-session-updated.handler";
+import {
+  CheckoutSessionUpdatedInfrastructureEvent
+} from "../modules/purchases/infrastructure/event/checkout-session-updated.infrastructure-event";
+import * as purchases
+  from "../modules/purchases/application/handler/payment-status-added.handler";
+import * as subscriptions
+  from "../modules/subscriptions/application/handler/payment-status-added.handler";
+import {
+  PaymentStatusAddedInfrastructureEvent
+} from "../modules/purchases/infrastructure/event/payment-status-added-infrastructure.event";
 
 export default function registerDomainEventHandlers(
   dispatcher: DomainEventDispatcher<DomainEventType>,
 ) {
+  // dispatcher.addListener<OrderCompletedEventPayload>("order.completed", async event => {
+  //   const handler = new OrderCompleteHandler(
+  //     context().activateSubscriptionUseCaseFactory
+  //   );
+  //   await handler.handle(event as OrderCompletedEvent);
+  // });
+
   // dispatcher.addListener<UserSignupEventPayload>("user.signup", async event => {
   //   const handler = new UserSignupHandler(
   //     new CreateAccountOnUserSignupUseCase(
@@ -51,17 +74,36 @@ export function registerInfrastructureEventHandlers(
     switch (event.type) {
     case "user.created":
       const userCreatedHandler = new UserCreatedHandler(
-        new RegisterUserUseCase(
-          context.userRegisterService,
-          context.dispatcher as DomainEventDispatcher<DomainEventType>
-        )
+        context().registerUserUseCaseFactory,
+        context().registerAdminUseCaseFactory,
       )
       return userCreatedHandler.handle(event as UserCreatedInfrastructureEvent);
     case "user.deleted":
       const userDeletedHandler = new UserDeletedHandler(
-        new DeleteUserUsecase()
+        new DeleteUserUseCase()
       )
       return userDeletedHandler.handle(event as UserDeletedInfrastructureEvent);
+    case "subscription.check-expired":
+      const handler = new CheckExpiredSubscriptionsHandler(
+        context().checkExpiredSubscriptionsUseCaseFactory
+      )
+      return handler.handle(event as CheckExpiredSubscriptionsInfrastructureEvent);
+    case "checkout-session.updated":
+      const sessionUpdatedHandler = new CheckoutSessionUpdatedHandler(
+        context().updateOrderWithCheckoutSessionUseCaseFactory
+      )
+      return sessionUpdatedHandler.handle(event as CheckoutSessionUpdatedInfrastructureEvent);
+    case "payment-status.added":
+      const purchasesPaymentStatusAddedHandler = new purchases.PaymentStatusAddedHandler(
+        context().updateInvoiceWithPaymentStatusUseCaseFactory
+      )
+      const subscriptionsPaymentStatusAddedHandler = new subscriptions.PaymentStatusAddedHandler(
+        context().activateSubscriptionUseCaseFactory,
+        context().suspendSubscriptionUseCaseFactory,
+        context().cancelSubscriptionUseCaseFactory,
+      )
+      await purchasesPaymentStatusAddedHandler.handle(event as PaymentStatusAddedInfrastructureEvent);
+      await subscriptionsPaymentStatusAddedHandler.handle(event as PaymentStatusAddedInfrastructureEvent);
     }
   });
 }

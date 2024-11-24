@@ -1,0 +1,11 @@
+---
+title: Node
+---
+flowchart LR
+    Controller -- calls --> Command
+    Command -- calls --> UseCase
+    UseCase -- calls --> AggregateRoot
+    UseCase -- calls --> Contract
+    Contract -- calls --> UseCase
+
+

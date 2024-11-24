@@ -23,4 +23,6 @@ router.patch("/version", controller.version.bind(controller));
 router.put("/version", controller.version.bind(controller));
 router.delete("/version", controller.version.bind(controller));
 
+router.get("/environment", controller.environment.bind(controller));
+
 export default router;

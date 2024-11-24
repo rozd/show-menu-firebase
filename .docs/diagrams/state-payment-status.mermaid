@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> pending
+    pending --> paid
+    pending --> failed
+    pending --> canceled
+    canceled --> failed
+    canceled --> paid
+    failed --> [*]
+    paid --> refunded
+    refunded --> [*]
+    canceled --> [*]

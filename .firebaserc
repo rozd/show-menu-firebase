@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "show-menu-dev"
+  },
+  "targets": {},
+  "etags": {
+    "show-menu-dev": {
+      "extensionInstances": {
+        "firestore-liqpay-payments": "3ca520cabcbd8cd735d794d1c1f363d7006a90b5e69aa0e4f40993d22e0b58a6"
+      }
+    }
   }
 }

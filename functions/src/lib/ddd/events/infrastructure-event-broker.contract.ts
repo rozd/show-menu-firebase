@@ -18,10 +18,7 @@ export abstract class InfrastructureEventBroker {
 }
 
 export class Subscription {
-  constructor(
-    protected onCancel: () => void,
-  ) {
-  }
+  constructor(protected readonly onCancel: () => void) {}
 
   cancel(): void {
     this.onCancel();
@@ -30,14 +27,14 @@ export class Subscription {
 
 export class InfrastructureEventDispatcher {
 
-  dispatch<EventT extends InfrastructureEvent<InfrastructureEventType, any>>(
+  async dispatch<EventT extends InfrastructureEvent<InfrastructureEventType, any>>(
     event: EventT,
-  ): void {
+  ): Promise<void> {
     return this.onEvent ? this.onEvent(event) : undefined;
   }
 
-  protected onEvent: ((event: InfrastructureEvent<any, any>) => void) | null = null
-  setEventReceiver(onEvent: (event: InfrastructureEvent<any, any>) => void): void {
+  protected onEvent: ((event: InfrastructureEvent<any, any>) => Promise<void>) | null = null
+  setEventReceiver(onEvent: (event: InfrastructureEvent<any, any>) => Promise<void>): void {
     this.onEvent = onEvent;
   }
 

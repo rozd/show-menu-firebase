@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> created
+
+    created --> completed
+    created --> failed
+    created --> cancelled
+    cancelled --> completed
+    cancelled --> [*]
+    cancelled --> failed
+    completed --> refunded
+    refunded --> [*]
+    failed --> [*]

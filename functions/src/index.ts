@@ -6,15 +6,15 @@ import registerDomainEventHandlers, {
   registerInfrastructureEventHandlers
 } from "./app/triggers/handlers";
 import {registerInfrastructureEventTriggers} from "./app/triggers/triggers";
-import * as context from "./app/core/context";
+import context from "./app/core/context";
 
 logger.info("Initializing Firebase Admin SDK");
 admin.initializeApp();
 logger.info("Firebase Admin SDK initialized");
 
-registerDomainEventHandlers(context.dispatcher);
+registerDomainEventHandlers(context().dispatcher);
 
-registerInfrastructureEventHandlers(context.broker);
-export const triggers = registerInfrastructureEventTriggers(context.infrastructureDispatcher);
+registerInfrastructureEventHandlers(context().broker);
+export const triggers = registerInfrastructureEventTriggers(context().infrastructureDispatcher);
 
 export default onRequest({}, app);

@@ -1,23 +1,33 @@
-import {User} from "../../domain/entity/user.entity";
+import {User, UserId} from "../../domain/entity/user.entity";
 import {
   CreateUserContract
 } from "../../domain/repository/user-signup.contracts";
 import {UserRepository} from "../repository/user.repository";
-import {
-  TransactionManager
-} from "../../../../core/transactions/transaction.manager";
+import {UserRoleRepository} from "../repository/user-role.repository";
+import {FetchUserContract} from "../../domain/repository/user.contracts";
 
-export class UserService implements CreateUserContract {
+export class UserService implements CreateUserContract, FetchUserContract {
 
   constructor(
     private readonly repository: UserRepository,
-    private readonly transactions: TransactionManager,
+    private readonly rolesRepository: UserRoleRepository,
+    private readonly transaction: any,
   ) {
   }
 
   async createUser(user: User): Promise<void> {
-    return this.transactions.transaction(async (transaction) => {
-      await this.repository.createInTransaction(user, transaction)
+    await this.repository.insert(user, null, this.transaction);
+    await this.rolesRepository.insert(user.roles, user.id, this.transaction);
+  }
+
+  async fetchUser(userId: UserId): Promise<User | null> {
+    const roles = await this.rolesRepository.fetchAll(userId);
+    const user = await this.repository.fetch(userId, null, this.transaction, _ => {
+      return roles;
     });
+    if (!user) {
+      return null;
+    }
+    return user;
   }
 }

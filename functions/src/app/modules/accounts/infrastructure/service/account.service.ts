@@ -1,17 +1,30 @@
-import {Account} from "../../domain/entity/account.entity";
-import {CreateAccountContract} from "../../domain/repository/account.contracts";
+import {Account, AccountId} from "../../domain/entity/account.entity";
+import {
+  CreateAccountContract,
+  FetchAccountContract,
+  GetAccountsIdsContract
+} from "../../domain/repository/account.contracts";
 import {AccountRepository} from "../repository/account.repository";
-import {AccountMapper} from "../mapper/account.mapper";
 
-export class AccountService implements CreateAccountContract {
+export class AccountService implements
+  CreateAccountContract,
+  FetchAccountContract,
+  GetAccountsIdsContract {
   constructor(
-    private repository: AccountRepository
+    private readonly repository: AccountRepository,
+    private readonly transaction: any,
   ) {
   }
 
-  async create(account: Account): Promise<void> {
-    return this.repository.create(
-      AccountMapper.toCreateDTO(account)
-    )
+  accountIds(): Promise<AccountId[]> {
+    return this.repository.ids(null);
+  }
+
+  fetch(accountId: AccountId): Promise<Account | null> {
+    return this.repository.fetch(accountId, null, this.transaction);
+  }
+
+  async createAccount(account: Account): Promise<void> {
+    return this.repository.insert(account, null, this.transaction);
   }
 }

@@ -9,3 +9,6 @@ typings/
 node_modules/
 *.local
 /emulators.backup/
+
+firebase-export-**
+.env*
