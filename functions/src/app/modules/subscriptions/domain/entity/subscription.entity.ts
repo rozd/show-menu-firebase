@@ -116,23 +116,23 @@ export class Subscription extends AggregateRoot<SubscriptionProps, SubscriptionE
 
   activate(duration: SubscriptionDuration): void {
     this.updateStatus(SubscriptionStatus.active);
-    this.props.expiresAt = addDuration(new Date(), duration);
-    this.props.suspensionReason = null;
-    this.props.cancellationReason = null;
+    this._props.expiresAt = addDuration(new Date(), duration);
+    this._props.suspensionReason = null;
+    this._props.cancellationReason = null;
   }
 
   // MARK: Suspension
 
   suspend(reason: string) {
     this.updateStatus(SubscriptionStatus.suspended);
-    this.props.suspensionReason = reason;
+    this._props.suspensionReason = reason;
   }
 
   // MARK: Cancellation
 
   cancel(reason: string) {
     this.updateStatus(SubscriptionStatus.cancelled);
-    this.props.cancellationReason = reason;
+    this._props.cancellationReason = reason;
 
   }
 

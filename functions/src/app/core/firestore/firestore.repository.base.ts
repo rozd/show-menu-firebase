@@ -11,7 +11,8 @@ import {
   Timestamp,
   Transaction,
   WhereFilterOp,
-  WriteBatch
+  WriteBatch,
+  DocumentSnapshot
 } from "firebase-admin/firestore";
 
 type TransactionOrWriteBatch = Transaction | WriteBatch | undefined;
@@ -215,7 +216,7 @@ export abstract class FirestoreRepositoryBase<
     if (!snp.exists) {
       return null;
     }
-    return this.mapper.toDomain(snp.data() as Model, enrich);
+    return this.toDomain(snp, enrich);
   }
 
   async fetchInTransaction(
@@ -230,7 +231,7 @@ export abstract class FirestoreRepositoryBase<
     if (!snp.exists) {
       return null;
     }
-    return this.mapper.toDomain(snp.data() as Model, enrich);
+    return this.toDomain(snp, enrich);
   }
 
   // w/o transaction
@@ -268,4 +269,16 @@ export abstract class FirestoreRepositoryBase<
     return snp.docs.map(doc => this.mapper.toDomain(doc.data() as Model, enrich));
   }
 
+  // MARK: Serialization
+
+  toDomain(snapshot: DocumentSnapshot, enrich?: Enrich<Enrichment>): EntityT {
+    const data = snapshot.data();
+    return this.mapper.toDomain({
+      ...data,
+      createdAt: snapshot.createTime,
+      updatedAt: snapshot.updateTime
+    } as Model, enrich)
+  }
 }
+
+// TODO: introduce FirestoreDataConverter

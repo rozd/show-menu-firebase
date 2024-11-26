@@ -214,6 +214,21 @@ import {
 import {
   CancelSubscriptionUseCase
 } from "../modules/subscriptions/domain/usecase/cancel-subscription.usecase";
+import {
+  AccountPermissionRepository
+} from "../modules/permissions/infrastructure/repository/account-permission.repository";
+import {
+  AccountPermissionService
+} from "../modules/permissions/infrastructure/service/account-permission.service";
+import {
+  SetInitialAccountPermissionsUseCase
+} from "../modules/permissions/domain/usecase/set-initial-account-permissions.usecase";
+import {
+  FirestoreAccountPermissionRepository
+} from "../modules/permissions/infrastructure/repository/impl/firestore.account-permission.repository";
+import {
+  RegisterAccountUseCase
+} from "../modules/users/domain/usecase/register-account.usecase";
 
 export interface Container {
   firestoreLiqPayClient: FirestoreLiqPayClient;
@@ -224,9 +239,13 @@ export interface Container {
 
   unitOfWorkFactory: () => FirestoreUnitOfWork<DomainEventType>;
 
+  // account
+
   accountMapper: Mapper<Account, AccountModel>;
   accountRepository: AccountRepository;
   accountServiceFactory: (transaction: any) => AccountService;
+
+  // user
 
   userMapper: Mapper<User, UserModel>;
   userRoleMapper: Mapper<UserRole, UserRoleModel>;
@@ -235,6 +254,12 @@ export interface Container {
   userServiceFactory: (transaction: any) => UserService;
   userRegisterServiceFactory: (transaction: any) => RegisterUserService;
   adminServiceFactory: (transaction: any) => AdminService;
+
+  registerUserUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterUserUseCase;
+  registerAdminUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterAdminUseCase;
+  registerAccountUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterAccountUseCase;
+
+  // products
 
   featureMapper: Mapper<Feature, FeatureModel>;
   featureRepository: FeatureRepository;
@@ -253,6 +278,8 @@ export interface Container {
   addPlanFeatureUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => AddPlanFeatureUseCase;
   removePlanFeatureUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RemovePlanFeatureUseCase;
 
+  // purchases
+
   invoiceMapper: Mapper<Invoice, InvoiceModel>;
   invoiceRepository: InvoiceRepository;
   invoiceServiceFactory: (transaction: any) => InvoiceService;
@@ -267,6 +294,8 @@ export interface Container {
   updateOrderWithCheckoutSessionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => UpdateOrderWithCheckoutSessionUseCase;
   updateInvoiceWithPaymentStatusUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => UpdateInvoiceWithPaymentStatusUseCase;
 
+  // subscriptions
+
   subscriptionMapper: Mapper<Subscription, SubscriptionModel>;
   subscriptionRepository: SubscriptionRepository;
   subscriptionServiceFactory: (transaction: any) => SubscriptionService;
@@ -276,8 +305,12 @@ export interface Container {
   cancelSubscriptionUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CancelSubscriptionUseCase;
   checkExpiredSubscriptionsUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => CheckExpiredSubscriptionsUseCase;
 
-  registerUserUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterUserUseCase;
-  registerAdminUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => RegisterAdminUseCase;
+  // permissions
+
+  accountPermissionRepository: AccountPermissionRepository;
+  accountPermissionServiceFactory: (transaction: any) => AccountPermissionService;
+
+  setInitialAccountPermissionsUseCaseFactory: (transaction: any, registry: DomainEventRegistry<any>) => SetInitialAccountPermissionsUseCase;
 }
 
 let statical: Partial<Container> = {
@@ -319,13 +352,20 @@ export default function (): Container {
   const accountRepository = overridden.accountRepository || statical.accountRepository || new FirestoreAccountRepository(accountMapper);
   const accountServiceFactory = overridden.accountServiceFactory || statical.accountServiceFactory || ((transaction: any) => new AccountService(accountRepository, transaction));
 
+  // User
+
   const userMapper = overridden.userMapper || statical.userMapper || new UserMapper();
   const userRoleMapper = overridden.userRoleMapper || statical.userRoleMapper || new UserRoleMapper();
   const userRepository = overridden.userRepository || statical.userRepository || new FirestoreUserRepository(userMapper);
   const userRoleRepository = overridden.userRoleRepository || statical.userRoleRepository || new FirestoreUserRoleRepository(userRoleMapper);
-  const userServiceFactory = overridden.userServiceFactory || statical.userServiceFactory || ((transaction: any) => new UserService(userRepository, userRoleRepository, transaction));
-  const userRegisterServiceFactory = overridden.userRegisterServiceFactory || statical.userRegisterServiceFactory || ((transaction: any) => new RegisterUserService(userRepository, userRoleRepository, transaction));
+  const userServiceFactory = overridden.userServiceFactory || statical.userServiceFactory || ((transaction: any) => new UserService(userRepository, transaction));
+  const userRegisterServiceFactory = overridden.userRegisterServiceFactory || statical.userRegisterServiceFactory || ((transaction: any) => new RegisterUserService(userRepository, transaction));
   const adminServiceFactory = overridden.adminServiceFactory || statical.adminServiceFactory || ((_: any) => new AdminService());
+  const registerUserUseCaseFactory = overridden.registerUserUseCaseFactory || statical.registerUserUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RegisterUserUseCase(userRegisterServiceFactory(transaction), registry));
+  const registerAdminUseCaseFactory = overridden.registerAdminUseCaseFactory || statical.registerAdminUseCaseFactory || ((transaction: any, _: DomainEventRegistry<any>) => new RegisterAdminUseCase(adminServiceFactory(transaction)));
+  const registerAccountUseCaseFactory = overridden.registerAccountUseCaseFactory || statical.registerAccountUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RegisterAccountUseCase(accountServiceFactory(transaction), userServiceFactory(transaction), registry));
+
+  // Products
 
   const featureMapper = overridden.featureMapper || statical.featureMapper || new FeatureMapper();
   const featureRepository = overridden.featureRepository || statical.featureRepository || new FirestoreFeatureRepository(featureMapper);
@@ -344,17 +384,15 @@ export default function (): Container {
   const addPlanFeatureUseCaseFactory = overridden.addPlanFeatureUseCaseFactory || statical.addPlanFeatureUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new AddPlanFeatureUseCase(planServiceFactory(transaction), registry));
   const removePlanFeatureUseCaseFactory = overridden.removePlanFeatureUseCaseFactory || statical.removePlanFeatureUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RemovePlanFeatureUseCase(planServiceFactory(transaction), registry));
 
+  // Purchases
+
   const invoiceMapper = overridden.invoiceMapper || statical.invoiceMapper || new InvoiceMapper();
   const invoiceRepository = overridden.invoiceRepository || statical.invoiceRepository || new FirestoreInvoiceRepository(invoiceMapper);
   const invoiceServiceFactory = overridden.invoiceServiceFactory || statical.invoiceServiceFactory || ((transaction: any) => new InvoiceService(invoiceRepository, transaction));
 
-  // Order
-
   const orderMapper = overridden.orderMapper || statical.orderMapper || new OrderMapper();
   const orderRepository = overridden.orderRepository || statical.orderRepository || new FirestoreOrderRepository(orderMapper);
   const orderServiceFactory = overridden.orderServiceFactory || statical.orderServiceFactory || ((transaction: any) => new OrderService(orderRepository, transaction));
-
-  // Payment Gateway
 
   const paymentGateway = overridden.paymentGateway || statical.paymentGateway || new LiqPayPaymentGateway(firestoreLiqPayClient, invoiceMapper);
 
@@ -374,10 +412,11 @@ export default function (): Container {
   const cancelSubscriptionUseCaseFactory = overridden.cancelSubscriptionUseCaseFactory || statical.cancelSubscriptionUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CancelSubscriptionUseCase(invoiceServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
   const checkExpiredSubscriptionsUseCaseFactory = overridden.checkExpiredSubscriptionsUseCaseFactory || statical.checkExpiredSubscriptionsUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new CheckExpiredSubscriptionsUseCase(accountServiceFactory(transaction), subscriptionServiceFactory(transaction), registry));
 
-  // User
+  // Permission
 
-  const registerUserUseCaseFactory = overridden.registerUserUseCaseFactory || statical.registerUserUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new RegisterUserUseCase(userRegisterServiceFactory(transaction), accountServiceFactory(transaction), registry));
-  const registerAdminUseCaseFactory = overridden.registerAdminUseCaseFactory || statical.registerAdminUseCaseFactory || ((transaction: any, _: DomainEventRegistry<any>) => new RegisterAdminUseCase(adminServiceFactory(transaction)));
+  const accountPermissionRepository = overridden.accountPermissionRepository || statical.accountPermissionRepository || new FirestoreAccountPermissionRepository();
+  const accountPermissionServiceFactory = overridden.accountPermissionServiceFactory || statical.accountPermissionServiceFactory || ((transaction: any) => new AccountPermissionService(accountPermissionRepository, transaction));
+  const setInitialAccountPermissionsUseCaseFactory = overridden.setInitialAccountPermissionsUseCaseFactory || statical.setInitialAccountPermissionsUseCaseFactory || ((transaction: any, registry: DomainEventRegistry<any>) => new SetInitialAccountPermissionsUseCase(accountServiceFactory(transaction), accountPermissionServiceFactory(transaction), registry));
 
   return {
     firestoreLiqPayClient,
@@ -385,9 +424,11 @@ export default function (): Container {
     dispatcher,
     infrastructureDispatcher,
     broker,
+
     accountMapper,
     accountRepository,
     accountServiceFactory: accountServiceFactory,
+
     userMapper,
     userRoleMapper,
     userRepository,
@@ -395,6 +436,10 @@ export default function (): Container {
     userServiceFactory: userServiceFactory,
     userRegisterServiceFactory: userRegisterServiceFactory,
     adminServiceFactory: adminServiceFactory,
+    registerUserUseCaseFactory: registerUserUseCaseFactory,
+    registerAdminUseCaseFactory: registerAdminUseCaseFactory,
+    registerAccountUseCaseFactory: registerAccountUseCaseFactory,
+
     featureMapper,
     featureRepository,
     featureServiceFactory: featureServiceFactory,
@@ -410,6 +455,7 @@ export default function (): Container {
     deactivatePlanUseCaseFactory: deactivatePlanUseCaseFactory,
     addPlanFeatureUseCaseFactory: addPlanFeatureUseCaseFactory,
     removePlanFeatureUseCaseFactory: removePlanFeatureUseCaseFactory,
+
     invoiceMapper,
     invoiceRepository,
     invoiceServiceFactory: invoiceServiceFactory,
@@ -421,6 +467,7 @@ export default function (): Container {
     cancelPurchaseUseCaseFactory: cancelPurchaseUseCaseFactory,
     updateOrderWithCheckoutSessionUseCaseFactory: updateOrderWithCheckoutSessionUseCaseFactory,
     updateInvoiceWithPaymentStatusUseCaseFactory: updateInvoiceWithPaymentStatusUseCaseFactory,
+
     subscriptionMapper,
     subscriptionRepository,
     subscriptionServiceFactory: subscriptionServiceFactory,
@@ -428,7 +475,9 @@ export default function (): Container {
     suspendSubscriptionUseCaseFactory: suspendSubscriptionUseCaseFactory,
     cancelSubscriptionUseCaseFactory: cancelSubscriptionUseCaseFactory,
     checkExpiredSubscriptionsUseCaseFactory: checkExpiredSubscriptionsUseCaseFactory,
-    registerUserUseCaseFactory: registerUserUseCaseFactory,
-    registerAdminUseCaseFactory: registerAdminUseCaseFactory,
+
+    accountPermissionRepository,
+    accountPermissionServiceFactory: accountPermissionServiceFactory,
+    setInitialAccountPermissionsUseCaseFactory: setInitialAccountPermissionsUseCaseFactory
   };
 }

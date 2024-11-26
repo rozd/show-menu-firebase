@@ -1,10 +1,10 @@
 import {UserId} from "./user.entity";
 import {UserProfile} from "../vo/user-profile.vo";
-import {UserRole} from "./user-role.entity";
+import {AccountId} from "../../../accounts/domain/entity/account.entity";
 
 export interface UserProps {
   email: string | null;
-  roles: UserRole[];
+  accounts: AccountId[];
   profile: Readonly<UserProfile>;
 }
 
