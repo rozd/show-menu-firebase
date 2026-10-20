@@ -11,8 +11,9 @@
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test:unit": "jest --roots __tests__/unit",
-    "test:integration:local": "npm run build && firebase emulators:exec --ui \"npx jest --coverage --coverageProvider=v8 --coverageDirectory=coverage --runInBand --roots __tests__/integration\""
+    "test:unit": "GOOGLE_CLOUD_PROJECT=show-menu-dev jest --roots __tests__/unit",
+    "test:integration:local": "npm run build && firebase emulators:exec --ui \"npx jest --coverage --coverageProvider=v8 --coverageDirectory=coverage --runInBand --roots __tests__/integration\"",
+    "postinstall": "node -e \"try { const f = require.resolve('buffer-equal-constant-time'); const fs = require('fs'); let c = fs.readFileSync(f, 'utf8'); if (!c.includes('|| Buffer')) { fs.writeFileSync(f, c.replace('require(\\'buffer\\').SlowBuffer;', 'require(\\'buffer\\').SlowBuffer || Buffer;')); } } catch (e) {}\""
   },
   "engines": {
     "node": "20"

@@ -11,6 +11,8 @@ export const aSubscription: SubscriptionModel = {
   planId: "plan:1",
   orderId: "order:1",
   accountId: "acc:1",
+  cancellationReason: null,
+  suspensionReason: null,
   status: SubscriptionStatus.active,
   createdAt: Timestamp.fromDate(new Date()),
   expiresAt: Timestamp.fromDate(new Date()),

@@ -8,5 +8,8 @@ module.exports = {
     "**/?(*.)+(spec|test).[jt]s?(x)"
   ],
   silent: false,
-  detectOpenHandles: true
+  detectOpenHandles: true,
+  setupFilesAfterEnv: [
+    "<rootDir>/jest.setup.ts",
+  ]
 };

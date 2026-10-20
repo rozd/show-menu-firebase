@@ -275,9 +275,9 @@ export abstract class FirestoreRepositoryBase<
     const data = snapshot.data();
     return this.mapper.toDomain({
       ...data,
-      createdAt: snapshot.createTime,
-      updatedAt: snapshot.updateTime
-    } as Model, enrich)
+      // createdAt: snapshot.createTime,
+      // updatedAt: snapshot.updateTime
+    } as unknown as Model, enrich)
   }
 }
 
