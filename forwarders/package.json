@@ -1,0 +1,21 @@
+{
+  "name": "show-menu-forwarders",
+  "description": "Local emulator bridge: forwards Auth/Firestore emulator triggers to the Vapor backend as CloudEvents. Never deployed.",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "main": "lib/index.js",
+  "dependencies": {
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.0.0"
+  }
+}
