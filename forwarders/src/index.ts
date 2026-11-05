@@ -4,3 +4,4 @@
 //   - S08: firestore.document("accounts/{accountId}").onCreate
 export {onUserCreated} from "./triggers/on-user-created.trigger";
 export {onUserDeleted} from "./triggers/on-user-deleted.trigger";
+export {onAccountCreated} from "./triggers/on-account-created.trigger";
