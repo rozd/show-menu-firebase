@@ -1,19 +1,173 @@
 rules_version = '2';
 
+// show-menu Firestore rules.
+//
+// Model: the Vapor backend (Admin credentials, bypasses these rules) owns
+// plans, users, orders, invoices, subscriptions, checkout sessions and every
+// permission document. Clients only read those, and write the menu content they
+// edit today: accounts (create + placeIds), places, menus (+ items, categories,
+// discounts) and settings. The public showcase app reads places, menus and
+// settings without signing in.
+//
+// Membership of an account = the document accounts/{id}/permissions/{uid}
+// (written by the backend's firestore-forwarder when an account is created).
+// The account `creator` is also allowed to edit it, because that document only
+// appears a moment after the create (the forwarder is asynchronous).
+//
+// Rules tests: show-menu-firebase/rules-tests (`npm test`).
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // This rule allows anyone with your Firestore database reference to view, edit,
-    // and delete all data in your Firestore database. It is useful for getting
-    // started, but it is configured to expire after 30 days because it
-    // leaves your app open to attackers. At that time, all client
-    // requests to your Firestore database will be denied.
-    //
-    // Make sure to write security rules for your app before that time, or else
-    // all client requests to your Firestore database will be denied until you Update
-    // your rules
-    match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2027, 1, 1);
+    // MARK: - Helpers
+
+    function signedIn() {
+      return request.auth != null;
     }
+
+    function isMember(accountId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/accounts/$(accountId)/permissions/$(request.auth.uid));
+    }
+
+    function isCreator(accountId) {
+      let account = get(/databases/$(database)/documents/accounts/$(accountId));
+      return signedIn() && account.data.creator == request.auth.uid;
+    }
+
+    function canEditAccount(accountId) {
+      return isMember(accountId) || isCreator(accountId);
+    }
+
+    function accountOfPlace(placeId) {
+      return get(/databases/$(database)/documents/places/$(placeId)).data.accountId;
+    }
+
+    function accountOfMenu(menuId) {
+      return get(/databases/$(database)/documents/menus/$(menuId)).data.accountId;
+    }
+
+    // The place may be created in the same transaction as the document being
+    // checked (mapping), so look at the state after the write.
+    function accountOfPlaceAfter(placeId) {
+      return getAfter(/databases/$(database)/documents/places/$(placeId)).data.accountId;
+    }
+
+    function unchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // MARK: - Backend-owned, client read-only
+
+    match /plans/{planId} {
+      allow read: if signedIn();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+    }
+
+    // MARK: - Accounts
+
+    match /accounts/{accountId} {
+      allow read: if isMember(accountId) || (signedIn() && resource.data.creator == request.auth.uid);
+
+      // S08: the creator must be the caller, otherwise a client could create an
+      // account naming a victim as `creator` and the forwarder would attach it
+      // to them.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'creator'])
+        && request.resource.data.creator == request.auth.uid
+        && request.resource.data.name is string;
+
+      // Clients only append places to an account.
+      allow update: if canEditAccount(accountId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['placeIds']);
+
+      match /permissions/{userId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+      }
+
+      match /subscriptions/{subscriptionId} {
+        allow read: if isMember(accountId);
+      }
+
+      match /checkout-sessions/{sessionId} {
+        allow read: if isMember(accountId);
+      }
+
+      // orders, invoices (+ statuses) and anything else: backend only.
+    }
+
+    // MARK: - Places
+
+    match /places/{placeId} {
+      allow read: if true;
+
+      allow create: if signedIn() && canEditAccount(request.resource.data.accountId);
+
+      allow update: if signedIn()
+        && canEditAccount(resource.data.accountId)
+        && unchanged('accountId');
+
+      match /permissions/{userId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // MARK: - Menus
+
+    match /menus/{menuId} {
+      allow read: if true;
+
+      allow create: if signedIn() && canEditAccount(request.resource.data.accountId);
+
+      allow update: if signedIn()
+        && canEditAccount(resource.data.accountId)
+        && unchanged('accountId');
+
+      match /permissions/{userId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+      }
+
+      match /{content}/{documentId} {
+        allow read: if content in ['items', 'categories', 'discounts'];
+        allow write: if content in ['items', 'categories', 'discounts']
+          && signedIn()
+          && canEditAccount(accountOfMenu(menuId));
+      }
+    }
+
+    // MARK: - Settings (public read: the showcase resolves slugs and themes)
+
+    match /settings/mappings/places/{slug} {
+      allow read: if true;
+
+      // Create only, and only for a place the caller can edit (the place is
+      // created in the same transaction).
+      allow create: if signedIn()
+        && canEditAccount(accountOfPlaceAfter(request.resource.data.placeId));
+    }
+
+    match /settings/currencies/account/{accountId} {
+      allow read: if true;
+      allow write: if signedIn() && canEditAccount(accountId);
+    }
+
+    match /settings/{kind}/place/{placeId} {
+      allow read: if kind in ['settings', 'palette', 'currencies'];
+      allow write: if kind in ['settings', 'palette', 'currencies']
+        && signedIn()
+        && canEditAccount(accountOfPlace(placeId));
+    }
+
+    match /settings/{kind}/menu/{menuId} {
+      allow read: if kind in ['settings', 'palette', 'currencies'];
+      allow write: if kind in ['settings', 'palette', 'currencies']
+        && signedIn()
+        && canEditAccount(accountOfMenu(menuId));
+    }
+
+    // Everything else (invoices, orders, outbox, inbox_records, idempotency
+    // records, ...) falls through to the default deny.
   }
 }

@@ -1,0 +1,4 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "emulators": { "firestore": { "port": 9112 }, "ui": { "enabled": false }, "singleProjectMode": true }
+}

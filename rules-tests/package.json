@@ -1,0 +1,14 @@
+{
+  "name": "show-menu-rules-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firestore security rules tests (run inside the Firestore emulator)",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-show-menu-rules --config ../firebase.rules-test.json 'jest --runInBand'"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "jest": "^29.7.0"
+  }
+}
