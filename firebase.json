@@ -47,7 +47,5 @@
     },
     "singleProjectMode": true
   },
-  "extensions": {
-    "firestore-liqpay-payments": "summerhammer/firestore-liqpay-payments@0.2.1-rc.0"
-  }
+  "extensions": {}
 }
