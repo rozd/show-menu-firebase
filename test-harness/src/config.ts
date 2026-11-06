@@ -10,11 +10,8 @@ export function loadConfig(): TestConfig {
   const firestoreEmulatorHost = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:9002";
   const authEmulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099";
 
-  // If TARGET_API_URL is provided, use it directly.
-  // Otherwise, default to Firebase Functions emulator URL.
-  // When testing Vapor, pass TARGET_API_URL=http://127.0.0.1:8080/api/v1
-  const targetApiUrl = process.env.TARGET_API_URL || 
-    `http://127.0.0.1:9001/${projectId}/us-central1/default/api/v1`;
+  // Defaults to the local Vapor backend; override with TARGET_API_URL (e.g. a Cloud Run URL).
+  const targetApiUrl = process.env.TARGET_API_URL || "http://127.0.0.1:8080/api/v1";
 
   // Ensure emulator host variables are set in environment for Firebase SDKs
   process.env.FIRESTORE_EMULATOR_HOST = firestoreEmulatorHost;

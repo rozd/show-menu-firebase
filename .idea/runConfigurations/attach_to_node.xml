@@ -1,5 +1,0 @@
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="attach-to-node" type="ChromiumRemoteDebugType" factoryName="Chromium Remote" port="9230">
-    <method v="2" />
-  </configuration>
-</component>

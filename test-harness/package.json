@@ -1,15 +1,13 @@
 {
   "name": "show-menu-test-harness",
   "version": "1.0.0",
-  "description": "Black-box contract and E2E testing harness for show-menu backend (Node.js & Vapor)",
+  "description": "Black-box contract and E2E testing harness for the show-menu Vapor backend",
   "private": true,
   "scripts": {
     "test": "jest --runInBand",
     "test:smoke": "jest --testPathPattern=smoke --runInBand",
     "test:contract": "jest --testPathPattern='(smoke|auth|plans)' --runInBand",
     "test:e2e": "jest --testPathPattern='(user|purchase|subscription)' --runInBand",
-    "test:node:local": "TARGET_API_URL=http://127.0.0.1:9001/show-menu-dev/us-central1/default/api/v1 FIRESTORE_EMULATOR_HOST=127.0.0.1:9002 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 jest --runInBand",
-    "test:node:emulated": "cd .. && npm --prefix functions run build && firebase emulators:exec --only auth,firestore,functions \"cd test-harness && npm run test:node:local\"",
     "test:vapor:local": "TARGET_API_URL=http://127.0.0.1:8080/api/v1 FIRESTORE_EMULATOR_HOST=127.0.0.1:9002 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 jest --runInBand"
   },
   "dependencies": {

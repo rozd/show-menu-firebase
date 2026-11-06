@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  forwarders:
+    name: forwarders (build + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forwarders
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: forwarders/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  test-harness:
+    name: test-harness (typecheck)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: test-harness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: test-harness/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
