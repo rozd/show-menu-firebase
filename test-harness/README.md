@@ -121,7 +121,7 @@ Covers every **stable, working** endpoint of the Firebase backend (`/api/v1`).
 
 | Endpoint | Test file |
 | :--- | :--- |
-| `GET/POST/PUT/PATCH/DELETE /echo/{hello,echo,version}`, `GET /echo/environment` | `smoke.test.ts` |
+| `GET/POST/PUT/PATCH/DELETE /echo/{hello,echo,version}` | `smoke.test.ts` |
 | 401 gate on `/accounts/**`, 403 admin gate on every `/plans/**` route | `auth-rbac.test.ts` |
 | `POST /plans/features`, `POST /plans`, `PUT /plans/:id/activate`, `GET /plans/:id` | `plans-lifecycle.test.ts` |
 | `PUT /plans/:id`, `PUT /plans/:id/deactivate`, `PUT /plans/:id/features`, `DELETE /plans/:id/features/:featureId`, `PUT /plans/features/:featureId` + 4xx error paths | `plans-management.test.ts` |
@@ -137,6 +137,7 @@ Plans error paths assert **a 4xx only**: Node returns `400` for every plans erro
 | :--- | :--- |
 | `DELETE /accounts/:id/purchases/:invoiceId` success on a real flow | Always `500` on Node (`LiqPayPaymentGateway.ts:42` missing path tokens; `CancelPurchaseUseCase.ts:36` uses `invoiceId` instead of `invoice.orderId`). The existing cancel test seeds docs to work around this. |
 | `DELETE /accounts/:id/subscriptions/:subscriptionId` | Stub returning `200 "OK"`; changes nothing. Only its 401 gate is tested. |
+| `GET /echo/environment` | Dumps the server's full `process.env` (information leak); deliberately not part of the parity contract. |
 | `/playground/checkout` | Calls the live LiqPay sandbox over the internet. |
 | Purchase `500` cases (malformed `price`, price mismatch) | Accidental `500`s, not a contract. |
 | Expiry job, payment-status trigger, checkout-session trigger | Firestore/scheduler-driven, not REST. Follow-up phase. |

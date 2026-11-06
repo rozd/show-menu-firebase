@@ -24,11 +24,4 @@ describe("Smoke & Health Contract", () => {
       expect(res.status).toBe(200);
     });
   });
-
-  it("GET /echo/environment should return 200 with a JSON object", async () => {
-    const res = await defaultApiClient.get("/echo/environment");
-    expect(res.status).toBe(200);
-    expect(typeof res.data).toBe("object");
-    expect(res.data).not.toBeNull();
-  });
 });
