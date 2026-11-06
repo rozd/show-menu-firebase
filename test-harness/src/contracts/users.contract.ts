@@ -3,6 +3,8 @@ export interface UserProfileDoc {
   createdAt: any;
   updatedAt: any;
   email?: string;
+  /** Account ids the user belongs to (maintained by the account-created trigger). */
+  accounts?: string[];
 }
 
 export interface UserRoleDoc {
@@ -11,8 +13,10 @@ export interface UserRoleDoc {
 }
 
 export interface AccountDoc {
-  id: string;
-  userIds: string[];
+  id?: string;
+  /** uid of the user who created the account. */
+  creator: string;
+  name: string;
   createdAt?: any;
   updatedAt?: any;
 }

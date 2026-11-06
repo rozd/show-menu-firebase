@@ -55,7 +55,7 @@ describe("Plans & Features Lifecycle Contract", () => {
   });
 
   it("should create a Plan via POST /plans", async () => {
-    expect(createdFeatureId).toBeDefined();
+    expect(createdFeatureId).not.toBeNull();
 
     const payload: CreatePlanPayload = {
       SKU: `SKU-${Date.now()}`,
@@ -104,7 +104,7 @@ describe("Plans & Features Lifecycle Contract", () => {
   });
 
   it("should activate a Plan via PUT /plans/:id/activate", async () => {
-    expect(createdPlanId).toBeDefined();
+    expect(createdPlanId).not.toBeNull();
 
     const res = await defaultApiClient.put(`/plans/${createdPlanId}/activate`, undefined, {
       token: adminUser.idToken,
@@ -119,7 +119,7 @@ describe("Plans & Features Lifecycle Contract", () => {
   });
 
   it("should fetch active Plan via GET /plans/:id", async () => {
-    expect(createdPlanId).toBeDefined();
+    expect(createdPlanId).not.toBeNull();
 
     const res = await defaultApiClient.get<PlanResponse>(`/plans/${createdPlanId}`, {
       token: adminUser.idToken,

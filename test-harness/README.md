@@ -115,6 +115,34 @@ npm run test:vapor:local
 
 ---
 
+## REST API Coverage
+
+Covers every **stable, working** endpoint of the Firebase backend (`/api/v1`).
+
+| Endpoint | Test file |
+| :--- | :--- |
+| `GET/POST/PUT/PATCH/DELETE /echo/{hello,echo,version}`, `GET /echo/environment` | `smoke.test.ts` |
+| 401 gate on `/accounts/**`, 403 admin gate on every `/plans/**` route | `auth-rbac.test.ts` |
+| `POST /plans/features`, `POST /plans`, `PUT /plans/:id/activate`, `GET /plans/:id` | `plans-lifecycle.test.ts` |
+| `PUT /plans/:id`, `PUT /plans/:id/deactivate`, `PUT /plans/:id/features`, `DELETE /plans/:id/features/:featureId`, `PUT /plans/features/:featureId` + 4xx error paths | `plans-management.test.ts` |
+| `POST /accounts/:accountId/purchases` (200, 409, 422, 404 account/plan/customer, 400 inactive plan) | `purchase-flow.test.ts` |
+| `DELETE /accounts/:accountId/purchases/:invoiceId` (404 unknown invoice; legacy-seeded success) | `purchase-flow.test.ts` |
+| Auth `onCreate` -> `users/{uid}`, `accounts/{id}` `onCreate` -> `users/{uid}.accounts` | `user-onboarding.test.ts` |
+
+Plans error paths assert **a 4xx only**: Node returns `400` for every plans error (including not-found), which a port need not reproduce.
+
+### Known gaps (intentionally not covered)
+
+| Item | Why |
+| :--- | :--- |
+| `DELETE /accounts/:id/purchases/:invoiceId` success on a real flow | Always `500` on Node (`LiqPayPaymentGateway.ts:42` missing path tokens; `CancelPurchaseUseCase.ts:36` uses `invoiceId` instead of `invoice.orderId`). The existing cancel test seeds docs to work around this. |
+| `DELETE /accounts/:id/subscriptions/:subscriptionId` | Stub returning `200 "OK"`; changes nothing. Only its 401 gate is tested. |
+| `/playground/checkout` | Calls the live LiqPay sandbox over the internet. |
+| Purchase `500` cases (malformed `price`, price mismatch) | Accidental `500`s, not a contract. |
+| Expiry job, payment-status trigger, checkout-session trigger | Firestore/scheduler-driven, not REST. Follow-up phase. |
+
+---
+
 ## Test Directory Structure
 
 ```
@@ -126,6 +154,7 @@ test-harness/
 │   │   ├── api-client.ts            # Black-box HTTP client with Bearer auth & JSON handling
 │   │   ├── auth-client.ts           # Auth emulator client (create users, mint JWTs, set claims)
 │   │   └── firestore-client.ts      # Pure Firestore document & collection inspection client
+│   ├── fixtures.ts                  # Shared seeding/cleanup helpers (plans, accounts, purchase payloads)
 │   ├── contracts/
 │   │   ├── plans.contract.ts        # Contract definitions for Plans and Features
 │   │   ├── subscriptions.contract.ts# Contract definitions for Orders, Invoices, Subscriptions
@@ -136,6 +165,7 @@ test-harness/
     ├── smoke.test.ts                # Basic health & ping endpoint checks
     ├── auth-rbac.test.ts            # Authentication gates (401) and Admin RBAC (403)
     ├── plans-lifecycle.test.ts      # Admin Plan & Feature CRUD + Firestore state verification
+    ├── plans-management.test.ts     # Plan update/deactivate, plan-feature add/remove, feature update, error paths
     ├── user-onboarding.test.ts      # Auth user creation -> Firestore account provisioning
     └── purchase-flow.test.ts        # Purchase initiation, duplicate guard (409), cancellation
 ```
