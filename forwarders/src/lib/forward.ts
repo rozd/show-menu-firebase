@@ -6,10 +6,11 @@ import {
   TriggerContext,
 } from "./cloudevents/cloudevents-formatter";
 
-export const DEFAULT_BACKEND_WEBHOOK_URL = "http://localhost:8080";
+export const DEFAULT_BACKEND_WEBHOOK_URL =
+  "http://localhost:8080/api/v1/events/eventarc";
 
 export interface ForwardOptions {
-  /** Defaults to `BACKEND_WEBHOOK_URL`, then `http://localhost:8080`. */
+  /** Defaults to `BACKEND_WEBHOOK_URL`, then `http://localhost:8080/api/v1/events/eventarc`. */
   backendUrl?: string;
   /** Defaults to `GCLOUD_PROJECT`, then `show-menu-dev`. */
   projectId?: string;
